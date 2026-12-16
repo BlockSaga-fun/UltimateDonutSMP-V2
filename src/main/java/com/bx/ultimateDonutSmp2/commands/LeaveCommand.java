@@ -22,12 +22,6 @@ public class LeaveCommand implements CommandExecutor {
             return true;
         }
 
-        if (plugin.getFfaManager() != null) {
-            if (plugin.getFfaManager().isInSession(player.getUniqueId())) {
-                plugin.getFfaManager().leaveState(player);
-                return true;
-            }
-        }
 
         if (plugin.getDuelManager() != null) {
             if (plugin.getDuelManager().isInQueue(player.getUniqueId())

@@ -258,7 +258,7 @@ public final class AdminConfigGuide {
             return "13";
         }
         if (lower.contains("title")) {
-            return "&8Shard Shop";
+            return "&8Shop";
         }
         if (lower.contains("name") || lower.contains("display")) {
             return "&fExample name";

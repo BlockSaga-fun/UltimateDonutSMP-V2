@@ -16,14 +16,12 @@ import java.util.List;
 public class PayConfirmMenu extends BaseMenu {
 
     public enum PaymentType {
-        MONEY,
-        SHARDS
+        MONEY
     }
 
     private final String targetName;
     private final PaymentType paymentType;
     private final double moneyAmount;
-    private final long shardAmount;
 
     public PayConfirmMenu(UltimateDonutSmp2 plugin, String targetName, double amount) {
         super(
@@ -34,20 +32,8 @@ public class PayConfirmMenu extends BaseMenu {
         this.targetName = targetName;
         this.paymentType = PaymentType.MONEY;
         this.moneyAmount = amount;
-        this.shardAmount = 0L;
     }
 
-    public PayConfirmMenu(UltimateDonutSmp2 plugin, String targetName, long amount) {
-        super(
-                plugin,
-                plugin.getConfigManager().getMenus().getString("PAY-CONFIRM-MENU.TITLE", "&8Confirm payment"),
-                plugin.getConfigManager().getMenus().getInt("PAY-CONFIRM-MENU.SIZE", 27)
-        );
-        this.targetName = targetName;
-        this.paymentType = PaymentType.SHARDS;
-        this.moneyAmount = 0.0;
-        this.shardAmount = amount;
-    }
 
     public int getCancelSlot() {
         return getMenus() != null ? getMenus().getInt("PAY-CONFIRM-MENU.CANCEL-BUTTON.SLOT", 11) : 11;
@@ -72,13 +58,9 @@ public class PayConfirmMenu extends BaseMenu {
 
         org.bukkit.configuration.file.FileConfiguration menus = getMenus();
 
-        String amountText = paymentType == PaymentType.MONEY
-                ? (plugin != null && plugin.getCurrencyManager() != null
-                        ? plugin.getCurrencyManager().formatMoney(moneyAmount)
-                        : String.format("$%,.2f", moneyAmount))
-                : (plugin != null && plugin.getCurrencyManager() != null
-                        ? plugin.getCurrencyManager().formatShards(shardAmount)
-                        : String.format("%,d shards", shardAmount));
+        String amountText = plugin != null && plugin.getCurrencyManager() != null
+                ? plugin.getCurrencyManager().formatMoney(moneyAmount)
+                : String.format("$%,.2f", moneyAmount);
 
         String cancelTitle = menus != null
                 ? menus.getString("PAY-CONFIRM-MENU.CANCEL-BUTTON.TITLE", "&#FC0000Cancel")
@@ -153,11 +135,7 @@ public class PayConfirmMenu extends BaseMenu {
             return;
         }
 
-        if (paymentType == PaymentType.MONEY) {
-            PaymentUtils.transferMoney(plugin, player, targetName, moneyAmount);
-        } else {
-            PaymentUtils.transferShards(plugin, player, targetName, shardAmount);
-        }
+        PaymentUtils.transferMoney(plugin, player, targetName, moneyAmount);
     }
 
     private String applyPlaceholders(String text, String amountText) {

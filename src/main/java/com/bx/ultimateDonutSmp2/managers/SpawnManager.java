@@ -26,8 +26,6 @@ public class SpawnManager {
     private static final double LOCATION_COUNT_RADIUS_SQUARED = LOCATION_COUNT_RADIUS * LOCATION_COUNT_RADIUS;
     private static final String MENU_LOCATION_KEY = "LOCATION";
     private static final String LEGACY_MENU_LOCATION_KEY = "location";
-    private static final String SETUP_SHARD_REGION_PATH = "SHARDS.CUBOIDS.REGIONS.spawn";
-    private static final String SETUP_CREATES_SHARD_REGION_PATH = "SHARDS.CUBOIDS.SETUP-CREATES-SPAWN-REGION";
 
     public enum AreaType {
         SPAWN,
@@ -516,7 +514,6 @@ public class SpawnManager {
         config.set(getMenuTogglePath(type), true);
         menus.set(target.path() + "." + MENU_LOCATION_KEY, serialized);
         menus.set(target.path() + "." + LEGACY_MENU_LOCATION_KEY, null);
-        configureSetupShardRegion(config, menus, target, location, serialized, type, previousSetupLocation);
 
         try {
             if (!plugin.getConfigManager().saveConfig()) {
@@ -533,9 +530,6 @@ public class SpawnManager {
         }
 
         load();
-        if (plugin.getShardManager() != null) {
-            plugin.getShardManager().reloadSettings();
-        }
         return SetupLocationResult.success(target.areaId(), target.slot());
     }
 
@@ -543,86 +537,6 @@ public class SpawnManager {
         return type == AreaType.SPAWN ? "SETTINGS.SPAWN-MENU" : "SETTINGS.AFK-MENU";
     }
 
-    private void configureSetupShardRegion(
-            FileConfiguration config,
-            FileConfiguration menus,
-            SetupAreaTarget target,
-            Location location,
-            String serialized,
-            AreaType type,
-            String previousSetupLocation
-    ) {
-        if (location == null || location.getWorld() == null || serialized == null || serialized.isBlank()) {
-            return;
-        }
-        // Owners who want spawn to be just a spawn (#282) can stop /setspawn and /setafk from
-        // turning the 'spawn' shard region on.
-        if (!config.getBoolean(SETUP_CREATES_SHARD_REGION_PATH, true)) {
-            return;
-        }
-
-        String cuboidName = trimToNull(menus.getString(target.path() + ".CUBOID"));
-        if (cuboidName == null) {
-            cuboidName = defaultCuboidName(type, parsePositiveInt(target.areaId(), 1));
-        }
-
-        String regionLocationPath = SETUP_SHARD_REGION_PATH + "."
-                + (type == AreaType.SPAWN ? MENU_LOCATION_KEY : "AFK-LOCATION");
-        String regionCuboidPath = SETUP_SHARD_REGION_PATH + "."
-                + (type == AreaType.SPAWN ? "CUBOID" : "AFK-CUBOID");
-        if (!setupOwnsShardRegion(config.getString(regionLocationPath), previousSetupLocation)
-                || !setupOwnsShardCuboid(config.getString(regionCuboidPath), cuboidName)) {
-            return;
-        }
-
-        config.set(SETUP_SHARD_REGION_PATH + ".ENABLED", true);
-
-        if (type == AreaType.SPAWN) {
-            config.set(SETUP_SHARD_REGION_PATH + ".WORLD", location.getWorld().getName());
-            config.set(SETUP_SHARD_REGION_PATH + ".BOUND", true);
-            config.set(SETUP_SHARD_REGION_PATH + ".CUBOID", cuboidName);
-            config.set(SETUP_SHARD_REGION_PATH + "." + MENU_LOCATION_KEY, serialized);
-            if (config.getDouble(SETUP_SHARD_REGION_PATH + ".RADIUS", 0D) <= 0D) {
-                config.set(SETUP_SHARD_REGION_PATH + ".RADIUS", LOCATION_COUNT_RADIUS);
-            }
-        } else if (type == AreaType.AFK) {
-            config.set(SETUP_SHARD_REGION_PATH + ".AFK-CUBOID", cuboidName);
-            config.set(SETUP_SHARD_REGION_PATH + ".AFK-LOCATION", serialized);
-        }
-    }
-
-    /**
-     * The spawn shard region is only there to give a fresh server something usable, so /setspawn and
-     * /setafk may fill it in while it still holds whatever the last setup run wrote. Once a server
-     * owner has pointed the region somewhere of their own it belongs to them, and saving a new spawn
-     * or AFK point leaves the whole region untouched.
-     */
-    static boolean setupOwnsShardRegion(String regionLocation, String previousSetupLocation) {
-        String current = regionLocation == null ? "" : regionLocation.trim();
-        if (current.isEmpty()) {
-            return true;
-        }
-
-        String previous = previousSetupLocation == null ? "" : previousSetupLocation.trim();
-        return current.equalsIgnoreCase(previous);
-    }
-
-    /**
-     * The bound cuboid half of the same question. A region setup filled in names the cuboid setup
-     * would pick for the area being saved, so that name is still setup's to move. Any other name got
-     * there from /cuboid bind, which sets the cuboid without ever writing a LOCATION, so the check
-     * above still reads the region as empty and this is the only thing keeping a bound shard zone
-     * from being pointed back at spawn.
-     */
-    static boolean setupOwnsShardCuboid(String regionCuboid, String setupCuboidName) {
-        String current = regionCuboid == null ? "" : regionCuboid.trim();
-        if (current.isEmpty()) {
-            return true;
-        }
-
-        String setupName = setupCuboidName == null ? "" : setupCuboidName.trim();
-        return current.equalsIgnoreCase(setupName);
-    }
 
     private SetupAreaTarget findNextSetupAreaTarget(AreaType type) {
         FileConfiguration menus = plugin.getConfigManager().getOriginalMenus();
@@ -764,7 +678,6 @@ public class SpawnManager {
         boolean configChanged = clearedSetupLocation;
         configChanged = clearMatchingCuboidBind(config, area.type(), area.cuboidName()) || configChanged;
         if (area.type() == AreaType.AFK) {
-            configChanged = clearMatchingSetupShardRegion(config, deletedLocation) || configChanged;
         }
 
         if (configChanged) {
@@ -783,9 +696,6 @@ public class SpawnManager {
         }
 
         load();
-        if (configChanged && plugin.getShardManager() != null) {
-            plugin.getShardManager().reloadSettings();
-        }
         plugin.getLogger().info(describeAreaDeletion(
                 actorName,
                 getLocationLabel(area.type()),
@@ -867,16 +777,6 @@ public class SpawnManager {
             changed = true;
         }
 
-        String shardCuboid = trimToNull(config.getString(SETUP_SHARD_REGION_PATH + ".CUBOID"));
-        if (shardCuboid != null && shardCuboid.equalsIgnoreCase(normalizedCuboid)) {
-            config.set(SETUP_SHARD_REGION_PATH + ".CUBOID", "");
-            config.set(SETUP_SHARD_REGION_PATH + ".WORLD", "");
-            if (trimToNull(config.getString(SETUP_SHARD_REGION_PATH + "." + MENU_LOCATION_KEY)) == null) {
-                config.set(SETUP_SHARD_REGION_PATH + ".ENABLED", false);
-                config.set(SETUP_SHARD_REGION_PATH + ".BOUND", false);
-            }
-            changed = true;
-        }
         return changed;
     }
 
@@ -892,26 +792,6 @@ public class SpawnManager {
         return true;
     }
 
-    private boolean clearMatchingSetupShardRegion(FileConfiguration config, Location deletedLocation) {
-        if (deletedLocation == null) {
-            return false;
-        }
-
-        Location configuredLocation = LocationUtils.parse(config.getString(SETUP_SHARD_REGION_PATH + "." + MENU_LOCATION_KEY, ""));
-        if (!sameStoredLocation(configuredLocation, deletedLocation)) {
-            return false;
-        }
-
-        config.set(SETUP_SHARD_REGION_PATH + "." + MENU_LOCATION_KEY, "");
-        config.set(SETUP_SHARD_REGION_PATH + ".AFK-LOCATION", "");
-
-        String cuboidName = trimToNull(config.getString(SETUP_SHARD_REGION_PATH + ".CUBOID"));
-        if (cuboidName == null || !plugin.getCuboidManager().exists(cuboidName)) {
-            config.set(SETUP_SHARD_REGION_PATH + ".ENABLED", false);
-            config.set(SETUP_SHARD_REGION_PATH + ".BOUND", false);
-        }
-        return true;
-    }
 
     private boolean sameStoredLocation(Location first, Location second) {
         if (first == null || second == null || first.getWorld() == null || second.getWorld() == null) {
@@ -1195,8 +1075,7 @@ public class SpawnManager {
             return Set.of(legacyAfk.toLowerCase());
         }
 
-        String shardAfk = trimToNull(config.getString("SHARDS.CUBOIDS.REGIONS.spawn.AFK-CUBOID"));
-        return shardAfk == null ? Set.of() : Set.of(shardAfk.toLowerCase());
+        return Set.of();
     }
 
     private String trimToNull(String value) {

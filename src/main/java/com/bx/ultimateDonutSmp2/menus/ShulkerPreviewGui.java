@@ -48,9 +48,6 @@ public class ShulkerPreviewGui extends BaseMenu {
             ItemStack current = contents.get(i);
             if (current != null) {
                 current = current.clone();
-                if (plugin.getAmethystToolsManager().isAmethystTool(current)) {
-                    plugin.getAmethystToolsManager().updateLoreCountdown(current);
-                }
                 set(i, current);
             }
         }

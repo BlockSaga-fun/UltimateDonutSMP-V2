@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.utils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
-import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.models.ThreeChoice;
 import com.bx.ultimateDonutSmp2.models.TwoChoice;
 import org.bukkit.configuration.ConfigurationSection;
@@ -170,7 +169,6 @@ public final class PlayerSettingDefaults {
             case AUTO_CONFIRM_TPAS -> applyAutoConfirmTpas(data, raw);
             case DISABLE_MOB_SPAWN -> applyDisableMobSpawn(data, raw);
             case DISABLE_PHANTOM_SPAWN -> applyDisablePhantomSpawn(data, raw);
-            case SCOREBOARD_STYLE -> applyScoreboardStyle(data, raw);
             case PRIVATE_MESSAGES, TPA_REQUESTS, TPA_HERE_REQUESTS, PAYMENTS
                     -> applyThreeChoice(setting, data, raw);
             case JOIN_LEAVE_MESSAGES, ADVANCEMENT_MESSAGES, DEATH_MESSAGES
@@ -182,8 +180,7 @@ public final class PlayerSettingDefaults {
                  HIDE_ALL_PLAYERS, QUIET_SPAWN, DUEL_MUSIC, TEAM_INVITES, CLEAR_ENTITIES_MESSAGES,
                  RANDOMIZED_COORDS, WORTH_DISPLAY, MONEY_NAMETAGS, PAY_ALERTS, AUCTION_NOTIFICATIONS,
                  AMETHYST_BREAK_MESSAGES, DUEL_REQUESTS, KEY_ALL_NOTIFICATIONS, ORDER_NOTIFICATIONS,
-                 NIGHT_VISION, BOUNTY_ALERTS, SCOREBOARD_VISIBILITY, SHOW_MONEY, SHOW_SHARDS,
-                 SHOW_KILLS, SHOW_DEATHS, SHOW_PLAYTIME, COMBAT_TIMER
+                 NIGHT_VISION, BOUNTY_ALERTS
                     -> applyBoolean(setting, data, raw);
         };
     }
@@ -243,14 +240,6 @@ public final class PlayerSettingDefaults {
             }
             case NIGHT_VISION -> target.setNightVisionEnabled(source.isNightVisionEnabled());
             case BOUNTY_ALERTS -> target.setBountyAlertsEnabled(source.isBountyAlertsEnabled());
-            case SCOREBOARD_VISIBILITY -> target.setScoreboardVisible(source.isScoreboardVisible());
-            case SHOW_MONEY -> target.setShowMoneyLine(source.isShowMoneyLine());
-            case SHOW_SHARDS -> target.setShowShardsLine(source.isShowShardsLine());
-            case SHOW_KILLS -> target.setShowKillsLine(source.isShowKillsLine());
-            case SHOW_DEATHS -> target.setShowDeathsLine(source.isShowDeathsLine());
-            case SHOW_PLAYTIME -> target.setShowPlaytimeLine(source.isShowPlaytimeLine());
-            case SCOREBOARD_STYLE -> target.setScoreboardStyle(source.getScoreboardStyle());
-            case COMBAT_TIMER -> target.setCombatTimerEnabled(source.isCombatTimerEnabled());
         }
     }
 
@@ -292,13 +281,6 @@ public final class PlayerSettingDefaults {
             case ORDER_NOTIFICATIONS -> data.setOrderNotificationsEnabled(value);
             case NIGHT_VISION -> data.setNightVisionEnabled(value);
             case BOUNTY_ALERTS -> data.setBountyAlertsEnabled(value);
-            case SCOREBOARD_VISIBILITY -> data.setScoreboardVisible(value);
-            case SHOW_MONEY -> data.setShowMoneyLine(value);
-            case SHOW_SHARDS -> data.setShowShardsLine(value);
-            case SHOW_KILLS -> data.setShowKillsLine(value);
-            case SHOW_DEATHS -> data.setShowDeathsLine(value);
-            case SHOW_PLAYTIME -> data.setShowPlaytimeLine(value);
-            case COMBAT_TIMER -> data.setCombatTimerEnabled(value);
             default -> throw new IllegalStateException("Not a boolean setting: " + setting);
         }
         return true;
@@ -363,25 +345,7 @@ public final class PlayerSettingDefaults {
         return true;
     }
 
-    private static boolean applyScoreboardStyle(PlayerData data, String raw) {
-        if (raw == null || raw.isBlank()) {
-            return false;
-        }
-        ScoreboardStyle parsed = parseScoreboardStyle(raw);
-        if (parsed == null) {
-            return false;
-        }
-        data.setScoreboardStyle(parsed);
-        return true;
-    }
 
-    private static ScoreboardStyle parseScoreboardStyle(String raw) {
-        return switch (raw.trim().toLowerCase(Locale.ROOT)) {
-            case "legacy", "compact", "old" -> ScoreboardStyle.LEGACY;
-            case "modern", "labeled", "new" -> ScoreboardStyle.MODERN;
-            default -> null;
-        };
-    }
 
     private static Boolean parseBoolean(String raw) {
         return switch (raw) {
@@ -453,13 +417,5 @@ public final class PlayerSettingDefaults {
         DISABLE_PHANTOM_SPAWN,
         NIGHT_VISION,
         BOUNTY_ALERTS,
-        SCOREBOARD_VISIBILITY,
-        SHOW_MONEY,
-        SHOW_SHARDS,
-        SHOW_KILLS,
-        SHOW_DEATHS,
-        SHOW_PLAYTIME,
-        SCOREBOARD_STYLE,
-        COMBAT_TIMER
     }
 }

@@ -35,31 +35,21 @@ public class ConfigManager {
             "death-messages.yml",
             "menus.yml",
             "dialog.yml",
-            "scoreboard.yml",
             "shop.yml",
             "sounds.yml",
             "rtp.yml",
             "worth.yml",
-            "amethyst-tools.yml",
             "ender-chest.yml",
             "invsee.yml",
             "freeze.yml",
             "auction-house.yml",
             "orders.yml",
-            "enchantments.yml",
             "filter.yml",
             "duels.yml",
-            "ffa.yml",
-            "pvp.yml",
-            "crates.yml",
-            "spawners.yml",
-            "spawn-stash.yml",
-            "network.yml",
             "staff-mode.yml",
             "hide.yml",
             "database.yml",
             "server-wipe.yml",
-            "discord.yml",
             "anvil-moderation.yml"
     );
 
@@ -80,31 +70,21 @@ public class ConfigManager {
     private FileConfiguration deathMessages;
     private FileConfiguration menus;
     private FileConfiguration dialog;
-    private FileConfiguration scoreboard;
     private FileConfiguration shop;
     private FileConfiguration sounds;
     private FileConfiguration rtp;
     private FileConfiguration worth;
-    private FileConfiguration amethystTools;
     private FileConfiguration enderChest;
     private FileConfiguration invsee;
     private FileConfiguration freeze;
     private FileConfiguration auctionHouse;
     private FileConfiguration orders;
     private FileConfiguration duels;
-    private FileConfiguration ffa;
-    private FileConfiguration pvp;
-    private FileConfiguration crates;
-    private FileConfiguration spawners;
-    private FileConfiguration spawnStash;
-    private FileConfiguration network;
     private FileConfiguration staffMode;
     private FileConfiguration hide;
     private FileConfiguration database;
     private FileConfiguration serverWipe;
-    private FileConfiguration discord;
     private FileConfiguration anvilModeration;
-    private FileConfiguration enchantments;
     private FileConfiguration filter;
 
     public ConfigManager(UltimateDonutSmp2 plugin) {
@@ -127,31 +107,21 @@ public class ConfigManager {
         deathMessages= load("death-messages.yml", deathMessages);
         menus        = load("menus.yml", menus);
         dialog       = load("dialog.yml", dialog);
-        scoreboard   = load("scoreboard.yml", scoreboard);
         shop         = load("shop.yml", shop);
         sounds       = load("sounds.yml", sounds);
         rtp          = load("rtp.yml", rtp);
         worth        = load("worth.yml", worth);
-        amethystTools = load("amethyst-tools.yml", amethystTools);
         enderChest   = load("ender-chest.yml", enderChest);
         invsee       = load("invsee.yml", invsee);
         freeze       = load("freeze.yml", freeze);
         auctionHouse = load("auction-house.yml", auctionHouse);
         orders       = load("orders.yml", orders);
         duels        = load("duels.yml", duels);
-        ffa          = load("ffa.yml", ffa);
-        pvp          = load("pvp.yml", pvp);
-        crates       = load("crates.yml", crates);
-        spawners     = load("spawners.yml", spawners);
-        spawnStash   = load("spawn-stash.yml", spawnStash);
-        network      = load("network.yml", network);
         staffMode    = load("staff-mode.yml", staffMode);
         hide         = load("hide.yml", hide);
         database     = load("database.yml", database);
         serverWipe   = load("server-wipe.yml", serverWipe);
-        discord      = load("discord.yml", discord);
         anvilModeration = load("anvil-moderation.yml", anvilModeration);
-        enchantments = load("enchantments.yml", enchantments);
         filter       = load("filter.yml", filter);
     }
 
@@ -742,33 +712,6 @@ public class ConfigManager {
         return configuration;
     }
 
-    /**
-     * The first bundled Amethyst Crate named its rewards "Amethyst Tree Chopper / Sell Axe / Drill /
-     * Shovel" while the tools it hands out are the Shard Axe / Sell Axe / Pickaxe / Shovel (#317).
-     * Crates are admin-owned and never re-merged, so a name still holding exactly that old default
-     * is renamed once; anything an admin changed is left alone.
-     */
-    static boolean migrateAmethystCrateRewardNames(FileConfiguration crates) {
-        if (crates == null) {
-            return false;
-        }
-        String base = "CRATES.amethyst.REWARDS.";
-        String[][] renames = {
-                {"amethyst_tree_chopper", "&#9B59B6&lAmethyst Tree Chopper", "&#9B59B6&lShard Axe"},
-                {"amethyst_sell_axe", "&#9B59B6&lAmethyst Sell Axe", "&#9B59B6&lShard Sell Axe"},
-                {"amethyst_drill", "&#9B59B6&lAmethyst Drill", "&#9B59B6&lShard Pickaxe"},
-                {"amethyst_shovel", "&#9B59B6&lAmethyst Shovel", "&#9B59B6&lShard Shovel"}
-        };
-        boolean changed = false;
-        for (String[] rename : renames) {
-            String path = base + rename[0] + ".DISPLAY.DISPLAY-NAME";
-            if (rename[1].equals(crates.getString(path))) {
-                crates.set(path, rename[2]);
-                changed = true;
-            }
-        }
-        return changed;
-    }
 
     static boolean isUserManagedBundledPath(String resourceName, String path) {
         // Crate definitions are live server content. The bundled CRATES tree is only
@@ -1009,13 +952,6 @@ public class ConfigManager {
             if ("menus.yml".equals(name)) {
                 restoreAccidentallyResetAreasIfPresent(file, configuration);
             }
-            if ("crates.yml".equals(name) && migrateAmethystCrateRewardNames(configuration)) {
-                try {
-                    configuration.save(file);
-                } catch (IOException saveException) {
-                    plugin.getLogger().log(Level.WARNING, "Could not save the renamed Amethyst Crate rewards", saveException);
-                }
-            }
             return configuration;
         } catch (IOException | InvalidConfigurationException e) {
             boolean firstInvalidLoad = invalidConfigurations.add(name);
@@ -1219,12 +1155,10 @@ public class ConfigManager {
     public FileConfiguration getDeathMessages() { return localized("DEATH_MESSAGES", deathMessages); }
     public FileConfiguration getMenus()         { return localized("MENUS", menus); }
     public FileConfiguration getDialog()        { return localized("DIALOG", dialog); }
-    public FileConfiguration getScoreboard()    { return scoreboard; }
     public FileConfiguration getShop()          { return localized("CONFIG.SHOP", shop); }
     public FileConfiguration getSounds()        { return sounds; }
     public FileConfiguration getRtp()           { return localized("CONFIG.RTP", rtp); }
     public FileConfiguration getWorth()         { return localized("CONFIG.WORTH", worth); }
-    public FileConfiguration getAmethystTools() { return localized("CONFIG.AMETHYST_TOOLS", amethystTools); }
     public FileConfiguration getEnderChest()    { return localized("CONFIG.ENDER_CHEST", enderChest); }
     public FileConfiguration getInvsee()        { return localized("CONFIG.INVSEE", invsee); }
     public FileConfiguration getFreeze()        { return localized("CONFIG.FREEZE", freeze); }
@@ -1232,27 +1166,15 @@ public class ConfigManager {
     public FileConfiguration getOrders()        { return localized("CONFIG.ORDERS", orders); }
     public FileConfiguration getOrdersConfig()  { return getOrders(); }
     public FileConfiguration getDuels()         { return localized("CONFIG.DUELS", duels); }
-    public FileConfiguration getFfa()           { return localized("CONFIG.FFA", ffa); }
-    public FileConfiguration getPvp()           { return localized("CONFIG.PVP", pvp); }
-    public FileConfiguration getCrates()        { return localized("CONFIG.CRATES", crates); }
-    public FileConfiguration getOriginalCrates() { return crates; }
     public FileConfiguration getOriginalDuels() { return duels; }
-    public FileConfiguration getOriginalFfa() { return ffa; }
-    public FileConfiguration getOriginalPvp() { return pvp; }
     public FileConfiguration getOriginalMenus() { return menus; }
     public FileConfiguration getOriginalShop() { return shop; }
     public FileConfiguration getOriginalRtp() { return rtp; }
-    public FileConfiguration getOriginalNetwork() { return network; }
-    public FileConfiguration getSpawners()      { return localized("CONFIG.SPAWNERS", spawners); }
-    public FileConfiguration getSpawnStash()    { return localized("CONFIG.SPAWN_STASH", spawnStash); }
-    public FileConfiguration getNetwork()       { return localized("CONFIG.NETWORK", network); }
     public FileConfiguration getStaffMode()     { return localized("CONFIG.STAFF_MODE", staffMode); }
     public FileConfiguration getHide()          { return hide; }
     public FileConfiguration getDatabase()      { return database; }
     public FileConfiguration getServerWipe()    { return localized("CONFIG.SERVER_WIPE", serverWipe); }
-    public FileConfiguration getDiscord()       { return discord; }
     public FileConfiguration getAnvilModeration() { return anvilModeration; }
-    public FileConfiguration getEnchantments()  { return enchantments; }
     public FileConfiguration getFilter()        { return filter; }
 
     public FileConfiguration getLegacyMessages() { return messages; }
@@ -1265,38 +1187,24 @@ public class ConfigManager {
     public void reloadMenus() { menus = load("menus.yml", menus); }
     public void reloadSounds() { sounds = load("sounds.yml", sounds); }
     public void reloadWorth() { worth = load("worth.yml", worth); }
-    public void reloadAmethystTools() { amethystTools = load("amethyst-tools.yml", amethystTools); }
     public void reloadEnderChest() { enderChest = load("ender-chest.yml", enderChest); }
     public void reloadInvsee() { invsee = load("invsee.yml", invsee); }
     public void reloadFreeze() { freeze = load("freeze.yml", freeze); }
     public void reloadAuctionHouse() { auctionHouse = load("auction-house.yml", auctionHouse); }
     public void reloadOrders() { orders = load("orders.yml", orders); }
     public void reloadDuels() { duels = load("duels.yml", duels); }
-    public void reloadFfa() { ffa = load("ffa.yml", ffa); }
-    public void reloadPvp() { pvp = load("pvp.yml", pvp); }
-    public void reloadCrates() { crates = load("crates.yml", crates); }
-    public void reloadSpawners() { spawners = load("spawners.yml", spawners); }
-    public void reloadSpawnStash() { spawnStash = load("spawn-stash.yml", spawnStash); }
-    public void reloadNetwork() { network = load("network.yml", network); }
     public void reloadStaffMode() { staffMode = load("staff-mode.yml", staffMode); }
     public void reloadHide() { hide = load("hide.yml", hide); }
     public void reloadDatabase() { database = load("database.yml", database); }
-    public void reloadDiscord() { discord = load("discord.yml", discord); }
     public void reloadAnvilModeration() { anvilModeration = load("anvil-moderation.yml", anvilModeration); }
-    public void reloadEnchantments() { enchantments = load("enchantments.yml", enchantments); }
     public void reloadFilter() { filter = load("filter.yml", filter); }
     public boolean saveConfig() { return save("config.yml", config); }
     public boolean saveDuels() { return save("duels.yml", duels); }
-    public boolean saveFfa() { return save("ffa.yml", ffa); }
-    public boolean savePvp() { return save("pvp.yml", pvp); }
-    public boolean saveCrates() { return save("crates.yml", crates); }
     public boolean saveShop() { return save("shop.yml", shop); }
     public boolean saveRtp() { return save("rtp.yml", rtp); }
     public boolean saveMenus() { return save("menus.yml", menus); }
     public boolean saveAuctionHouse() { return save("auction-house.yml", auctionHouse); }
     public boolean saveDatabase() { return save("database.yml", database); }
-    public boolean saveNetwork() { return save("network.yml", network); }
-    public boolean saveDiscord() { return save("discord.yml", discord); }
     public boolean saveAnvilModeration() { return save("anvil-moderation.yml", anvilModeration); }
 
     // ── Convenience helpers ────────────────────────────────────────────────────

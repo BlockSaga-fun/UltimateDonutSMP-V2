@@ -45,8 +45,6 @@ public class HelpCommand implements CommandExecutor {
         sendHelpLine(player, "sell", "&b/sell &7- sell your items");
         sendHelpLine(player, "crate", "&b/crates &7- open the crates menu");
         player.sendMessage(ColorUtils.toComponent("&b/Balance &7- check your balance"));
-        sendHelpLine(player, "shards", "&b/shards &7- check your "
-                + plugin.getCurrencyManager().plural(com.bx.ultimateDonutSmp2.managers.CurrencyManager.CurrencyType.SHARDS));
         sendHelpLine(player, "bounty", "&b/bounty &7- view bounties");
         sendHelpLine(player, "stats", "&b/stats &7- view your stats");
         sendHelpLine(player, "leaderboards", "&b/leaderboard &7- view top players");

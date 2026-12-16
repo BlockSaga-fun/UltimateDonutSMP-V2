@@ -1,6 +1,6 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
 
-import com.bx.ultimateDonutSmp2.managers.TablistManager;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.TextColor;
 import net.kyori.adventure.text.serializer.gson.GsonComponentSerializer;
@@ -43,7 +43,7 @@ class DialogPlayerHeadsTest {
         Component component = DialogPlayerHeads.component(UUID.randomUUID(), "Ryaa");
         assertEquals(Component.empty(), component);
         assertEquals(Component.empty(), DialogPlayerHeads.componentFromTexture(null));
-        assertEquals(Component.empty(), DialogPlayerHeads.componentFromTexture(new TablistManager.SkinTexture(" ", null)));
+        assertEquals(Component.empty(), DialogPlayerHeads.componentFromTexture(new PlayerSkinManager.SkinTexture(" ", null)));
     }
 
     @Test
@@ -52,7 +52,7 @@ class DialogPlayerHeadsTest {
                 "{\"textures\":{\"SKIN\":{\"url\":\"https://textures.minecraft.net/texture/deadbeef\"}}}"
                         .getBytes(StandardCharsets.UTF_8));
         UUID playerId = UUID.fromString("12345678-1234-1234-1234-123456789abc");
-        Component component = DialogPlayerHeads.componentFromTexture(new TablistManager.SkinTexture(value, "signature"));
+        Component component = DialogPlayerHeads.componentFromTexture(new PlayerSkinManager.SkinTexture(value, "signature"));
         String json = GsonComponentSerializer.gson().serialize(component);
 
         assertTrue(json.contains(value), json);
@@ -71,7 +71,7 @@ class DialogPlayerHeadsTest {
                         + "\"https://textures.minecraft.net/texture/abcd\"}}}")
                         .getBytes(StandardCharsets.UTF_8));
         Component component = DialogPlayerHeads.componentFromTexture(
-                new TablistManager.SkinTexture(value, "real-signature"));
+                new PlayerSkinManager.SkinTexture(value, "real-signature"));
         String json = GsonComponentSerializer.gson().serialize(component);
 
         assertTrue(json.contains(value), json);
@@ -84,7 +84,7 @@ class DialogPlayerHeadsTest {
         String value = Base64.getEncoder().encodeToString(
                 "{\"textures\":{\"SKIN\":{\"url\":\"https://textures.minecraft.net/texture/deadbeef\"}}}"
                         .getBytes(StandardCharsets.UTF_8));
-        Component head = DialogPlayerHeads.componentFromTexture(new TablistManager.SkinTexture(value, null));
+        Component head = DialogPlayerHeads.componentFromTexture(new PlayerSkinManager.SkinTexture(value, null));
         Component prefix = Component.text("#1 ").color(TextColor.color(0xFCFC00));
         Component row = DialogPlayerHeads.insertBetween(prefix, head, Component.text("Ryaa"));
 

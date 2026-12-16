@@ -104,13 +104,6 @@ public class DuelManager {
     ) {
     }
 
-    private record CrossQueueEntry(UUID uuid, String name, String serverId, DuelMapSelection selection, long queuedAt) {
-    }
-
-    private record PendingCrossServerMatch(String matchId, UUID firstUuid, String firstName,
-                                           UUID secondUuid, String secondName,
-                                           DuelMapSelection selection, long expiresAt) {
-    }
 
     private static final String TERRAIN_MODE_SETTINGS_PATH = "MAP_SOURCES.RANDOM_BIOMES.TERRAIN_MODE_SETTINGS";
     /** Extra time on top of the configured return delay before a transition is considered stuck. */
@@ -136,14 +129,10 @@ public class DuelManager {
     private final Map<UUID, Integer> borderEscapeTicks = new HashMap<>();
     private final Map<Long, Map<UUID, GeneratedInventorySnapshot>> generatedMatchInventorySnapshots = new HashMap<>();
     private final Map<Long, Map<BlockKey, String>> generatedBlockSnapshots = new HashMap<>();
-    private final Map<String, PendingCrossServerMatch> pendingCrossServerMatches = new HashMap<>();
-    private final Set<String> seenCrossServerMessages = new HashSet<>();
     private final Set<String> activeClaimOperations = java.util.concurrent.ConcurrentHashMap.newKeySet();
     private final Map<UUID, Long> recentlyFinishedParticipants = new HashMap<>();
     private final Map<UUID, Location> pendingQuitReturns = new HashMap<>();
     private final Set<UUID> internalBypassTeleports = java.util.concurrent.ConcurrentHashMap.newKeySet();
-    private boolean crossServerSubscribed = false;
-    private String crossServerSubscribedChannel = "";
     private long tickCounter = 0L;
 
     public DuelManager(UltimateDonutSmp2 plugin) {
@@ -159,7 +148,6 @@ public class DuelManager {
             pendingQuitReturns.clear();
             pendingQuitReturns.putAll(plugin.getDatabaseManager().getAllPendingDuelReturns());
         }
-        initializeCrossServer();
         syncArenaRulesForAllOccupants();
     }
 
@@ -195,35 +183,12 @@ public class DuelManager {
         borderEscapeTicks.clear();
         generatedMatchInventorySnapshots.clear();
         generatedBlockSnapshots.clear();
-        pendingCrossServerMatches.clear();
         recentlyFinishedParticipants.clear();
-        seenCrossServerMessages.clear();
-        unsubscribeCrossServer();
         worldManager.shutdownFlatPool();
         worldManager.shutdownVanillaPool();
         showAllVanishedPlayers();
     }
 
-    public void initializeCrossServer() {
-        if (plugin.getRedisManager() == null) {
-            return;
-        }
-
-        if (!isCrossServerEnabled()) {
-            unsubscribeCrossServer();
-            return;
-        }
-
-        String channel = getCrossServerChannel();
-        if (crossServerSubscribed && channel.equals(crossServerSubscribedChannel)) {
-            return;
-        }
-
-        unsubscribeCrossServer();
-        plugin.getRedisManager().subscribe(channel, this::handleCrossServerPayload);
-        crossServerSubscribed = true;
-        crossServerSubscribedChannel = channel;
-    }
 
     private Boolean cachedEnabled = null;
 
@@ -1134,7 +1099,6 @@ public class DuelManager {
         removeRequestsFor(player.getUniqueId(), false);
         queue.add(player.getUniqueId());
         queueSelections.put(player.getUniqueId(), resolvedSelection);
-        publishCrossServerQueueJoin(player, resolvedSelection);
         sendMessage(player, "QUEUE_JOINED", "&ajoined the casual duel queue.");
         play(player, "DUELS.QUEUE-JOIN");
         attemptQueueMatchmaking();
@@ -1154,7 +1118,6 @@ public class DuelManager {
         }
         if (queue.remove(uuid)) {
             queueSelections.remove(uuid);
-            removeCrossServerQueueEntry(uuid);
             sendMessage(player, "QUEUE_LEFT", "&eyou left the casual duel queue.");
             return true;
         }
@@ -1225,11 +1188,6 @@ public class DuelManager {
             expireStuckTransitions();
             expireRequests();
             cleanupQueue();
-            if (isCrossServerEnabled()) {
-                initializeCrossServer();
-                attemptCrossServerMatchmaking();
-                attemptPendingCrossServerMatches();
-            }
             attemptQueueMatchmaking();
         }
 
@@ -1666,7 +1624,6 @@ public class DuelManager {
         pendingRespawns.remove(uuid);
         queue.remove(uuid);
         queueSelections.remove(uuid);
-        removeCrossServerQueueEntry(uuid);
         requestsByTarget.remove(uuid);
         removeOutgoingRequest(uuid);
 
@@ -1946,8 +1903,6 @@ public class DuelManager {
         }
 
         scheduleTransitionAndReturn(match, winnerUuid, loserUuid, endReason, restoreSnapshot);
-        plugin.getCombatManager().clearTag(match.getPlayerOneUuid());
-        plugin.getCombatManager().clearTag(match.getPlayerTwoUuid());
     }
 
     private void scheduleTransitionAndReturn(DuelMatch match, UUID winnerUuid, UUID loserUuid, String endReason, GeneratedInventorySnapshot restoreSnapshot) {
@@ -2136,18 +2091,6 @@ public class DuelManager {
             if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
                 continue;
             }
-            CrashProtectionManager.ValidationResult safetyResult = plugin.getCrashProtectionManager()
-                    .validateForStorage(item, CrashProtectionManager.Context.DUELS);
-            if (!safetyResult.allowed()) {
-                blockedItems++;
-                plugin.getCrashProtectionManager().logBlockedItem(
-                        "duel loot match #" + matchId,
-                        item,
-                        CrashProtectionManager.Context.DUELS,
-                        safetyResult
-                );
-                continue;
-            }
             createClaim(winnerUuid, matchId, defeatedName, item.clone());
         }
 
@@ -2186,7 +2129,6 @@ public class DuelManager {
             if (player == null || !player.isOnline() || isInDuel(uuid)) {
                 queue.remove(uuid);
                 queueSelections.remove(uuid);
-                removeCrossServerQueueEntry(uuid);
             }
         }
 
@@ -2205,8 +2147,6 @@ public class DuelManager {
                 queue.remove(secondUuid);
                 queueSelections.remove(firstUuid);
                 queueSelections.remove(secondUuid);
-                removeCrossServerQueueEntry(firstUuid);
-                removeCrossServerQueueEntry(secondUuid);
                 continue;
             }
 
@@ -2216,8 +2156,6 @@ public class DuelManager {
                 queue.remove(secondUuid);
                 queueSelections.remove(firstUuid);
                 queueSelections.remove(secondUuid);
-                removeCrossServerQueueEntry(firstUuid);
-                removeCrossServerQueueEntry(secondUuid);
                 prepareGeneratedQueueMatch(firstUuid, secondUuid, selection);
                 continue;
             }
@@ -2231,8 +2169,6 @@ public class DuelManager {
             queue.remove(secondUuid);
             queueSelections.remove(firstUuid);
             queueSelections.remove(secondUuid);
-            removeCrossServerQueueEntry(firstUuid);
-            removeCrossServerQueueEntry(secondUuid);
             startMatch(first, second, resolvedArena, DuelMatch.MatchType.QUEUE, DuelPrivacyMode.INVITE_ONLY, getLocalServerId());
         }
     }
@@ -2299,7 +2235,7 @@ public class DuelManager {
         if (isInDuel(uuid) || isInQueue(uuid)) {
             return false;
         }
-        return plugin.getFfaManager() == null || !plugin.getFfaManager().isBusy(uuid);
+        return true;
     }
 
     private void startMatch(Player first, Player second, ResolvedArena resolvedArena, DuelMatch.MatchType type,
@@ -2502,12 +2438,6 @@ public class DuelManager {
             }
             return false;
         }
-        if (plugin.getFfaManager() != null && plugin.getFfaManager().isBusy(uuid)) {
-            if (selfFeedback) {
-                sendMessage(player, "CANNOT_USE_FFA", "&cyou cannot use duels while inside the ffa system.");
-            }
-            return false;
-        }
         return true;
     }
 
@@ -2642,349 +2572,30 @@ public class DuelManager {
 
     private String getLocalServerId() {
         String configured = config().getString("CROSS_SERVER.LOCAL_SERVER_ID", "");
-        if (configured == null || configured.isBlank()) {
-            configured = plugin.getConfigManager().getNetwork().getString("NETWORK.LOCAL_SERVER_ID", "local");
-        }
         return configured == null || configured.isBlank() ? "local" : configured.trim().toLowerCase(Locale.ROOT);
     }
 
-    private boolean isCrossServerEnabled() {
-        return config().getBoolean("CROSS_SERVER.ENABLED", false)
-                && plugin.getRedisManager() != null
-                && plugin.getRedisManager().isEnabled();
-    }
 
-    private void unsubscribeCrossServer() {
-        if (plugin.getRedisManager() != null && crossServerSubscribed) {
-            plugin.getRedisManager().unsubscribe(crossServerSubscribedChannel.isBlank()
-                    ? getCrossServerChannel()
-                    : crossServerSubscribedChannel);
-        }
-        crossServerSubscribed = false;
-        crossServerSubscribedChannel = "";
-    }
 
-    private void publishCrossServerQueueJoin(Player player, DuelMapSelection selection) {
-        if (!isCrossServerEnabled() || player == null) {
-            return;
-        }
 
-        String uuid = player.getUniqueId().toString();
-        long now = System.currentTimeMillis();
-        Map<String, String> values = new HashMap<>();
-        values.put("uuid", uuid);
-        values.put("name", plainPublicName(player));
-        values.put("serverId", getLocalServerId());
-        values.put("map", (selection == null ? DuelMapSelection.randomStatic() : selection).serialize());
-        values.put("queuedAt", Long.toString(now));
 
-        String dataKey = getCrossQueueDataKey(player.getUniqueId());
-        plugin.getRedisManager().hset(dataKey, values);
-        plugin.getRedisManager().expire(dataKey, getCrossServerStaleQueueSeconds());
-        plugin.getRedisManager().zadd(getCrossQueueKey(), now, uuid);
-    }
 
-    private void removeCrossServerQueueEntry(UUID uuid) {
-        if (!isCrossServerEnabled() || uuid == null) {
-            return;
-        }
-        String key = uuid.toString();
-        plugin.getRedisManager().zrem(getCrossQueueKey(), key);
-        plugin.getRedisManager().del(getCrossQueueDataKey(uuid));
-    }
 
-    private void attemptCrossServerMatchmaking() {
-        if (!isCrossServerEnabled()) {
-            return;
-        }
-        if (!plugin.getRedisManager().setIfAbsent(getCrossLockKey(), getLocalServerId(), 3L)) {
-            return;
-        }
 
-        List<CrossQueueEntry> entries = loadCrossQueueEntries();
-        if (entries.size() < 2) {
-            return;
-        }
 
-        for (int i = 0; i < entries.size(); i++) {
-            CrossQueueEntry first = entries.get(i);
-            for (int j = i + 1; j < entries.size(); j++) {
-                CrossQueueEntry second = entries.get(j);
-                if (first.uuid().equals(second.uuid())) {
-                    continue;
-                }
-                if (first.serverId().equals(getLocalServerId()) && second.serverId().equals(getLocalServerId())) {
-                    continue;
-                }
 
-                DuelMapSelection selection = first.selection() == null ? DuelMapSelection.randomStatic() : first.selection();
-                if (!isSelectionAvailable(selection, true)) {
-                    continue;
-                }
 
-                String matchId = UUID.randomUUID().toString();
-                PendingCrossServerMatch pendingMatch = new PendingCrossServerMatch(
-                        matchId,
-                        first.uuid(),
-                        first.name(),
-                        second.uuid(),
-                        second.name(),
-                        selection,
-                        System.currentTimeMillis() + getCrossTransferTimeoutMillis()
-                );
-                pendingCrossServerMatches.put(matchId, pendingMatch);
 
-                removeCrossServerQueueEntry(first.uuid());
-                removeCrossServerQueueEntry(second.uuid());
-                removeLocalQueueEntry(first.uuid());
-                removeLocalQueueEntry(second.uuid());
-                publishTransferRequest(pendingMatch, first);
-                publishTransferRequest(pendingMatch, second);
-                return;
-            }
-        }
-    }
 
-    private List<CrossQueueEntry> loadCrossQueueEntries() {
-        List<String> members = plugin.getRedisManager().zrange(getCrossQueueKey(), 0, 24);
-        List<CrossQueueEntry> entries = new ArrayList<>();
-        long staleBefore = System.currentTimeMillis() - (getCrossServerStaleQueueSeconds() * 1000L);
-        for (String member : members) {
-            UUID uuid;
-            try {
-                uuid = UUID.fromString(member);
-            } catch (IllegalArgumentException exception) {
-                plugin.getRedisManager().zrem(getCrossQueueKey(), member);
-                continue;
-            }
 
-            Map<String, String> values = plugin.getRedisManager().hgetAll(getCrossQueueDataKey(uuid));
-            CrossQueueEntry entry = parseCrossQueueEntry(values);
-            if (entry == null || entry.queuedAt() < staleBefore) {
-                removeCrossServerQueueEntry(uuid);
-                continue;
-            }
-            entries.add(entry);
-        }
-        return entries;
-    }
 
-    private CrossQueueEntry parseCrossQueueEntry(Map<String, String> values) {
-        if (values == null || values.isEmpty()) {
-            return null;
-        }
-        try {
-            UUID uuid = UUID.fromString(values.getOrDefault("uuid", ""));
-            String name = values.getOrDefault("name", "Player");
-            String serverId = values.getOrDefault("serverId", "").trim().toLowerCase(Locale.ROOT);
-            long queuedAt = Long.parseLong(values.getOrDefault("queuedAt", "0"));
-            if (serverId.isBlank()) {
-                return null;
-            }
-            return new CrossQueueEntry(uuid, name, serverId, parseMapSelection(values.get("map")), queuedAt);
-        } catch (IllegalArgumentException exception) {
-            return null;
-        }
-    }
 
-    private void publishTransferRequest(PendingCrossServerMatch match, CrossQueueEntry entry) {
-        if (match == null || entry == null) {
-            return;
-        }
 
-        if (entry.serverId().equals(getLocalServerId())) {
-            Player player = Bukkit.getPlayer(entry.uuid());
-            if (player != null) {
-                sendMessage(player, "CROSS_SERVER_PREPARING", "&across-server duel found. preparing match...");
-            }
-            return;
-        }
 
-        Map<String, String> payload = new HashMap<>();
-        payload.put("type", "TRANSFER_REQUEST");
-        payload.put("messageId", UUID.randomUUID().toString());
-        payload.put("sourceServerId", getLocalServerId());
-        payload.put("targetServerId", entry.serverId());
-        payload.put("hostServerId", getLocalServerId());
-        payload.put("hostProxyServerName", getCrossProxyServerName());
-        payload.put("matchId", match.matchId());
-        payload.put("playerUuid", entry.uuid().toString());
-        payload.put("playerName", entry.name());
-        payload.put("playerOneUuid", match.firstUuid().toString());
-        payload.put("playerOneName", match.firstName());
-        payload.put("playerTwoUuid", match.secondUuid().toString());
-        payload.put("playerTwoName", match.secondName());
-        payload.put("map", match.selection().serialize());
-        payload.put("createdAt", Long.toString(System.currentTimeMillis()));
-        plugin.getRedisManager().publish(getCrossServerChannel(), serializeProperties(payload));
-    }
 
-    private void handleCrossServerPayload(String rawPayload) {
-        Map<String, String> payload = deserializeProperties(rawPayload);
-        String messageId = payload.getOrDefault("messageId", "");
-        if (messageId.isBlank() || !seenCrossServerMessages.add(messageId)) {
-            return;
-        }
-        if (seenCrossServerMessages.size() > 1000) {
-            seenCrossServerMessages.clear();
-        }
 
-        String type = payload.getOrDefault("type", "").trim().toUpperCase(Locale.ROOT);
-        if (!"TRANSFER_REQUEST".equals(type)) {
-            return;
-        }
-        if (!getLocalServerId().equals(payload.getOrDefault("targetServerId", "").trim().toLowerCase(Locale.ROOT))) {
-            return;
-        }
 
-        UUID playerUuid;
-        try {
-            playerUuid = UUID.fromString(payload.getOrDefault("playerUuid", ""));
-        } catch (IllegalArgumentException exception) {
-            return;
-        }
 
-        Player player = Bukkit.getPlayer(playerUuid);
-        if (player == null || !player.isOnline()) {
-            return;
-        }
-
-        removeLocalQueueEntry(playerUuid);
-        removeCrossServerQueueEntry(playerUuid);
-        sendMessage(player, "CROSS_SERVER_TRANSFERRING", "&across-server duel found. transferring to match server...");
-        transferPlayerToProxyServer(player, payload.getOrDefault("hostProxyServerName", getCrossProxyServerName()));
-    }
-
-    private void attemptPendingCrossServerMatches() {
-        if (pendingCrossServerMatches.isEmpty()) {
-            return;
-        }
-
-        long now = System.currentTimeMillis();
-        List<String> completed = new ArrayList<>();
-        for (PendingCrossServerMatch match : new ArrayList<>(pendingCrossServerMatches.values())) {
-            if (now >= match.expiresAt()) {
-                completed.add(match.matchId());
-                continue;
-            }
-
-            Player first = Bukkit.getPlayer(match.firstUuid());
-            Player second = Bukkit.getPlayer(match.secondUuid());
-            if (first == null || second == null || !first.isOnline() || !second.isOnline()) {
-                continue;
-            }
-
-            if (!canEnterDuel(first, true) || !canEnterDuel(second, false)) {
-                completed.add(match.matchId());
-                continue;
-            }
-
-            ResolvedArena resolvedArena = resolveArena(match.selection(), true);
-            if (resolvedArena == null) {
-                if (worldManager.canPrepareGeneratedArenas()) {
-                    continue;
-                }
-                completed.add(match.matchId());
-                sendMessage(first, "CROSS_SERVER_NO_ARENA", "&ccross-server duel could not start because no arena is available.");
-                sendMessage(second, "CROSS_SERVER_NO_ARENA", "&ccross-server duel could not start because no arena is available.");
-                continue;
-            }
-
-            removeLocalQueueEntry(first.getUniqueId());
-            removeLocalQueueEntry(second.getUniqueId());
-            startMatch(first, second, resolvedArena, DuelMatch.MatchType.QUEUE, DuelPrivacyMode.INVITE_ONLY, getLocalServerId());
-            completed.add(match.matchId());
-        }
-        completed.forEach(pendingCrossServerMatches::remove);
-    }
-
-    private void removeLocalQueueEntry(UUID uuid) {
-        if (uuid == null) {
-            return;
-        }
-        queue.remove(uuid);
-        queueSelections.remove(uuid);
-    }
-
-    private void transferPlayerToProxyServer(Player player, String serverName) {
-        if (player == null || serverName == null || serverName.isBlank()) {
-            return;
-        }
-
-        try {
-            ByteArrayOutputStream byteStream = new ByteArrayOutputStream();
-            DataOutputStream out = new DataOutputStream(byteStream);
-            out.writeUTF("Connect");
-            out.writeUTF(serverName);
-            player.sendPluginMessage(plugin, "BungeeCord", byteStream.toByteArray());
-        } catch (IOException exception) {
-            plugin.getLogger().log(Level.WARNING, "Failed to send duel proxy transfer request for " + player.getName(), exception);
-        }
-    }
-
-    private String serializeProperties(Map<String, String> values) {
-        Properties properties = new Properties();
-        if (values != null) {
-            values.forEach((key, value) -> properties.setProperty(key, value == null ? "" : value));
-        }
-        StringWriter writer = new StringWriter();
-        try {
-            properties.store(writer, "ultimatedonutsmp2 duel cross-server payload");
-        } catch (IOException ignored) {
-        }
-        return writer.toString();
-    }
-
-    private Map<String, String> deserializeProperties(String raw) {
-        if (raw == null || raw.isBlank()) {
-            return Map.of();
-        }
-        Properties properties = new Properties();
-        try {
-            properties.load(new StringReader(raw));
-        } catch (IOException exception) {
-            return Map.of();
-        }
-        Map<String, String> result = new HashMap<>();
-        for (String name : properties.stringPropertyNames()) {
-            result.put(name, properties.getProperty(name, ""));
-        }
-        return result;
-    }
-
-    private String getCrossServerChannel() {
-        return config().getString("CROSS_SERVER.REDIS_CHANNEL", "ultimatedonutsmp2:duels");
-    }
-
-    private String getCrossKeyPrefix() {
-        String prefix = config().getString("CROSS_SERVER.KEY_PREFIX", "uds:duels:");
-        return prefix == null || prefix.isBlank() ? "uds:duels:" : prefix.trim();
-    }
-
-    private String getCrossQueueKey() {
-        return getCrossKeyPrefix() + "queue";
-    }
-
-    private String getCrossLockKey() {
-        return getCrossKeyPrefix() + "match-lock";
-    }
-
-    private String getCrossQueueDataKey(UUID uuid) {
-        return getCrossKeyPrefix() + "queue:" + uuid;
-    }
-
-    private long getCrossServerStaleQueueSeconds() {
-        return Math.max(5L, config().getLong("CROSS_SERVER.STALE_QUEUE_TIMEOUT_SECONDS", 45L));
-    }
-
-    private long getCrossTransferTimeoutMillis() {
-        return Math.max(5L, config().getLong("CROSS_SERVER.TRANSFER_TIMEOUT_SECONDS", 20L)) * 1000L;
-    }
-
-    private String getCrossProxyServerName() {
-        String configured = config().getString("CROSS_SERVER.PROXY_SERVER_NAME", "");
-        return configured == null || configured.isBlank() ? getLocalServerId() : configured.trim();
-    }
 
     private List<String> commandPatterns(String path, List<String> defaults) {
         return commandPatterns(plugin == null ? null : config(), path, defaults);
@@ -3102,7 +2713,6 @@ public class DuelManager {
         }
         queue.removeAll(toRemove);
         toRemove.forEach(queueSelections::remove);
-        toRemove.forEach(this::removeCrossServerQueueEntry);
     }
 
     private boolean removeOutgoingRequest(UUID challengerUuid) {
@@ -3606,17 +3216,6 @@ public class DuelManager {
             return true;
         }
 
-        if (plugin != null && plugin.getAmethystToolsManager() != null) {
-            var amManager = plugin.getAmethystToolsManager();
-            if (amManager.isAmethystTool(allowed) && amManager.isAmethystTool(item)) {
-                var typeAllowed = amManager.getToolType(allowed);
-                var typeItem = amManager.getToolType(item);
-                if (typeAllowed != null && typeAllowed == typeItem) {
-                    return true;
-                }
-            }
-        }
-
         return isSimilarIgnoringDynamicMeta(allowed, item);
     }
 
@@ -3654,14 +3253,6 @@ public class DuelManager {
 
         if (meta instanceof Repairable repairable) {
             repairable.setRepairCost(0);
-        }
-
-        if (plugin != null && plugin.getAmethystToolsManager() != null) {
-            var amManager = plugin.getAmethystToolsManager();
-            PersistentDataContainer pdc = meta.getPersistentDataContainer();
-            if (amManager.KEY_ID != null) pdc.remove(amManager.KEY_ID);
-            if (amManager.KEY_OWNER != null) pdc.remove(amManager.KEY_OWNER);
-            if (amManager.KEY_EXPIRY != null) pdc.remove(amManager.KEY_EXPIRY);
         }
 
         if (meta.hasLore()) {
@@ -3755,11 +3346,6 @@ public class DuelManager {
         for (ItemStack item : items) {
             if (item == null || item.getType().isAir() || item.getAmount() <= 0) {
                 continue;
-            }
-            if (!plugin.getCrashProtectionManager()
-                    .validateOrNotify(player, item, CrashProtectionManager.Context.DUELS)
-                    .allowed()) {
-                return false;
             }
         }
         return true;
@@ -4722,17 +4308,6 @@ public class DuelManager {
 
         try {
             ItemStack item = ItemSerializationUtils.deserialize(encoded);
-            CrashProtectionManager.ValidationResult safetyResult = plugin.getCrashProtectionManager()
-                    .validateForStorage(item, CrashProtectionManager.Context.DATABASE_LOAD);
-            if (!safetyResult.allowed()) {
-                plugin.getCrashProtectionManager().logBlockedItem(
-                        "duel claim item data",
-                        item,
-                        CrashProtectionManager.Context.DATABASE_LOAD,
-                        safetyResult
-                );
-                return null;
-            }
             return item;
         } catch (IllegalArgumentException | java.io.IOException | ClassNotFoundException e) {
             plugin.getLogger().log(Level.WARNING, "Failed to deserialize duel item", e);

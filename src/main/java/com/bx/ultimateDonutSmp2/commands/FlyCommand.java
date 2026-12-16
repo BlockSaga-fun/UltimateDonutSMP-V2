@@ -51,12 +51,6 @@ public class FlyCommand implements CommandExecutor {
 
             if (!isStaff) {
                 // Check combat
-                if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-                    player.sendMessage(ColorUtils.toComponent(
-                            plugin.getConfigManager().getMessageOrDefault("FLY.PLAYER_IN_COMBAT", "&cYou cannot fly while in combat.")
-                    ));
-                    return true;
-                }
 
                 // Check location (spawn or cuboids)
                 boolean inSpawn = plugin.getAFKManager().isInSpawnCuboid(player);

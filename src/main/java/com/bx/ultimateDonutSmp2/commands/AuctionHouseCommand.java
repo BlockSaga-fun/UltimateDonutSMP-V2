@@ -441,7 +441,7 @@ public final class AuctionHouseCommand implements CommandExecutor, TabCompleter 
                     "CRASH_PROTECTION.ITEM_BLOCKED",
                     "&cThat item cannot be used here. &7Reason: &f{reason}",
                     "{context}", "Auction house",
-                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
+                    "{reason}", "Unsafe item data"
             );
             case INVALID_PRICE -> plugin.getConfigManager().getMessage("AUCTION_HOUSE.PRICE_OUT_OF_RANGE");
             case INVALID_DURATION -> plugin.getConfigManager().getMessageOrDefault(

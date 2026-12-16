@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
@@ -62,7 +63,7 @@ public class QuickBuyItemSelectMenu extends BaseMenu {
             slotToMaterial.put(slot, mat);
             set(slot, ItemUtils.createItem(
                     mat,
-                    "&f" + plugin.getWorthManager().prettifyMaterial(mat),
+                    "&f" + ItemNames.prettify(mat),
                     List.of("&eClick to select this item")
             ));
         }

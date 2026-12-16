@@ -72,19 +72,6 @@ class ShopManagerTest {
     }
 
     @Test
-    void recognizesManagedSpawnerRewardCommands() {
-        assertTrue(ShopManager.isManagedSpawnerRewardCommand(
-                "spawner give {username} pig {amount}"
-        ));
-        assertTrue(ShopManager.isManagedSpawnerRewardCommand(
-                "/SPAWNER GIVE {player} iron_golem {amount}"
-        ));
-        assertFalse(ShopManager.isManagedSpawnerRewardCommand(
-                "give {username} spawner {amount}"
-        ));
-    }
-
-    @Test
     void partialStackAcceptsABuyWhenNoSlotIsEmpty() throws Exception {
         withItemFactory(() -> {
             ItemStack[] storage = filled(Material.COBBLESTONE, new ItemStack(Material.END_CRYSTAL, 10));
@@ -193,34 +180,7 @@ class ShopManagerTest {
     }
 
     @Test
-    void managedSpawnerRewardNeverAlsoDeliversConfiguredVanillaItem() {
-        ShopManager.ShopItem managedSpawner = new ShopManager.ShopItem(
-                "PIG-SPAWNER-ITEM",
-                "SHARD-MENU",
-                Material.SPAWNER,
-                "Pig Spawner",
-                List.of(),
-                9,
-                250D,
-                ShopManager.Currency.SHARD,
-                "spawner give {username} pig {amount}",
-                true,
-                "",
-                1,
-                64,
-                1,
-                false,
-                null,
-                -1L
-        );
-
-        assertFalse(ShopManager.shouldDeliverConfiguredItem(managedSpawner));
-    }
-
-    @Test
     void readsCurrencyNames() {
-        assertEquals(ShopManager.Currency.SHARD, ShopManager.parseCurrency("SHARD"));
-        assertEquals(ShopManager.Currency.SHARD, ShopManager.parseCurrency("shards"));
         assertEquals(ShopManager.Currency.MONEY, ShopManager.parseCurrency("MONEY"));
         assertEquals(ShopManager.Currency.MONEY, ShopManager.parseCurrency("gold bars"));
         assertEquals(ShopManager.Currency.MONEY, ShopManager.parseCurrency(""));

@@ -534,8 +534,6 @@ public class LanguageManager {
         mergeSection(target, "DEATH_MESSAGES", config.getLegacyDeathMessages(), force);
         mergeTranslatableSection(target, "MENUS", config.getLegacyMenus(), true, MENU_EXCLUDED_PATHS, force);
         mergeFeature(target, "RTP", config.getRtp(), List.of("DENIED-WORLDS", "WORLD-SETTINGS", "LOBBY-WORLDS"), force);
-        mergeFeature(target, "AMETHYST_TOOLS", config.getAmethystTools(),
-                List.of("AMETHYST-TOOLS.DRILL.DISABLED-BLOCKS"), force);
         mergeFeature(target, "ENDER_CHEST", config.getEnderChest(), List.of(), force);
         mergeFeature(target, "INVSEE", config.getInvsee(), List.of(), force);
         mergeFeature(target, "FREEZE", config.getFreeze(), List.of("FREEZE.SERVER-NAME", "FREEZE.ALLOWED-COMMANDS"), force);
@@ -543,20 +541,11 @@ public class LanguageManager {
         mergeFeature(target, "ORDERS", config.getOrders(), List.of("CATEGORY_FILTERS"), force);
         mergeFeature(target, "DUELS", config.getDuels(),
                 List.of("ARENA_SETTINGS", "MAP_SOURCES", "CROSS_SERVER.PROXY_SERVER_NAME"), force);
-        mergeFeature(target, "FFA", config.getFfa(), List.of("ARENA_SETTINGS"), force);
-        mergeFeature(target, "CRATES", config.getCrates(), List.of("CRATES"), force);
-        mergeFeature(target, "SPAWNERS", config.getSpawners(), List.of("TYPES"), force);
-        mergeFeature(target, "SPAWN_STASH", config.getSpawnStash(), List.of("TYPES"), force);
-        mergeFeature(target, "NETWORK", config.getNetwork(), List.of(
-                "NETWORK-STATUS.SERVERS", "NETWORK.LOCAL_DISPLAY_NAME", "NETWORK-STATUS.LOCAL-DISPLAY-NAME"), force);
         mergeFeature(target, "STAFF_MODE", config.getStaffMode(), List.of(), force);
         mergeFeature(target, "SERVER_WIPE", config.getServerWipe(), List.of(), force);
         mergeFeature(target, "WORTH", config.getWorth(), List.of("BLOCK-ITEMS"), force);
         mergeShopText(target, config.getLegacyShop(), force);
         mergeFeature(target, "HIDE", config.getHide(), List.of("ALIASES", "SKINS", "STAFF-MARKER"), force);
-        mergeFeature(target, "ENCHANTMENTS", config.getEnchantments(), List.of(
-                "helmet", "chestplate", "leggings", "boots", "elytra", "bow", "crossbow",
-                "sword", "axe", "pickaxe", "shovel", "hoe", "fishing_rod", "trident", "mace"), force);
     }
 
     private void mergeFeature(YamlConfiguration target, String feature, ConfigurationSection source, List<String> excludedPaths) {

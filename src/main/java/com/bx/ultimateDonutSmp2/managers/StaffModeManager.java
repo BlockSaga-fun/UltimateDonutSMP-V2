@@ -663,7 +663,7 @@ public class StaffModeManager {
     }
 
     public String getLocalServerDisplayName() {
-        return plugin.getConfigManager().getNetwork().getString("NETWORK-STATUS.LOCAL-DISPLAY-NAME", "local");
+        return "local";
     }
 
     public String getPlayerStatusSummary(Player player) {
@@ -1451,11 +1451,6 @@ public class StaffModeManager {
                 || plugin.getDuelManager().isInQueue(target.getUniqueId()))) {
             return false;
         }
-        if (getConfig().getBoolean("STAFF-MODE.RANDOM-TELEPORT.EXCLUDE-FFA", true)
-                && (plugin.getFfaManager().isInMatch(target.getUniqueId())
-                || plugin.getFfaManager().isInQueue(target.getUniqueId()))) {
-            return false;
-        }
         return true;
     }
 
@@ -1524,8 +1519,7 @@ public class StaffModeManager {
     }
 
     private String resolveSourceServer() {
-        String configured = plugin.getConfigManager().getNetwork().getString("NETWORK-STATUS.LOCAL-SERVER-ID", "local");
-        return configured == null || configured.isBlank() ? "local" : configured.trim().toLowerCase(Locale.ROOT);
+        return "local";
     }
 
     private ConfigurationSection menuSection(String menuKey) {

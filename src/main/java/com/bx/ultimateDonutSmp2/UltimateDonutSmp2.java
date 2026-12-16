@@ -1,12 +1,10 @@
 package com.bx.ultimateDonutSmp2;
 
-import com.bx.ultimateDonutSmp2.amethyst.*;
 import com.bx.ultimateDonutSmp2.api.EconomyExpansion;
 import com.bx.ultimateDonutSmp2.api.EconomyLeaderboardExpansion;
 import com.bx.ultimateDonutSmp2.api.EconomyRankExpansion;
 import com.bx.ultimateDonutSmp2.api.FriendsExpansion;
 import com.bx.ultimateDonutSmp2.api.HideExpansion;
-import com.bx.ultimateDonutSmp2.api.PvpExpansion;
 import com.bx.ultimateDonutSmp2.api.UltimateDonutSmp2Expansion;
 import com.bx.ultimateDonutSmp2.api.UdsExpansion;
 import com.bx.ultimateDonutSmp2.commands.*;
@@ -67,19 +65,13 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private WarpManager warpManager;
     private CuboidManager cuboidManager;
     private SpawnManager spawnManager;
-    private CombatManager combatManager;
     private FastCrystalManager fastCrystalManager;
     private TPAManager tpaManager;
-    private ShardManager shardManager;
     private ClearLagManager clearLagManager;
-    private CrateManager crateManager;
-    private CrateVisualManager crateVisualManager;
-    private KeyAllManager keyAllManager;
     private AFKManager afkManager;
     private HoverStatsManager hoverStatsManager;
-    private WorthManager worthManager;
     private BalancedPriceManager balancedPriceManager;
-    private FarmingMetaManager farmingMetaManager;
+    private WorthManager worthManager;
     private MoneyNametagManager moneyNametagManager;
     private ShopManager shopManager;
     private OrdersManager ordersManager;
@@ -87,26 +79,16 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private QuickBuyBedrockManager quickBuyBedrockManager;
     private QuickBuySearchPrompt quickBuySearchPrompt;
     private BedrockChatPrompt bedrockChatPrompt;
-    private EnchantmentsManager enchantmentsManager;
     private FilterManager filterManager;
     private DuelManager duelManager;
-    private FfaManager ffaManager;
-    private PvpManager pvpManager;
-    private PvpMatchManager pvpMatchManager;
     private AuctionHouseManager auctionHouseManager;
     private AuctionOrderBotManager auctionOrderBotManager;
-    private ServerNotificationManager serverNotificationManager;
     private LeaderboardManager leaderboardManager;
-    private ScoreboardManager scoreboardManager;
-    private TablistManager tablistManager;
     private TeleportManager teleportManager;
     private RTPManager rtpManager;
-    private RTPZoneManager rtpZoneManager;
     private RTPQueueManager rtpQueueManager;
     private FirstJoinSpawnManager firstJoinSpawnManager;
     private RespawnRtpManager respawnRtpManager;
-    private PortalManager portalManager;
-    private AmethystToolsManager amethystToolsManager;
     private EnderChestManager enderChestManager;
     private EnderPearlManager enderPearlManager;
     private FreezeManager freezeManager;
@@ -119,25 +101,12 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
     private PlayerWipeManager playerWipeManager;
     private PlayerUnwipeManager playerUnwipeManager;
     private ServerWipeManager serverWipeManager;
-    private SpawnerManager spawnerManager;
-    private SpawnStashManager spawnStashManager;
-    private FakePlayerManager fakePlayerManager;
     private HideManager hideManager;
     private VoiceChatConsentManager voiceChatConsentManager;
-    private NetworkStatusManager networkStatusManager;
-    private RedisManager redisManager;
-    private MaintenanceManager maintenanceManager;
-    private NetworkStaffChatManager networkStaffChatManager;
-    private NetworkStaffAlertManager networkStaffAlertManager;
     private StaffModeManager staffModeManager;
-    private DiscordWebhookManager discordWebhookManager;
-    private LunarRichPresenceManager lunarRichPresenceManager;
     private PingManager pingManager;
-    private LuckPermsTablistRefreshBridge luckPermsTablistRefreshBridge;
     private LuckPermsStaffModeContextBridge luckPermsStaffModeContextBridge;
-    private SkinsRestorerTablistRefreshBridge skinsRestorerTablistRefreshBridge;
     private OptimizationManager optimizationManager;
-    private CrashProtectionManager crashProtectionManager;
     private AnvilModerationManager anvilModerationManager;
     private UpdateManager updateManager;
     private PlayerSettingToggles playerSettingToggles;
@@ -178,7 +147,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         configManager.loadAll();
         languageManager = new LanguageManager(this);
         languageManager.load();
-        crashProtectionManager = new CrashProtectionManager(this);
         currencyManager = new CurrencyManager(this);
         featureManager = new FeatureManager(this);
         optimizationManager = new OptimizationManager(this);
@@ -227,27 +195,18 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         spawnManager.load();
 
         // 3. Gameplay managers
-        combatManager = new CombatManager(this);
         fastCrystalManager = new FastCrystalManager(this);
         tpaManager = new TPAManager(this);
-        shardManager = new ShardManager(this);
-        amethystToolsManager = new AmethystToolsManager(this);
         clearLagManager = new ClearLagManager(this);
-        crateManager = new CrateManager(this);
-        crateVisualManager = new CrateVisualManager(this);
-        keyAllManager = new KeyAllManager(this);
         afkManager = new AFKManager(this);
         hoverStatsManager = new HoverStatsManager(this);
-        worthManager = new WorthManager(this);
         balancedPriceManager = new BalancedPriceManager(this);
-        farmingMetaManager = new FarmingMetaManager(this);
-        farmingMetaManager.load();
+        worthManager = new WorthManager(this);
         moneyNametagManager = new MoneyNametagManager(this);
         shopManager = new ShopManager(this);
         quickBuySearchPrompt = new QuickBuySearchPrompt(this);
         bedrockChatPrompt = new BedrockChatPrompt(this);
         filterManager = new FilterManager(this);
-        enchantmentsManager = new EnchantmentsManager(this);
         ordersManager = new OrdersManager(this);
         if (getServer().getPluginManager().isPluginEnabled("floodgate")) {
             try {
@@ -267,12 +226,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             }
         }
         duelManager = new DuelManager(this);
-        ffaManager = new FfaManager(this);
-        pvpManager = new PvpManager(this);
-        pvpMatchManager = new PvpMatchManager(this);
         auctionHouseManager = new AuctionHouseManager(this);
         auctionOrderBotManager = new AuctionOrderBotManager(this);
-        serverNotificationManager = new ServerNotificationManager(this);
         leaderboardManager = new LeaderboardManager(this);
         enderChestManager = new EnderChestManager(this);
         enderPearlManager = new EnderPearlManager(this);
@@ -288,49 +243,26 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         statsWipeManager = new StatsWipeManager(this);
         playerWipeManager = new PlayerWipeManager(this);
         playerUnwipeManager = new PlayerUnwipeManager(this);
-        spawnerManager = new SpawnerManager(this);
-        spawnStashManager = new SpawnStashManager(this);
-        fakePlayerManager = new FakePlayerManager(this);
-        redisManager = new RedisManager(this);
         getServer().getMessenger().registerOutgoingPluginChannel(this, "BungeeCord");
-        networkStatusManager = new NetworkStatusManager(this);
-        networkStaffChatManager = new NetworkStaffChatManager(this);
-        networkStaffAlertManager = new NetworkStaffAlertManager(this);
-        ordersManager.initializeNetworkSync();
-        maintenanceManager = new MaintenanceManager(this);
-        maintenanceManager.initializeRedisListener();
-        maintenanceManager.startExpiryTask();
-        new MaintenanceProtocolLibBridge(this).initialize();
-        new ServerListProtocolLibBridge(this).initialize();
         new TitleProtocolLibBridge(this).initialize();
-        duelManager.initializeCrossServer();
-        discordWebhookManager = new DiscordWebhookManager(this);
         pingManager = new PingManager(this);
-        initializeLunarRichPresenceManager();
 
         // 4. Display managers
-        scoreboardManager = new ScoreboardManager(this);
-        tablistManager = new TablistManager(this);
         hideManager = new HideManager(this);
         hideManager.loadAll();
         voiceChatConsentManager = new VoiceChatConsentManager(this);
         voiceChatConsentManager.registerVoicechatHook();
         teleportManager = new TeleportManager(this);
         rtpManager = new RTPManager(this);
-        rtpZoneManager = new RTPZoneManager(this);
         rtpQueueManager = new RTPQueueManager(this);
         firstJoinSpawnManager = new FirstJoinSpawnManager(this);
         respawnRtpManager = new RespawnRtpManager(this);
-        portalManager = new PortalManager(this);
-        portalManager.loadAll();
         playerSettingToggles = new PlayerSettingToggles(this);
         if (com.bx.ultimateDonutSmp2.dialogs.DialogSupport.isAvailable()) {
             dialogManager = new com.bx.ultimateDonutSmp2.dialogs.DialogManager(this);
             dialogManager.refreshPauseScreen();
         }
-        initializeLuckPermsTablistRefreshBridge();
         initializeLuckPermsStaffModeContextBridge();
-        initializeSkinsRestorerTablistRefreshBridge();
 
         // 5. Listeners
         registerListeners();
@@ -339,27 +271,15 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         registerCommands();
 
         // 7. Background tasks
-        ScoreboardTask.start(this);
-        TablistTask.start(this);
         MoneyNametagTask.start(this);
-        ShardTask.start(this); // passive "everywhere" shards (per minute)
-        ShardCuboidTask.start(this); // spawn cuboid countdown + reward (per second)
-        RTPZoneTask.start(this);
         RTPCacheTask.start(this);
         ClearLagTask.start(this);
-        KeyAllTask.start(this);
         AutoSaveTask.start(this);
         AFKCheckTask.start(this);
-        LunarTeammatesTask.start(this);
-        FarmingMetaTask.start(this); // farming meta rotation check (every 30 s)
         OrdersExpiryTask.start(this);
         AuctionHouseExpiryTask.start(this);
         AuctionOrderBotTask.start(this);
-        AmethystToolsTask.start(this);
-        SpawnerGenerationTask.start(this);
         DuelMatchTask.start(this);
-        FfaMatchTask.start(this);
-        PvpArenaTask.start(this);
 
         // 8. PlaceholderAPI expansion
         if (getServer().getPluginManager().isPluginEnabled("PlaceholderAPI")) {
@@ -368,15 +288,11 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             new UdsExpansion(this).register();
             new HideExpansion(this).register();
             new FriendsExpansion(this).register();
-            new PvpExpansion(this).register();
             new EconomyLeaderboardExpansion(this).register();
             new EconomyRankExpansion(this).register();
             getLogger().info("PlaceholderAPI expansion registered.");
         }
 
-        if (maintenanceManager != null && !maintenanceManager.isMaintenanceActive()) {
-            maintenanceManager.broadcastOnline();
-        }
 
         updateManager = new UpdateManager(this);
         updateManager.checkForUpdates();
@@ -414,9 +330,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (rtpQueueManager != null) {
             rtpQueueManager.shutdown();
         }
-        if (worthManager != null) {
-            getServer().getOnlinePlayers().forEach(worthManager::clearWorthDisplay);
-        }
         if (moneyNametagManager != null) {
             moneyNametagManager.shutdown();
         }
@@ -436,12 +349,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (invseeManager != null) {
             invseeManager.shutdown();
         }
-        if (spawnStashManager != null) {
-            spawnStashManager.shutdown();
-        }
-        if (fakePlayerManager != null) {
-            fakePlayerManager.shutdown();
-        }
         if (hideManager != null) {
             hideManager.shutdown();
         }
@@ -454,26 +361,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (playerVisibilityManager != null) {
             playerVisibilityManager.clear();
         }
-        if (networkStatusManager != null) {
-            networkStatusManager.shutdown();
-        }
-        if (networkStaffChatManager != null) {
-            networkStaffChatManager.shutdown();
-        }
-        if (networkStaffAlertManager != null) {
-            networkStaffAlertManager.shutdown();
-        }
-        if (luckPermsTablistRefreshBridge != null) {
-            luckPermsTablistRefreshBridge.shutdown();
-        }
         if (luckPermsStaffModeContextBridge != null) {
             luckPermsStaffModeContextBridge.shutdown();
-        }
-        if (skinsRestorerTablistRefreshBridge != null) {
-            skinsRestorerTablistRefreshBridge.shutdown();
-        }
-        if (lunarRichPresenceManager != null) {
-            lunarRichPresenceManager.shutdown();
         }
         if (optimizationManager != null) {
             optimizationManager.shutdown();
@@ -481,38 +370,14 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (ordersManager != null) {
             ordersManager.shutdown();
         }
-        if (redisManager != null) {
-            redisManager.shutdown();
-        }
         if (duelManager != null) {
             duelManager.shutdown();
-        }
-        if (ffaManager != null) {
-            ffaManager.shutdown();
-        }
-        if (pvpMatchManager != null) {
-            pvpMatchManager.shutdown();
-        }
-        if (pvpManager != null) {
-            pvpManager.shutdown();
-        }
-        if (spawnerManager != null && !suppressWipeSaves) {
-            spawnerManager.shutdown();
-        }
-        if (crateManager != null) {
-            crateManager.clearAllSessions();
-        }
-        if (crateVisualManager != null) {
-            crateVisualManager.shutdown();
         }
         if (privateMessageManager != null) {
             privateMessageManager.clear();
         }
         if (ignoreManager != null) {
             ignoreManager.clear();
-        }
-        if (portalManager != null) {
-            portalManager.shutdown();
         }
         if (auctionHouseManager != null) {
             auctionHouseManager.shutdown();
@@ -596,17 +461,14 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         pm.registerEvents(new PlayerJoinQuitListener(this), this);
         pm.registerEvents(new PlayerDeathListener(this), this);
         pm.registerEvents(new ChatListener(this), this);
-        pm.registerEvents(new CombatListener(this), this);
         pm.registerEvents(new GodModeListener(this), this);
         pm.registerEvents(new FastCrystalListener(this), this);
         pm.registerEvents(new ExplosionDamageListener(this), this);
         pm.registerEvents(new PlayerRespawnListener(this), this);
         pm.registerEvents(new PlayerMoveListener(this), this);
         pm.registerEvents(new PlayerActivityListener(this), this);
-        pm.registerEvents(new PortalListener(this), this);
         pm.registerEvents(new CuboidWandListener(this), this);
         pm.registerEvents(new InventoryClickListener(this), this);
-        pm.registerEvents(new CrateChestListener(this), this);
         pm.registerEvents(new EnderChestListener(this), this);
         pm.registerEvents(enderPearlManager, this);
         pm.registerEvents(new FreezeListener(this), this);
@@ -621,18 +483,9 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             pm.registerEvents(bossSoundRangeFilter, this);
         }
         if (getServer().getPluginManager().isPluginEnabled("ProtocolLib")) {
-            worthManager.setPacketDisplayActive(true);
-            pm.registerEvents(new WorthPacketDisplay(this), this);
         } else {
-            pm.registerEvents(new WorthDisplayListener(this), this);
         }
         pm.registerEvents(new DuelListener(this), this);
-        pm.registerEvents(new FfaListener(this), this);
-        pm.registerEvents(new PvpListener(this), this);
-        pm.registerEvents(new AmethystToolsListener(this), this);
-        pm.registerEvents(new SpawnerBlockListener(this), this);
-        pm.registerEvents(new SpawnerInteractListener(this), this);
-        pm.registerEvents(new SpawnStashListener(this), this);
         pm.registerEvents(new PunishmentCommandAliasListener(this), this);
         pm.registerEvents(new AnvilModerationListener(this), this);
         pm.registerEvents(new PlayerAdvancementDoneListener(this), this);
@@ -704,36 +557,16 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         setExecutor("chatlog", chatLogCommand);
         setTabCompleter("chatlog", chatLogCommand);
 
-        ShardsCommand shardsCmd = new ShardsCommand(this);
-        setExecutor("shards", shardsCmd, FeatureManager.Feature.SHARDS);
-        setExecutor("shardpay", new ShardPayCommand(this), FeatureManager.Feature.SHARDS);
-        ShardAdminCommand shardAdminCommand = new ShardAdminCommand(this);
-        setExecutor("addshards", shardAdminCommand, FeatureManager.Feature.SHARDS);
-        setExecutor("removeshards", shardAdminCommand, FeatureManager.Feature.SHARDS);
-        setExecutor("setshards", shardAdminCommand, FeatureManager.Feature.SHARDS);
-        CrateCommand crateCmd = new CrateCommand(this);
-        setExecutor("crate", crateCmd, FeatureManager.Feature.CRATES);
-        setExecutor("crates", crateCmd, FeatureManager.Feature.CRATES);
-        setExecutor("keys", crateCmd, FeatureManager.Feature.CRATES);
-        setTabCompleter("crate", crateCmd);
-        setTabCompleter("crates", crateCmd);
-        setTabCompleter("keys", crateCmd);
 
         // Shop / Sell / Worth
         ShopCommand shopCommand = new ShopCommand(this);
         setExecutor("shop", shopCommand, FeatureManager.Feature.SHOP);
-        setExecutor("shardshop", shopCommand, FeatureManager.Feature.SHOP, FeatureManager.Feature.SHARDS);
         setExecutor("orders", new OrdersCommand(this), FeatureManager.Feature.ORDERS);
         setExecutor("duel", new DuelCommand(this), FeatureManager.Feature.DUELS);
         setExecutor("create", new CreateCommand(this), FeatureManager.Feature.DUELS);
         setExecutor("queue", new QueueCommand(this), FeatureManager.Feature.DUELS);
         setExecutor("leave", new LeaveCommand(this));
         setExecutor("draw", new DrawCommand(this), FeatureManager.Feature.DUELS);
-        setExecutor("arena", new ArenaCommand(this), FeatureManager.Feature.DUELS);
-        setExecutor("ffa", new FfaCommand(this), FeatureManager.Feature.FFA);
-        setExecutor("ffastats", new FfaStatsCommand(this), FeatureManager.Feature.FFA);
-        setExecutor("ffaarena", new FfaArenaCommand(this), FeatureManager.Feature.FFA);
-        setExecutor("pvp", new PvpCommand(this), FeatureManager.Feature.PVP_ARENA);
         AuctionHouseCommand auctionHouseCommand = new AuctionHouseCommand(this);
         setExecutor("auctionhouse", auctionHouseCommand, FeatureManager.Feature.AUCTION_HOUSE);
         setTabCompleter("auctionhouse", auctionHouseCommand);
@@ -753,8 +586,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         SellStatsCommand sellStatsCmd = new SellStatsCommand(this);
         setExecutor("topsell", sellStatsCmd, FeatureManager.Feature.SELL);
         setTabCompleter("topsell", sellStatsCmd);
-        setExecutor("worth", new WorthCommand(this), FeatureManager.Feature.SELL, FeatureManager.Feature.WORTH);
-        setExecutor("meta", new MetaCommand(this), FeatureManager.Feature.SELL, FeatureManager.Feature.WORTH);
 
         // RTP
         setExecutor("rtp", new RTPCommand(this), FeatureManager.Feature.RTP);
@@ -823,10 +654,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         setExecutor("delwarp", warpManagerCmd, FeatureManager.Feature.WARPS);
         setTabCompleter("delwarp", warpTabCompleter);
 
-        PortalManagerCommand portalManagerCmd = new PortalManagerCommand(this);
-        PortalTabCompleter portalTabCompleter = new PortalTabCompleter(this);
-        setExecutor("portalmanager", portalManagerCmd, FeatureManager.Feature.PORTALS);
-        setTabCompleter("portalmanager", portalTabCompleter);
 
         // Misc toggles
         setExecutor("nightvision", new NightVisionCommand(this), FeatureManager.Feature.NIGHT_VISION);
@@ -854,11 +681,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         setTabCompleter("friends", new FriendsTabCompleter(this));
         setTabCompleter("friend", new FriendsTabCompleter(this));
         setExecutor("help", new HelpCommand(this), FeatureManager.Feature.HELP);
-        setExecutor("servers", new ServersCommand(this), FeatureManager.Feature.NETWORK_SERVERS);
 
-        setExecutor("spawner", new SpawnerCommand(this), FeatureManager.Feature.SPAWNERS);
-        setExecutor("spawnstash", new SpawnStashCommand(this), FeatureManager.Feature.SPAWN_STASH);
-        setExecutor("fakeplayer", new FakePlayerCommand(this), FeatureManager.Feature.STAFF_MODE);
         HideCommand hideCommand = new HideCommand(this);
         setExecutor("hide", hideCommand, FeatureManager.Feature.HIDE);
         setExecutor("disguise", hideCommand, FeatureManager.Feature.HIDE);
@@ -868,17 +691,10 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         // Admin
         setExecutor("clearlag", new ClearLagCommand(this), FeatureManager.Feature.CLEAR_LAG);
         setExecutor("cuboid", new CuboidCommand(this), FeatureManager.Feature.CUBOIDS);
-        AmethystToolCommand amethystToolCommand = new AmethystToolCommand(this);
-        setExecutor("amethysttool", amethystToolCommand, FeatureManager.Feature.AMETHYST_TOOLS);
-        setTabCompleter("amethysttool", amethystToolCommand);
-        amethystToolCommand.registerDynamicAliases();
         UltimateDonutSmp2Command ultimateDonutSmp2Command = new UltimateDonutSmp2Command(this);
         setExecutor("ultimatedonutsmp2", ultimateDonutSmp2Command);
         setTabCompleter("ultimatedonutsmp2", ultimateDonutSmp2Command);
         setExecutor("uds2a", new AdminConfigCommand(this));
-        MaintenanceCommand maintenanceCommand = new MaintenanceCommand(this);
-        setExecutor("maintenance", maintenanceCommand, FeatureManager.Feature.MAINTENANCE);
-        setTabCompleter("maintenance", maintenanceCommand);
         ServerWipeCommand serverWipeCommand = new ServerWipeCommand(this);
         setExecutor("serverwipe", serverWipeCommand);
         setTabCompleter("serverwipe", serverWipeCommand);
@@ -995,24 +811,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         getLogger().info("Vault economy provider registered.");
     }
 
-    public void initializeLunarRichPresenceManager() {
-        if (!featureManager.isEnabled(FeatureManager.Feature.LUNAR_RICH_PRESENCE)
-                || !configManager.getConfig().getBoolean("LUNAR-CLIENT.RICH-PRESENCE.ENABLED", true)) {
-            return;
-        }
-
-        if (!isClassAvailable("com.lunarclient.apollo.Apollo")) {
-            getLogger().warning("Lunar Rich Presence is enabled, but the Apollo plugin/API is not installed.");
-            return;
-        }
-
-        try {
-            lunarRichPresenceManager = new LunarRichPresenceManager(this);
-        } catch (Throwable error) {
-            lunarRichPresenceManager = null;
-            getLogger().log(java.util.logging.Level.WARNING, "Failed to initialize Lunar Rich Presence.", error);
-        }
-    }
 
     private void initializeLuckPermsTablistRefreshBridge() {
         if (getServer().getPluginManager().getPlugin("LuckPerms") == null
@@ -1021,10 +819,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
 
         try {
-            luckPermsTablistRefreshBridge = new LuckPermsTablistRefreshBridge(this);
-            luckPermsTablistRefreshBridge.start();
         } catch (Throwable error) {
-            luckPermsTablistRefreshBridge = null;
             getLogger().log(java.util.logging.Level.WARNING, "Failed to initialize LuckPerms tablist refresh bridge.",
                     error);
         }
@@ -1052,10 +847,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         }
 
         try {
-            skinsRestorerTablistRefreshBridge = new SkinsRestorerTablistRefreshBridge(this);
-            skinsRestorerTablistRefreshBridge.start();
         } catch (Throwable error) {
-            skinsRestorerTablistRefreshBridge = null;
             getLogger().log(java.util.logging.Level.WARNING, "Failed to initialize SkinsRestorer tablist refresh bridge.",
                     error);
         }
@@ -1165,36 +957,23 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         if (dialogManager != null) {
             dialogManager.refreshPauseScreen();
         }
-        crashProtectionManager.reload();
         currencyManager.reload();
         optimizationManager.reload();
         warpManager.loadAll();
         spawnManager.load();
-        worthManager.reload();
-        worthManager.resyncOnlineWorthDisplays();
         if (balancedPriceManager != null) {
             balancedPriceManager.reload();
         }
-        farmingMetaManager.load();
         moneyNametagManager.reload();
         shopManager.reload();
         ordersManager.reload();
         duelManager.reload();
-        ffaManager.reload();
-        pvpManager.reload();
-        pvpMatchManager.reload();
         auctionHouseManager.reload();
         if (auctionOrderBotManager != null) {
             auctionOrderBotManager.reload();
         }
         rtpManager.reload();
         rtpQueueManager.reload();
-        portalManager.loadAll();
-        crateManager.reload();
-        crateVisualManager.reload();
-        keyAllManager.reload();
-        shardManager.reloadSettings();
-        rtpZoneManager.reloadSettings();
         firstJoinSpawnManager.reloadSettings();
         respawnRtpManager.reloadSettings();
         enderChestManager.reload();
@@ -1204,23 +983,9 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         freezeManager.reload();
         staffModeManager.reload();
         invseeManager.reload();
-        configManager.reloadSpawners();
-        configManager.reloadSpawnStash();
-        configManager.reloadNetwork();
         configManager.reloadDatabase();
-        configManager.reloadDiscord();
-        spawnerManager.reload();
-        spawnStashManager.reload();
-        fakePlayerManager.reload();
         hideManager.reload();
         voiceChatConsentManager.refreshSettings();
-        networkStatusManager.reload();
-        networkStaffChatManager.reload();
-        networkStaffAlertManager.reload();
-        discordWebhookManager.reload();
-        if (maintenanceManager != null) {
-            maintenanceManager.load();
-        }
         if (anvilModerationManager != null) {
             anvilModerationManager.load();
         }
@@ -1228,22 +993,12 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
             updateManager.checkForUpdates();
         }
         leaderboardManager.invalidateAll();
-        scoreboardManager.updateAll();
-        tablistManager.updateAll();
-        if (lunarRichPresenceManager != null) {
-            lunarRichPresenceManager.reload();
-        } else {
-            initializeLunarRichPresenceManager();
-        }
 
         if (playerDataManager != null) {
             playerDataManager.refreshRemovedSettingOptions();
         }
 
         for (Player player : getServer().getOnlinePlayers()) {
-            tablistManager.updateTablistName(player);
-            worthManager.clearWorthDisplay(player);
-            worthManager.syncWorthDisplay(player);
         }
 
         com.bx.ultimateDonutSmp2.managers.SellStatsExporter.restartEmbeddedHttpServer(this);
@@ -1378,13 +1133,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return spawnManager;
     }
 
-    public SpawnStashManager getSpawnStashManager() {
-        return spawnStashManager;
-    }
 
-    public FakePlayerManager getFakePlayerManager() {
-        return fakePlayerManager;
-    }
 
     public HideManager getHideManager() {
         return hideManager;
@@ -1394,9 +1143,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return voiceChatConsentManager;
     }
 
-    public CombatManager getCombatManager() {
-        return combatManager;
-    }
 
     public FastCrystalManager getFastCrystalManager() {
         return fastCrystalManager;
@@ -1406,25 +1152,13 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return tpaManager;
     }
 
-    public ShardManager getShardManager() {
-        return shardManager;
-    }
 
     public ClearLagManager getClearLagManager() {
         return clearLagManager;
     }
 
-    public CrateManager getCrateManager() {
-        return crateManager;
-    }
 
-    public CrateVisualManager getCrateVisualManager() {
-        return crateVisualManager;
-    }
 
-    public KeyAllManager getKeyAllManager() {
-        return keyAllManager;
-    }
 
     public AFKManager getAFKManager() {
         return afkManager;
@@ -1434,17 +1168,15 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return hoverStatsManager;
     }
 
-    public WorthManager getWorthManager() {
-        return worthManager;
-    }
 
     public BalancedPriceManager getBalancedPriceManager() {
         return balancedPriceManager;
     }
 
-    public FarmingMetaManager getFarmingMetaManager() {
-        return farmingMetaManager;
+    public WorthManager getWorthManager() {
+        return worthManager;
     }
+
 
     public MoneyNametagManager getMoneyNametagManager() {
         return moneyNametagManager;
@@ -1489,9 +1221,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return pingManager;
     }
 
-    public EnchantmentsManager getEnchantmentsManager() {
-        return enchantmentsManager;
-    }
 
     public FilterManager getFilterManager() {
         return filterManager;
@@ -1501,17 +1230,8 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return duelManager;
     }
 
-    public FfaManager getFfaManager() {
-        return ffaManager;
-    }
 
-    public PvpManager getPvpManager() {
-        return pvpManager;
-    }
 
-    public PvpMatchManager getPvpMatchManager() {
-        return pvpMatchManager;
-    }
 
     public AuctionHouseManager getAuctionHouseManager() {
         return auctionHouseManager;
@@ -1521,21 +1241,12 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return auctionOrderBotManager;
     }
 
-    public ServerNotificationManager getServerNotificationManager() {
-        return serverNotificationManager;
-    }
 
     public LeaderboardManager getLeaderboardManager() {
         return leaderboardManager;
     }
 
-    public ScoreboardManager getScoreboardManager() {
-        return scoreboardManager;
-    }
 
-    public TablistManager getTablistManager() {
-        return tablistManager;
-    }
 
     public TeleportManager getTeleportManager() {
         return teleportManager;
@@ -1545,9 +1256,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return rtpManager;
     }
 
-    public RTPZoneManager getRtpZoneManager() {
-        return rtpZoneManager;
-    }
 
     public RTPQueueManager getRtpQueueManager() {
         return rtpQueueManager;
@@ -1561,13 +1269,7 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return respawnRtpManager;
     }
 
-    public PortalManager getPortalManager() {
-        return portalManager;
-    }
 
-    public AmethystToolsManager getAmethystToolsManager() {
-        return amethystToolsManager;
-    }
 
     public EnderChestManager getEnderChestManager() {
         return enderChestManager;
@@ -1629,45 +1331,18 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         return serverWipeManager;
     }
 
-    public SpawnerManager getSpawnerManager() {
-        return spawnerManager;
-    }
 
-    public NetworkStatusManager getNetworkStatusManager() {
-        return networkStatusManager;
-    }
 
-    public RedisManager getRedisManager() {
-        return redisManager;
-    }
 
-    public MaintenanceManager getMaintenanceManager() {
-        return maintenanceManager;
-    }
 
-    public NetworkStaffChatManager getNetworkStaffChatManager() {
-        return networkStaffChatManager;
-    }
 
-    public NetworkStaffAlertManager getNetworkStaffAlertManager() {
-        return networkStaffAlertManager;
-    }
 
-    public DiscordWebhookManager getDiscordWebhookManager() {
-        return discordWebhookManager;
-    }
 
-    public LunarRichPresenceManager getLunarRichPresenceManager() {
-        return lunarRichPresenceManager;
-    }
 
     public OptimizationManager getOptimizationManager() {
         return optimizationManager;
     }
 
-    public CrashProtectionManager getCrashProtectionManager() {
-        return crashProtectionManager;
-    }
 
     public void syncCommands() {
         if (getDescription() == null || getDescription().getCommands() == null) {

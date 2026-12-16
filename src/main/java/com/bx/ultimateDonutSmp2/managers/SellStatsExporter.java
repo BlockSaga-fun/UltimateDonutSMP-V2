@@ -725,7 +725,7 @@ public class SellStatsExporter {
         // 1. Try SkinsRestorer API to get actual skin property Base64 value
         if (plugin.getServer().getPluginManager().isPluginEnabled("SkinsRestorer")) {
             try {
-                TablistManager.SkinTexture texture = SkinsRestorerSkinLookup.resolve(uuid, playerName);
+                PlayerSkinManager.SkinTexture texture = SkinsRestorerSkinLookup.resolve(uuid, playerName);
                 if (texture != null && texture.value() != null && !texture.value().isBlank()) {
                     textureHash = parseTextureHashFromBase64(texture.value());
                 }

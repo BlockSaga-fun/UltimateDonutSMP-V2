@@ -26,7 +26,6 @@ final class OrdersMenuSupport {
 
     static final int PREV_SLOT = 45;
     static final int FILTER_SLOT = 47;
-    static final int SHARD_SHOP_SLOT = 48;
     static final int INFO_SLOT = 49;
     static final int SEARCH_SLOT = 50;
     static final int MY_ORDERS_SLOT = 51;
@@ -246,7 +245,6 @@ final class OrdersMenuSupport {
         UltimateDonutSmp2 plugin = menu.plugin;
         int prevSlot = slot(plugin, "GUI.MAIN.BUTTONS.PREV.SLOT", PREV_SLOT);
         int filterSlot = slot(plugin, "GUI.MAIN.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int shardSlot = slot(plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP.SLOT", SHARD_SHOP_SLOT);
         int infoSlot = slot(plugin, "GUI.MAIN.BUTTONS.INFO.SLOT", INFO_SLOT);
         int searchSlot = slot(plugin, "GUI.MAIN.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         int myOrdersSlot = slot(plugin, "GUI.MAIN.BUTTONS.MY_ORDERS.SLOT", MY_ORDERS_SLOT);
@@ -275,10 +273,6 @@ final class OrdersMenuSupport {
                 material(plugin, "GUI.MAIN.BUTTONS.FILTER.MATERIAL", Material.HOPPER),
                 text(plugin, "ORDERS.GUI.MAIN.FILTER.NAME", "&fFilter"),
                 filterLore
-        ));
-        menu.set(shardSlot, button(
-                plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP", "ORDERS.GUI.MAIN.SHARD_SHOP",
-                Material.AMETHYST_SHARD, "&fShard Shop", List.of("&7Click to view")
         ));
         menu.set(infoSlot, button(
                 plugin, "GUI.MAIN.BUTTONS.INFO", "ORDERS.GUI.MAIN.INFO",
@@ -320,7 +314,6 @@ final class OrdersMenuSupport {
         OrdersManager manager = plugin.getOrdersManager();
         int prevSlot = slot(plugin, "GUI.MAIN.BUTTONS.PREV.SLOT", PREV_SLOT);
         int filterSlot = slot(plugin, "GUI.MAIN.BUTTONS.FILTER.SLOT", FILTER_SLOT);
-        int shardSlot = slot(plugin, "GUI.MAIN.BUTTONS.SHARD_SHOP.SLOT", SHARD_SHOP_SLOT);
         int infoSlot = slot(plugin, "GUI.MAIN.BUTTONS.INFO.SLOT", INFO_SLOT);
         int searchSlot = slot(plugin, "GUI.MAIN.BUTTONS.SEARCH.SLOT", SEARCH_SLOT);
         int myOrdersSlot = slot(plugin, "GUI.MAIN.BUTTONS.MY_ORDERS.SLOT", MY_ORDERS_SLOT);
@@ -341,11 +334,6 @@ final class OrdersMenuSupport {
             OrderSort next = nextSort(plugin, sort);
             manager.getUiState(player.getUniqueId()).sort(next);
             openCurrent(plugin, player, 1, next, categoryFilter, query, fromMyOrders);
-            return true;
-        }
-        if (slot == shardSlot) {
-            click(player, plugin);
-            new ShardShopMenu(plugin).open(player);
             return true;
         }
         if (slot == infoSlot) {

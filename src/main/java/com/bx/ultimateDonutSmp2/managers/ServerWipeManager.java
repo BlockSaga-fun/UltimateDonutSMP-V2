@@ -347,12 +347,9 @@ public class ServerWipeManager {
         if (!plugin.getEnderChestManager().flushAndDiscardForServerWipe()) {
             throw new IllegalStateException("An open Ender Chest could not be saved for backup.");
         }
-        plugin.getCrateManager().prepareForServerWipe();
         plugin.getAuctionHouseManager().prepareForServerWipe();
         plugin.getOrdersManager().prepareForServerWipe();
         plugin.getDuelManager().shutdown();
-        plugin.getFfaManager().shutdown();
-        plugin.getSpawnerManager().setServerWipeMode(true);
     }
 
     private void clearRuntimeAfterCommit() {
@@ -361,7 +358,6 @@ public class ServerWipeManager {
         plugin.getHomeManager().clearAllCaches();
         plugin.getTeamManager().resetRuntimeState();
         plugin.getBountyManager().clearAll();
-        plugin.getCrateManager().prepareForServerWipe();
         plugin.getLeaderboardManager().invalidateAll();
     }
 
@@ -372,16 +368,13 @@ public class ServerWipeManager {
             maintenanceMode = false;
             lastError = message;
         }
-        plugin.getSpawnerManager().setServerWipeMode(false);
         plugin.getEnderChestManager().reload();
     }
 
     private void resumeAfterFailure(Exception exception) {
-        plugin.getSpawnerManager().setServerWipeMode(false);
         plugin.getEnderChestManager().reload();
         try {
             plugin.getDuelManager().reload();
-            plugin.getFfaManager().reload();
         } catch (Exception reloadError) {
             plugin.getLogger().log(Level.WARNING, "Failed to restore PvP managers after wipe failure", reloadError);
         }

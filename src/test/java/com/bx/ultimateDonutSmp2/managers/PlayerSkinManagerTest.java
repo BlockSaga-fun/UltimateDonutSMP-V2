@@ -1,6 +1,7 @@
 package com.bx.ultimateDonutSmp2.managers;
 
-import com.bx.ultimateDonutSmp2.managers.TablistManager.SkinTexture;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager.SkinTexture;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;

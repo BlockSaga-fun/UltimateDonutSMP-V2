@@ -24,11 +24,6 @@ public class HomeCommand implements CommandExecutor {
     public boolean onCommand(CommandSender sender, Command command, String label, String[] args) {
         if (!(sender instanceof Player player)) { sender.sendMessage("Player only."); return true; }
 
-        if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this in combat.")));
-            return true;
-        }
 
         String sub = CommandLabelUtils.normalizeLabel(label, command);
 
@@ -42,11 +37,6 @@ public class HomeCommand implements CommandExecutor {
                     || plugin.getDuelManager().isTransitioning(player.getUniqueId())
                     || plugin.getDuelManager().isLocationInDuelArena(player.getLocation()))) {
                 player.sendMessage(ColorUtils.toComponent("&cYou cannot set a home inside a duel arena or duel world."));
-                return true;
-            }
-            if (plugin.getFfaManager() != null && (plugin.getFfaManager().isInSession(player.getUniqueId())
-                    || plugin.getFfaManager().isInFfaLocation(player.getLocation()))) {
-                player.sendMessage(ColorUtils.toComponent("&cYou cannot set a home inside an FFA arena."));
                 return true;
             }
             String blockedWorld = plugin.getHomeManager().getSetHomeBlockedMessage(player);

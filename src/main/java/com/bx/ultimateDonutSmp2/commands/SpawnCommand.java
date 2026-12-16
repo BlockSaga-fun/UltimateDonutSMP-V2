@@ -47,11 +47,6 @@ public class SpawnCommand implements CommandExecutor {
             return true;
         }
 
-        if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this command in combat.")));
-            return true;
-        }
 
         if (plugin.getSpawnManager().shouldOpenMenu(SpawnManager.AreaType.SPAWN)) {
             new SpawnMenu(plugin).open(player);

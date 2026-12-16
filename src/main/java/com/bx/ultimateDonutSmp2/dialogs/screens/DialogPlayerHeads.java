@@ -1,8 +1,8 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.SkinsRestorerSkinLookup;
-import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import com.destroystokyo.paper.profile.ProfileProperty;
 import io.papermc.paper.datacomponent.item.ResolvableProfile;
 import net.kyori.adventure.text.Component;
@@ -34,7 +34,7 @@ final class DialogPlayerHeads {
     private static final long CACHE_TTL_MS = 60_000L;
     private static final long NEGATIVE_CACHE_TTL_MS = 10_000L;
 
-    private record CacheEntry(TablistManager.SkinTexture texture, long timestamp, boolean isNegative) {
+    private record CacheEntry(PlayerSkinManager.SkinTexture texture, long timestamp, boolean isNegative) {
         boolean isExpired() {
             long ttl = isNegative ? NEGATIVE_CACHE_TTL_MS : CACHE_TTL_MS;
             return System.currentTimeMillis() - timestamp > ttl;
@@ -44,7 +44,7 @@ final class DialogPlayerHeads {
     private DialogPlayerHeads() {
     }
 
-    static TablistManager.SkinTexture resolveSkinTexture(UUID uuid, String name) {
+    static PlayerSkinManager.SkinTexture resolveSkinTexture(UUID uuid, String name) {
         if (Bukkit.getServer() == null || (uuid == null && (name == null || name.isBlank()))) {
             return null;
         }
@@ -64,7 +64,7 @@ final class DialogPlayerHeads {
             }
         }
 
-        TablistManager.SkinTexture texture = resolveFreshSkinTexture(uuid, name, online);
+        PlayerSkinManager.SkinTexture texture = resolveFreshSkinTexture(uuid, name, online);
         if (uuid != null) {
             TEXTURE_CACHE.put(uuid, new CacheEntry(
                     valid(texture) ? texture : null,
@@ -98,7 +98,7 @@ final class DialogPlayerHeads {
         return head.style(Style.empty());
     }
 
-    static Component componentFromTexture(TablistManager.SkinTexture texture) {
+    static Component componentFromTexture(PlayerSkinManager.SkinTexture texture) {
         if (!valid(texture)) {
             return Component.empty();
         }
@@ -111,7 +111,7 @@ final class DialogPlayerHeads {
         return paper != null ? paper : Component.empty();
     }
 
-    private static Component paperProfileComponent(TablistManager.SkinTexture texture) {
+    private static Component paperProfileComponent(PlayerSkinManager.SkinTexture texture) {
         try {
             ProfileProperty property = texture.signature() != null && !texture.signature().isBlank()
                     ? new ProfileProperty("textures", texture.value(), texture.signature())
@@ -128,7 +128,7 @@ final class DialogPlayerHeads {
         }
     }
 
-    private static Component adventurePropertyComponent(TablistManager.SkinTexture texture) {
+    private static Component adventurePropertyComponent(PlayerSkinManager.SkinTexture texture) {
         try {
             PlayerHeadObjectContents.ProfileProperty property = texture.signature() != null
                     && !texture.signature().isBlank()
@@ -147,68 +147,37 @@ final class DialogPlayerHeads {
         }
     }
 
-    private static TablistManager.SkinTexture resolveFreshSkinTexture(UUID uuid, String name, Player online) {
+    private static PlayerSkinManager.SkinTexture resolveFreshSkinTexture(UUID uuid, String name, Player online) {
         UltimateDonutSmp2 plugin = UltimateDonutSmp2.getInstance();
-        TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
 
         if (online != null) {
-            TablistManager.SkinTexture worn = resolvePaperProfileTexture(online);
+            PlayerSkinManager.SkinTexture worn = resolvePaperProfileTexture(online);
             if (valid(worn)) {
                 return worn;
-            }
-            if (tablist != null) {
-                TablistManager.SkinTexture current = tablist.resolveCurrentSkinTexture(online);
-                if (valid(current)) {
-                    return current;
-                }
-            }
-        }
-
-        if (tablist != null && uuid != null) {
-            TablistManager.SkinTexture cachedSr = tablist.cachedSkinsRestorerTexture(uuid);
-            if (valid(cachedSr)) {
-                return cachedSr;
             }
         }
 
         if (skinsRestorerEnabled()) {
             try {
-                TablistManager.SkinTexture srTexture = SkinsRestorerSkinLookup.resolve(uuid, name);
+                PlayerSkinManager.SkinTexture srTexture = SkinsRestorerSkinLookup.resolve(uuid, name);
                 if (valid(srTexture)) {
-                    if (uuid != null && tablist != null) {
-                        tablist.updateSkinTexture(uuid, srTexture.value(), srTexture.signature());
-                    }
                     return srTexture;
                 }
             } catch (Throwable ignored) {
             }
         }
 
-        if (tablist != null && uuid != null) {
-            TablistManager.SkinTexture cached = tablist.cachedSkinTexture(uuid);
-            if (valid(cached)) {
-                return cached;
-            }
-        }
-
-        if (online != null && tablist != null) {
-            TablistManager.SkinTexture live = tablist.resolveLiveGameProfileSkinTexture(online);
-            if (valid(live)) {
-                return live;
-            }
-        }
-
-        if (tablist != null) {
-            TablistManager.SkinTexture stored = tablist.resolveSkinTextureForFakePlayer(uuid, name);
-            if (valid(stored)) {
-                return stored;
+        if (plugin != null && plugin.getPlayerSkinManager() != null) {
+            PlayerSkinManager.SkinTexture resolved = plugin.getPlayerSkinManager().resolveSkinTexture(uuid, name);
+            if (valid(resolved)) {
+                return resolved;
             }
         }
 
         return null;
     }
 
-    private static TablistManager.SkinTexture resolvePaperProfileTexture(Player player) {
+    private static PlayerSkinManager.SkinTexture resolvePaperProfileTexture(Player player) {
         try {
             if (player.getPlayerProfile() instanceof com.destroystokyo.paper.profile.PlayerProfile paperProfile) {
                 for (ProfileProperty property : paperProfile.getProperties()) {
@@ -216,7 +185,7 @@ final class DialogPlayerHeads {
                             && "textures".equalsIgnoreCase(property.getName())
                             && property.getValue() != null
                             && !property.getValue().isBlank()) {
-                        return new TablistManager.SkinTexture(property.getValue(), property.getSignature());
+                        return new PlayerSkinManager.SkinTexture(property.getValue(), property.getSignature());
                     }
                 }
             }
@@ -259,7 +228,7 @@ final class DialogPlayerHeads {
         }
     }
 
-    private static boolean valid(TablistManager.SkinTexture texture) {
+    private static boolean valid(PlayerSkinManager.SkinTexture texture) {
         return texture != null && texture.isValid();
     }
 }

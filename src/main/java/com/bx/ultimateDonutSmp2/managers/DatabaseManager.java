@@ -12,7 +12,6 @@ import com.bx.ultimateDonutSmp2.models.HideMode;
 import com.bx.ultimateDonutSmp2.models.HideState;
 import com.bx.ultimateDonutSmp2.models.IgnoreEntry;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
-import com.bx.ultimateDonutSmp2.models.ScoreboardStyle;
 import com.bx.ultimateDonutSmp2.models.PunishmentFilterState;
 import com.bx.ultimateDonutSmp2.models.PunishmentQuery;
 import com.bx.ultimateDonutSmp2.models.PunishmentRecord;
@@ -20,8 +19,6 @@ import com.bx.ultimateDonutSmp2.models.PunishmentScope;
 import com.bx.ultimateDonutSmp2.models.PunishmentSortOrder;
 import com.bx.ultimateDonutSmp2.models.PunishmentType;
 import com.bx.ultimateDonutSmp2.models.SellCategory;
-import com.bx.ultimateDonutSmp2.models.SpawnerInstance;
-import com.bx.ultimateDonutSmp2.models.SpawnerLootEntry;
 import com.bx.ultimateDonutSmp2.models.StaffModeState;
 import com.bx.ultimateDonutSmp2.models.Team;
 import com.bx.ultimateDonutSmp2.staff.StaffInventorySnapshot;
@@ -189,7 +186,6 @@ public class DatabaseManager {
             ensureTeamColumns();
             ensureStaffModeColumns();
             ensureHomeColumns();
-            ensureSpawnerColumns();
 
             if (mongoBridgeActive) {
                 importMongoSnapshotIntoSqlite();
@@ -598,131 +594,6 @@ public class DatabaseManager {
             "  PRIMARY KEY (player_uuid, slot)" +
             ")"
         );
-        execute(
-            "CREATE TABLE IF NOT EXISTS player_crate_keys (" +
-            "  player_uuid TEXT," +
-            "  crate_id TEXT," +
-            "  amount INTEGER DEFAULT 0," +
-            "  updated_at INTEGER DEFAULT 0," +
-            "  PRIMARY KEY (player_uuid, crate_id)" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS server_wipe_commits (" +
-            "  wipe_id TEXT PRIMARY KEY," +
-            "  committed_at INTEGER NOT NULL" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS crate_blocks (" +
-            "  world TEXT," +
-            "  x INTEGER," +
-            "  y INTEGER," +
-            "  z INTEGER," +
-            "  crate_id TEXT," +
-            "  updated_at INTEGER DEFAULT 0," +
-            "  PRIMARY KEY (world, x, y, z)" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS spawners (" +
-            "  id INTEGER PRIMARY KEY AUTOINCREMENT," +
-            "  world TEXT NOT NULL," +
-            "  x INTEGER NOT NULL," +
-            "  y INTEGER NOT NULL," +
-            "  z INTEGER NOT NULL," +
-            "  owner_uuid TEXT NOT NULL," +
-            "  owner_name TEXT NOT NULL," +
-            "  mob_type TEXT NOT NULL," +
-            "  stack_amount INTEGER NOT NULL," +
-            "  access_mode TEXT NOT NULL," +
-            "  last_processed_at INTEGER NOT NULL," +
-            "  created_at INTEGER NOT NULL," +
-            "  updated_at INTEGER NOT NULL," +
-            "  disabled_loot_keys TEXT DEFAULT ''," +
-            "  UNIQUE(world, x, y, z)" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS spawner_loot (" +
-            "  spawner_id INTEGER NOT NULL," +
-            "  loot_key TEXT NOT NULL," +
-            "  material TEXT NOT NULL," +
-            "  amount INTEGER NOT NULL," +
-            "  PRIMARY KEY (spawner_id, loot_key)" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS hide_states (" +
-            "  player_uuid TEXT PRIMARY KEY," +
-            "  real_name_snapshot TEXT NOT NULL," +
-            "  mode TEXT NOT NULL," +
-            "  alias TEXT NOT NULL," +
-            "  alias_normalized TEXT NOT NULL UNIQUE," +
-            "  skin_key TEXT," +
-            "  skin_username TEXT," +
-            "  texture_value TEXT," +
-            "  texture_signature TEXT," +
-            "  created_at INTEGER NOT NULL," +
-            "  updated_at INTEGER NOT NULL" +
-            ")"
-        );
-        execute("CREATE INDEX IF NOT EXISTS idx_hide_states_alias ON hide_states(alias_normalized)");
-        execute(
-            "CREATE TABLE IF NOT EXISTS maintenance_locations (" +
-            "  uuid VARCHAR(36) NOT NULL," +
-            "  server_id VARCHAR(64) NOT NULL," +
-            "  world_name VARCHAR(128) NOT NULL," +
-            "  x DOUBLE NOT NULL," +
-            "  y DOUBLE NOT NULL," +
-            "  z DOUBLE NOT NULL," +
-            "  yaw FLOAT NOT NULL," +
-            "  pitch FLOAT NOT NULL," +
-            "  timestamp BIGINT NOT NULL," +
-            "  PRIMARY KEY (uuid, server_id)" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS duel_pending_returns (" +
-            "  uuid VARCHAR(36) NOT NULL PRIMARY KEY," +
-            "  world_name VARCHAR(128) NOT NULL," +
-            "  x DOUBLE NOT NULL," +
-            "  y DOUBLE NOT NULL," +
-            "  z DOUBLE NOT NULL," +
-            "  yaw FLOAT NOT NULL," +
-            "  pitch FLOAT NOT NULL," +
-            "  timestamp BIGINT NOT NULL" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS player_logs (" +
-            "  id INTEGER PRIMARY KEY AUTOINCREMENT," +
-            "  player_uuid TEXT NOT NULL," +
-            "  player_name TEXT NOT NULL," +
-            "  category TEXT NOT NULL," +
-            "  log_type TEXT NOT NULL," +
-            "  details TEXT NOT NULL," +
-            "  timestamp INTEGER NOT NULL" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS sell_summary_items (" +
-            "  item_name TEXT PRIMARY KEY," +
-            "  total_amount INTEGER DEFAULT 0," +
-            "  total_revenue REAL DEFAULT 0," +
-            "  sell_count INTEGER DEFAULT 0" +
-            ")"
-        );
-        execute(
-            "CREATE TABLE IF NOT EXISTS sell_summary_players (" +
-            "  player_uuid TEXT PRIMARY KEY," +
-            "  total_earned REAL DEFAULT 0," +
-            "  total_amount INTEGER DEFAULT 0," +
-            "  sell_count INTEGER DEFAULT 0" +
-            ")"
-        );
-        execute("CREATE INDEX IF NOT EXISTS idx_player_logs_uuid_time ON player_logs(player_uuid, timestamp)");
-        execute("CREATE INDEX IF NOT EXISTS idx_player_logs_type_time ON player_logs(log_type, timestamp)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_player ON sell_history(player_uuid)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_timestamp ON sell_history(timestamp)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_item ON sell_history(item_name)");
@@ -831,10 +702,6 @@ public class DatabaseManager {
         ensureColumnExists("homes", "icon", "TEXT DEFAULT ''");
     }
 
-    private void ensureSpawnerColumns() throws SQLException {
-        ensureColumnExists("spawners", "disabled_loot_keys", "TEXT DEFAULT ''");
-        ensureColumnExists("spawners", "stored_xp", "REAL DEFAULT 0.0");
-    }
 
     private void ensureColumnExists(String table, String column, String definition) throws SQLException {
         if (hasColumn(table, column)) return;
@@ -1068,7 +935,6 @@ public class DatabaseManager {
                 rs.getString("username")
         );
         data.setMoney(rs.getDouble("money"));
-        data.setShards(rs.getLong("shards"));
         data.setKills(rs.getInt("kills"));
         data.setDeaths(rs.getInt("deaths"));
         data.setPlaytimeSeconds(rs.getLong("playtime_seconds"));
@@ -1117,7 +983,6 @@ public class DatabaseManager {
         data.setQuietSpawnEnabled(rs.getInt("quiet_spawn_enabled") != 0);
         data.setNightVisionEnabled(rs.getInt("night_vision_enabled") != 0);
         data.setKeyAllRemainingSeconds(rs.getLong("keyall_remaining_seconds"));
-        data.setShardBoosterExpiryMillis(rs.getLong("shard_booster_expiry"));
         data.setMobSpawnDisabledUntil(rs.getLong("mob_spawn_disabled_until"));
         data.setPhantomDisabledUntil(rs.getLong("phantom_disabled_until"));
         data.setDestroyPearlOnDeath(rs.getInt("destroy_pearl_on_death") != 0);
@@ -1133,14 +998,12 @@ public class DatabaseManager {
         data.setExplosionSoundsEnabled(rs.getInt("explosion_sounds_enabled") != 0);
         data.setDisplayDonutPlusEnabled(rs.getInt("display_donutplus_enabled") != 0);
         data.setShowMoneyLine(rs.getInt("show_money_line") != 0);
-        data.setShowShardsLine(rs.getInt("show_shards_line") != 0);
         data.setShowKillsLine(rs.getInt("show_kills_line") != 0);
         data.setShowDeathsLine(rs.getInt("show_deaths_line") != 0);
         data.setShowPlaytimeLine(rs.getInt("show_playtime_line") != 0);
         data.setCombatTimerEnabled(rs.getInt("combat_timer_enabled") != 0);
         data.setSellShulkersEnabled(rs.getInt("sell_shulkers_enabled") != 0);
         data.setPrivateTransactionsEnabled(rs.getInt("private_transactions_enabled") != 0);
-        data.setScoreboardStyle(ScoreboardStyle.parse(rs.getString("scoreboard_style")));
         data.setDirty(false);
         return data;
     }
@@ -1762,7 +1625,7 @@ public class DatabaseManager {
             ps.setString(1, data.getUuid().toString());
             ps.setString(2, data.getUsername());
             ps.setDouble(3, data.getMoney());
-            ps.setLong(4, data.getShards());
+            ps.setLong(4, 0L);
             ps.setInt(5, data.getKills());
             ps.setInt(6, data.getDeaths());
             ps.setLong(7, data.getTotalPlaytimeSeconds());
@@ -1810,7 +1673,7 @@ public class DatabaseManager {
             ps.setInt(49, data.isQuietSpawnEnabled() ? 1 : 0);
             ps.setInt(50, data.isNightVisionEnabled() ? 1 : 0);
             ps.setLong(51, data.getKeyAllRemainingSeconds());
-            ps.setLong(52, data.getShardBoosterExpiryMillis());
+            ps.setLong(52, 0L);
             ps.setLong(53, data.getMobSpawnDisabledUntil());
             ps.setLong(54, data.getPhantomDisabledUntil());
             ps.setInt(55, data.isDestroyPearlOnDeath() ? 1 : 0);
@@ -1824,13 +1687,13 @@ public class DatabaseManager {
             ps.setInt(63, data.isDisplayDonutPlusEnabled() ? 1 : 0);
             ps.setInt(64, data.getVoiceChatConsent().ordinal());
             ps.setInt(65, data.isShowMoneyLine() ? 1 : 0);
-            ps.setInt(66, data.isShowShardsLine() ? 1 : 0);
+            ps.setInt(66, 1);
             ps.setInt(67, data.isShowKillsLine() ? 1 : 0);
             ps.setInt(68, data.isShowDeathsLine() ? 1 : 0);
             ps.setInt(69, data.isShowPlaytimeLine() ? 1 : 0);
             ps.setInt(70, data.isCombatTimerEnabled() ? 1 : 0);
             ps.setInt(71, data.isSellShulkersEnabled() ? 1 : 0);
-            ps.setString(72, data.getScoreboardStyle().name());
+            ps.setString(72, "LEGACY");
             ps.setInt(73, data.isPrivateTransactionsEnabled() ? 1 : 0);
             data.setDirty(false);
     }
@@ -1874,10 +1737,6 @@ public class DatabaseManager {
         return executeUpdate(sql);
     }
 
-    public int resetAllPlayerShards() {
-        String sql = "UPDATE players SET shards = 0";
-        return executeUpdate(sql);
-    }
 
     public List<PlayerData> getTopByMoney(int limit) {
         return getTop("money", limit);
@@ -1887,9 +1746,6 @@ public class DatabaseManager {
         return getTop("kills", limit);
     }
 
-    public List<PlayerData> getTopByShards(int limit) {
-        return getTop("shards", limit);
-    }
 
     public List<PlayerData> getTopByDeaths(int limit) {
         return getTop("deaths", limit);
@@ -1967,203 +1823,16 @@ public class DatabaseManager {
         return contents;
     }
 
-    public Map<String, Integer> loadCrateKeyBalances(UUID uuid) {
-        Map<String, Integer> balances = new LinkedHashMap<>();
-        if (connection == null || uuid == null) {
-            return balances;
-        }
 
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT crate_id, amount FROM player_crate_keys WHERE player_uuid = ? ORDER BY crate_id ASC")) {
-            ps.setString(1, uuid.toString());
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    balances.put(rs.getString("crate_id"), Math.max(0, rs.getInt("amount")));
-                }
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to load crate key balances for " + uuid, e);
-        }
-        return balances;
-    }
 
-    public int getCrateKeyAmount(UUID uuid, String crateId) {
-        if (connection == null || uuid == null || crateId == null || crateId.isBlank()) {
-            return 0;
-        }
 
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT amount FROM player_crate_keys WHERE player_uuid = ? AND crate_id = ?")) {
-            ps.setString(1, uuid.toString());
-            ps.setString(2, crateId);
-            try (ResultSet rs = ps.executeQuery()) {
-                if (rs.next()) {
-                    return Math.max(0, rs.getInt("amount"));
-                }
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to load crate key amount for " + uuid + "/" + crateId, e);
-        }
-        return 0;
-    }
 
-    public boolean setCrateKeyAmount(UUID uuid, String crateId, int amount) {
-        if (connection == null || uuid == null || crateId == null || crateId.isBlank()) {
-            return false;
-        }
 
-        int normalizedAmount = Math.max(0, amount);
-        if (normalizedAmount == 0) {
-            try (PreparedStatement ps = connection.prepareStatement(
-                    "DELETE FROM player_crate_keys WHERE player_uuid = ? AND crate_id = ?")) {
-                ps.setString(1, uuid.toString());
-                ps.setString(2, crateId);
-                ps.executeUpdate();
-                return true;
-            } catch (SQLException e) {
-                plugin.getLogger().log(Level.WARNING, "Failed to delete crate key balance for " + uuid + "/" + crateId, e);
-                return false;
-            }
-        }
 
-        try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO player_crate_keys (player_uuid, crate_id, amount, updated_at) VALUES (?,?,?,?)")) {
-            ps.setString(1, uuid.toString());
-            ps.setString(2, crateId);
-            ps.setInt(3, normalizedAmount);
-            ps.setLong(4, System.currentTimeMillis());
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to save crate key balance for " + uuid + "/" + crateId, e);
-            return false;
-        }
-    }
 
-    public int addCrateKeys(UUID uuid, String crateId, int amount) {
-        if (amount <= 0) {
-            return getCrateKeyAmount(uuid, crateId);
-        }
 
-        int current = getCrateKeyAmount(uuid, crateId);
-        int newAmount = current + amount;
-        if (setCrateKeyAmount(uuid, crateId, newAmount)) {
-            return newAmount;
-        }
-        return current;
-    }
 
-    public boolean removeCrateKeys(UUID uuid, String crateId, int amount) {
-        if (amount <= 0) {
-            return true;
-        }
 
-        int current = getCrateKeyAmount(uuid, crateId);
-        if (current < amount) {
-            return false;
-        }
-
-        return setCrateKeyAmount(uuid, crateId, current - amount);
-    }
-
-    public record CrateBlockData(String world, int x, int y, int z, String crateId) {
-    }
-
-    public List<CrateBlockData> loadCrateBlocks() {
-        List<CrateBlockData> blocks = new ArrayList<>();
-        if (connection == null) {
-            return blocks;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "SELECT world, x, y, z, crate_id FROM crate_blocks ORDER BY world ASC, y ASC, x ASC, z ASC")) {
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    blocks.add(new CrateBlockData(
-                            rs.getString("world"),
-                            rs.getInt("x"),
-                            rs.getInt("y"),
-                            rs.getInt("z"),
-                            rs.getString("crate_id")
-                    ));
-                }
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to load crate block bindings", e);
-        }
-        return blocks;
-    }
-
-    public boolean saveCrateBlock(String world, int x, int y, int z, String crateId) {
-        if (connection == null || world == null || world.isBlank() || crateId == null || crateId.isBlank()) {
-            return false;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO crate_blocks (world, x, y, z, crate_id, updated_at) VALUES (?,?,?,?,?,?)")) {
-            ps.setString(1, world);
-            ps.setInt(2, x);
-            ps.setInt(3, y);
-            ps.setInt(4, z);
-            ps.setString(5, crateId);
-            ps.setLong(6, System.currentTimeMillis());
-            ps.executeUpdate();
-            return true;
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to save crate block binding for "
-                    + world + " " + x + "," + y + "," + z, e);
-        }
-        return false;
-    }
-
-    public boolean deleteCrateBlock(String world, int x, int y, int z) {
-        if (connection == null || world == null || world.isBlank()) {
-            return false;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM crate_blocks WHERE world = ? AND x = ? AND y = ? AND z = ?")) {
-            ps.setString(1, world);
-            ps.setInt(2, x);
-            ps.setInt(3, y);
-            ps.setInt(4, z);
-            return ps.executeUpdate() > 0;
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to delete crate block binding for "
-                    + world + " " + x + "," + y + "," + z, e);
-        }
-        return false;
-    }
-
-    public int deleteCrateKeyBalances(String crateId) {
-        if (connection == null || crateId == null || crateId.isBlank()) {
-            return 0;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM player_crate_keys WHERE crate_id = ?")) {
-            ps.setString(1, crateId);
-            return ps.executeUpdate();
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to delete crate key balances for " + crateId, e);
-        }
-        return 0;
-    }
-
-    public int deleteCrateBlocksByCrateId(String crateId) {
-        if (connection == null || crateId == null || crateId.isBlank()) {
-            return 0;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "DELETE FROM crate_blocks WHERE crate_id = ?")) {
-            ps.setString(1, crateId);
-            return ps.executeUpdate();
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to delete crate block bindings for " + crateId, e);
-        }
-        return 0;
-    }
 
     public boolean saveEnderChest(UUID uuid, int rows, ItemStack[] contents) {
         if (connection == null) {
@@ -3973,195 +3642,11 @@ public class DatabaseManager {
 
     // â”€â”€ Misc â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
-    public List<SpawnerInstance> loadAllSpawners() {
-        List<SpawnerInstance> spawners = new ArrayList<>();
-        try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spawners ORDER BY id ASC")) {
-            while (rs.next()) {
-                double storedXp = 0.0;
-                try {
-                    storedXp = rs.getDouble("stored_xp");
-                } catch (Exception ignored) {}
 
-                SpawnerInstance instance = new SpawnerInstance(
-                        rs.getLong("id"),
-                        rs.getString("world"),
-                        rs.getInt("x"),
-                        rs.getInt("y"),
-                        rs.getInt("z"),
-                        UUID.fromString(rs.getString("owner_uuid")),
-                        rs.getString("owner_name"),
-                        rs.getString("mob_type"),
-                        rs.getLong("stack_amount"),
-                        SpawnerInstance.AccessMode.fromString(rs.getString("access_mode"), SpawnerInstance.AccessMode.OWNER_ONLY),
-                        rs.getLong("last_processed_at"),
-                        rs.getLong("created_at"),
-                        rs.getLong("updated_at"),
-                        storedXp
-                );
-                String disabledKeysRaw = rs.getString("disabled_loot_keys");
-                if (disabledKeysRaw != null && !disabledKeysRaw.isBlank()) {
-                    instance.setDisabledLootKeys(List.of(disabledKeysRaw.split(",")));
-                }
-                spawners.add(instance);
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to load managed spawners", e);
-        }
-        return spawners;
-    }
 
-    public Map<Long, List<SpawnerLootEntry>> loadAllSpawnerLoot() {
-        Map<Long, List<SpawnerLootEntry>> lootBySpawnerId = new HashMap<>();
-        try (Statement st = connection.createStatement();
-             ResultSet rs = st.executeQuery("SELECT * FROM spawner_loot ORDER BY spawner_id ASC, loot_key ASC")) {
-            while (rs.next()) {
-                long spawnerId = rs.getLong("spawner_id");
-                lootBySpawnerId.computeIfAbsent(spawnerId, ignored -> new ArrayList<>()).add(
-                        new SpawnerLootEntry(
-                                rs.getString("loot_key"),
-                                Material.matchMaterial(rs.getString("material")),
-                                rs.getLong("amount")
-                        )
-                );
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to load managed spawner loot", e);
-        }
-        return lootBySpawnerId;
-    }
 
-    public long createSpawner(SpawnerInstance instance) {
-        try (PreparedStatement ps = connection.prepareStatement(
-                "INSERT INTO spawners (world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)",
-                Statement.RETURN_GENERATED_KEYS
-        )) {
-            ps.setString(1, instance.getWorld());
-            ps.setInt(2, instance.getX());
-            ps.setInt(3, instance.getY());
-            ps.setInt(4, instance.getZ());
-            ps.setString(5, instance.getOwnerUuid().toString());
-            ps.setString(6, instance.getOwnerNameSnapshot());
-            ps.setString(7, instance.getMobTypeKey());
-            ps.setLong(8, instance.getStackAmount());
-            ps.setString(9, instance.getAccessMode().name());
-            ps.setLong(10, instance.getLastProcessedAt());
-            ps.setLong(11, instance.getCreatedAt());
-            ps.setLong(12, instance.getUpdatedAt());
-            ps.setString(13, String.join(",", instance.getDisabledLootKeys()));
-            ps.setDouble(14, instance.getStoredXp());
-            ps.executeUpdate();
 
-            try (ResultSet generatedKeys = ps.getGeneratedKeys()) {
-                if (generatedKeys.next()) {
-                    return generatedKeys.getLong(1);
-                }
-            }
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to create managed spawner", e);
-        }
-        return -1L;
-    }
 
-    public synchronized void saveSpawner(SpawnerInstance instance) {
-        if (instance.getId() <= 0L) {
-            long newId = createSpawner(instance);
-            if (newId > 0L) {
-                instance.setId(newId);
-            }
-            return;
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement(
-                "REPLACE INTO spawners " +
-                        "(id, world, x, y, z, owner_uuid, owner_name, mob_type, stack_amount, access_mode, last_processed_at, created_at, updated_at, disabled_loot_keys, stored_xp) " +
-                        "VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)")) {
-            ps.setLong(1, instance.getId());
-            ps.setString(2, instance.getWorld());
-            ps.setInt(3, instance.getX());
-            ps.setInt(4, instance.getY());
-            ps.setInt(5, instance.getZ());
-            ps.setString(6, instance.getOwnerUuid().toString());
-            ps.setString(7, instance.getOwnerNameSnapshot());
-            ps.setString(8, instance.getMobTypeKey());
-            ps.setLong(9, instance.getStackAmount());
-            ps.setString(10, instance.getAccessMode().name());
-            ps.setLong(11, instance.getLastProcessedAt());
-            ps.setLong(12, instance.getCreatedAt());
-            ps.setLong(13, instance.getUpdatedAt());
-            ps.setString(14, String.join(",", instance.getDisabledLootKeys()));
-            ps.setDouble(15, instance.getStoredXp());
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to save managed spawner " + instance.getId(), e);
-        }
-    }
-
-    public synchronized void replaceSpawnerLoot(long spawnerId, Collection<SpawnerLootEntry> lootEntries) {
-        boolean autoCommitDisabled = false;
-        try {
-            connection.setAutoCommit(false);
-            autoCommitDisabled = true;
-
-            try (PreparedStatement delete = connection.prepareStatement("DELETE FROM spawner_loot WHERE spawner_id = ?")) {
-                delete.setLong(1, spawnerId);
-                delete.executeUpdate();
-            }
-
-            if (lootEntries != null && !lootEntries.isEmpty()) {
-                try (PreparedStatement insert = connection.prepareStatement(
-                        "INSERT INTO spawner_loot (spawner_id, loot_key, material, amount) VALUES (?,?,?,?)")) {
-                    for (SpawnerLootEntry entry : lootEntries) {
-                        if (entry == null || entry.getAmount() <= 0L) {
-                            continue;
-                        }
-
-                        insert.setLong(1, spawnerId);
-                        insert.setString(2, entry.getKey());
-                        insert.setString(3, entry.getMaterial().name());
-                        insert.setLong(4, entry.getAmount());
-                        insert.addBatch();
-                    }
-                    insert.executeBatch();
-                }
-            }
-
-            connection.commit();
-        } catch (SQLException e) {
-            if (autoCommitDisabled) {
-                try {
-                    connection.rollback();
-                } catch (SQLException rollbackException) {
-                    plugin.getLogger().log(Level.WARNING, "Failed to roll back spawner loot transaction", rollbackException);
-                }
-            }
-            plugin.getLogger().log(Level.WARNING, "Failed to replace managed spawner loot for spawner " + spawnerId, e);
-        } finally {
-            if (autoCommitDisabled) {
-                try {
-                    connection.setAutoCommit(true);
-                } catch (SQLException ignored) {
-                }
-            }
-        }
-    }
-
-    public void deleteSpawner(long spawnerId) {
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM spawners WHERE id = ?")) {
-            ps.setLong(1, spawnerId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to delete managed spawner " + spawnerId, e);
-        }
-
-        try (PreparedStatement ps = connection.prepareStatement("DELETE FROM spawner_loot WHERE spawner_id = ?")) {
-            ps.setLong(1, spawnerId);
-            ps.executeUpdate();
-        } catch (SQLException e) {
-            plugin.getLogger().log(Level.WARNING, "Failed to delete managed spawner loot " + spawnerId, e);
-        }
-    }
 
     private void execute(String sql) throws SQLException {
         if (handleCreateIndexIfNeeded(sql)) {
@@ -4508,7 +3993,6 @@ public class DatabaseManager {
         counts.put("homes", countTableIfExists("homes"));
         counts.put("teams", countTableIfExists("teams"));
         counts.put("bounties", countTableIfExists("bounties"));
-        counts.put("crate_keys", countTableIfExists("player_crate_keys"));
         counts.put("ender_chests", countTableIfExists("ender_chest_profiles"));
         counts.put("auctions", countTableIfExists("auction_listings") + countTableIfExists("auction_claims"));
         counts.put("orders", countTableIfExists("orders")
@@ -4517,9 +4001,6 @@ public class DatabaseManager {
         counts.put("duels", countTableIfExists("duel_stats")
                 + countTableIfExists("duel_matches")
                 + countTableIfExists("duel_claims"));
-        counts.put("ffa", countTableIfExists("ffa_stats") + countTableIfExists("ffa_matches"));
-        counts.put("spawners", countWorldRows("spawners", resetWorlds));
-        counts.put("crate_blocks", countWorldRows("crate_blocks", resetWorlds));
         return new ServerWipePreview(Map.copyOf(counts));
     }
 
@@ -4606,7 +4087,6 @@ public class DatabaseManager {
                 }
             }
 
-            deleteWholeTable("player_crate_keys", "crate_keys", affected);
             deleteWholeTable("ender_chest_items", "ender_chest_items", affected);
             deleteWholeTable("ender_chest_profiles", "ender_chests", affected);
             deleteWholeTable("homes", "homes", affected);
@@ -4625,21 +4105,8 @@ public class DatabaseManager {
             deleteWholeTable("duel_claims", "duel_claims", affected);
             deleteWholeTable("duel_matches", "duel_matches", affected);
             deleteWholeTable("duel_stats", "duel_stats", affected);
-            deleteWholeTable("ffa_matches", "ffa_matches", affected);
-            deleteWholeTable("ffa_stats", "ffa_stats", affected);
 
             if (!normalizedWorlds.isEmpty()) {
-                if (serverWipeTableExists("spawner_loot") && serverWipeTableExists("spawners")) {
-                    String placeholders = String.join(",", Collections.nCopies(normalizedWorlds.size(), "?"));
-                    try (PreparedStatement statement = connection.prepareStatement(
-                            "DELETE FROM spawner_loot WHERE spawner_id IN "
-                                    + "(SELECT id FROM spawners WHERE LOWER(world) IN (" + placeholders + "))")) {
-                        bindWorldNames(statement, normalizedWorlds);
-                        affected.put("spawner_loot", statement.executeUpdate());
-                    }
-                }
-                deleteWorldRows("spawners", "spawners", normalizedWorlds, affected);
-                deleteWorldRows("crate_blocks", "crate_blocks", normalizedWorlds, affected);
             }
 
             try (PreparedStatement statement = connection.prepareStatement(
@@ -4698,7 +4165,6 @@ public class DatabaseManager {
         tables.put("team_members", List.of("player_uuid"));
         tables.put("ender_chest_items", List.of("player_uuid"));
         tables.put("ender_chest_profiles", List.of("player_uuid"));
-        tables.put("player_crate_keys", List.of("player_uuid"));
         tables.put("sell_history", List.of("player_uuid"));
         tables.put("sell_progress", List.of("player_uuid"));
         tables.put("sell_summary_players", List.of("player_uuid"));
@@ -4717,8 +4183,6 @@ public class DatabaseManager {
         tables.put("duel_stats", List.of("player_uuid"));
         tables.put("duel_matches", List.of("player_one_uuid", "player_two_uuid"));
         tables.put("duel_claims", List.of("player_uuid"));
-        tables.put("ffa_stats", List.of("player_uuid"));
-        tables.put("ffa_matches", List.of("player_one_uuid", "player_two_uuid"));
         return Collections.unmodifiableMap(tables);
     }
 
@@ -4736,7 +4200,6 @@ public class DatabaseManager {
     private static Map<String, Object> wipeStatResets() {
         Map<String, Object> resets = new LinkedHashMap<>();
         resets.put("money", 0D);
-        resets.put("shards", 0);
         resets.put("kills", 0);
         resets.put("deaths", 0);
         resets.put("playtime_seconds", 0);
@@ -4748,7 +4211,6 @@ public class DatabaseManager {
         resets.put("money_spent", 0);
         resets.put("money_made", 0);
         resets.put("keyall_remaining_seconds", -1);
-        resets.put("shard_booster_expiry", 0);
         resets.put("mob_spawn_disabled_until", 0);
         resets.put("phantom_disabled_until", 0);
         return Collections.unmodifiableMap(resets);
@@ -4760,7 +4222,6 @@ public class DatabaseManager {
         groups.put("team_members", "team");
         groups.put("ender_chest_items", "ender_chest");
         groups.put("ender_chest_profiles", "ender_chest");
-        groups.put("player_crate_keys", "crate_keys");
         groups.put("sell_history", "sell_records");
         groups.put("sell_progress", "sell_records");
         groups.put("sell_summary_players", "sell_records");
@@ -4779,8 +4240,6 @@ public class DatabaseManager {
         groups.put("duel_stats", "duels");
         groups.put("duel_matches", "duels");
         groups.put("duel_claims", "duels");
-        groups.put("ffa_stats", "ffa");
-        groups.put("ffa_matches", "ffa");
         return Collections.unmodifiableMap(groups);
     }
 

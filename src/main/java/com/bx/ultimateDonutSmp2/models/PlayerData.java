@@ -7,7 +7,6 @@ public class PlayerData {
     private final UUID uuid;
     private String username;
     private double money;
-    private long shards;
     private int kills;
     private int deaths;
     private long playtimeSeconds;
@@ -18,7 +17,6 @@ public class PlayerData {
     private int highestKillStreak;
     private double moneySpent;
     private double moneyMade;
-    private long shardBoosterExpiryMillis;
     private long sessionStartMillis;
     private boolean tpauto;
     private boolean phantomEnabled;
@@ -72,14 +70,12 @@ public class PlayerData {
     private boolean explosionSoundsEnabled;
     private boolean displayDonutPlusEnabled;
     private boolean showMoneyLine;
-    private boolean showShardsLine;
     private boolean showKillsLine;
     private boolean showDeathsLine;
     private boolean showPlaytimeLine;
     private boolean combatTimerEnabled;
     private boolean sellShulkersEnabled = true;
     private boolean privateTransactionsEnabled;
-    private ScoreboardStyle scoreboardStyle = ScoreboardStyle.LEGACY;
     private long mobSpawnDisabledUntil;
     private long phantomDisabledUntil;
 
@@ -87,7 +83,6 @@ public class PlayerData {
         this.uuid = uuid;
         this.username = username;
         this.money = 0;
-        this.shards = 0;
         this.kills = 0;
         this.deaths = 0;
         this.playtimeSeconds = 0;
@@ -98,7 +93,6 @@ public class PlayerData {
         this.highestKillStreak = 0;
         this.moneySpent = 0;
         this.moneyMade = 0;
-        this.shardBoosterExpiryMillis = 0;
         this.sessionStartMillis = System.currentTimeMillis();
         this.tpauto = false;
         this.phantomEnabled = true;
@@ -152,7 +146,6 @@ public class PlayerData {
         this.explosionSoundsEnabled = true;
         this.displayDonutPlusEnabled = true;
         this.showMoneyLine = true;
-        this.showShardsLine = true;
         this.showKillsLine = true;
         this.showDeathsLine = true;
         this.showPlaytimeLine = true;
@@ -200,30 +193,10 @@ public class PlayerData {
         return this.money >= amount;
     }
 
-    public long getShards() {
-        return shards;
-    }
 
-    public void setShards(long shards) {
-        this.shards = Math.max(0, shards);
-        dirty = true;
-    }
 
-    public void addShards(long amount) {
-        setShards(this.shards + amount);
-    }
 
-    public boolean removeShards(long amount) {
-        if (this.shards < amount) {
-            return false;
-        }
-        setShards(this.shards - amount);
-        return true;
-    }
 
-    public boolean hasShards(long amount) {
-        return this.shards >= amount;
-    }
 
     public int getKills() {
         return kills;
@@ -377,18 +350,8 @@ public class PlayerData {
         setMoneyMade(this.moneyMade + amount);
     }
 
-    public long getShardBoosterExpiryMillis() {
-        return shardBoosterExpiryMillis;
-    }
 
-    public void setShardBoosterExpiryMillis(long shardBoosterExpiryMillis) {
-        this.shardBoosterExpiryMillis = Math.max(0L, shardBoosterExpiryMillis);
-        dirty = true;
-    }
 
-    public boolean hasActiveShardBooster() {
-        return shardBoosterExpiryMillis > System.currentTimeMillis();
-    }
 
     public boolean isTpauto() {
         return tpauto;
@@ -998,14 +961,7 @@ public class PlayerData {
         dirty = true;
     }
 
-    public boolean isShowShardsLine() {
-        return showShardsLine;
-    }
 
-    public void setShowShardsLine(boolean showShardsLine) {
-        this.showShardsLine = showShardsLine;
-        dirty = true;
-    }
 
     public boolean isShowKillsLine() {
         return showKillsLine;
@@ -1061,12 +1017,5 @@ public class PlayerData {
         dirty = true;
     }
 
-    public ScoreboardStyle getScoreboardStyle() {
-        return scoreboardStyle == null ? ScoreboardStyle.LEGACY : scoreboardStyle;
-    }
 
-    public void setScoreboardStyle(ScoreboardStyle scoreboardStyle) {
-        this.scoreboardStyle = scoreboardStyle == null ? ScoreboardStyle.LEGACY : scoreboardStyle;
-        dirty = true;
-    }
 }

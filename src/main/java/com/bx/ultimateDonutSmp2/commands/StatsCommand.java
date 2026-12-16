@@ -76,7 +76,6 @@ public class StatsCommand implements CommandExecutor {
             sender.sendMessage(ColorUtils.toComponent("&7&m------------------"));
             sender.sendMessage(ColorUtils.toComponent("&b" + targetName + "&7's Stats:"));
             sender.sendMessage(ColorUtils.toComponent("Money: " + plugin.getCurrencyManager().formatMoneyCompact(data.getMoney())));
-            sender.sendMessage(ColorUtils.toComponent("Shards: " + plugin.getCurrencyManager().formatShardsCompact(data.getShards())));
             sender.sendMessage(ColorUtils.toComponent("Kills: " + data.getKills()));
             sender.sendMessage(ColorUtils.toComponent("Deaths: " + data.getDeaths()));
             sender.sendMessage(ColorUtils.toComponent("&7&m------------------"));

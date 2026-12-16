@@ -52,10 +52,6 @@ public class TPACommand implements CommandExecutor {
     }
 
     private void handleTpa(Player player, String[] args) {
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            send(player, plugin.getCombatManager().getBlockMessage());
-            return;
-        }
 
         if (args.length == 0) {
             if (plugin.getDialogManager() != null && plugin.getDialogManager().openTeleport(player)) {
@@ -72,10 +68,6 @@ public class TPACommand implements CommandExecutor {
             return;
         }
 
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(target.getUniqueId())) {
-            send(player, "&c" + target.getName() + " is currently in combat.");
-            return;
-        }
 
         if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
             send(player, "&c" + target.getName() + " has disabled teleport requests from you.");
@@ -142,10 +134,6 @@ public class TPACommand implements CommandExecutor {
     }
 
     private void handleTpaHere(Player player, String[] args) {
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            send(player, plugin.getCombatManager().getBlockMessage());
-            return;
-        }
 
         if (args.length == 0) {
             new TpaQueueMenu(plugin, true).open(player);
@@ -159,10 +147,6 @@ public class TPACommand implements CommandExecutor {
             return;
         }
 
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(target.getUniqueId())) {
-            send(player, "&c" + target.getName() + " is currently in combat.");
-            return;
-        }
 
         if (plugin.getFriendsManager() != null && plugin.getFriendsManager().isTeleportRequestBlocked(player.getUniqueId(), target.getUniqueId())) {
             send(player, "&c" + target.getName() + " has disabled teleport requests from you.");
@@ -229,10 +213,6 @@ public class TPACommand implements CommandExecutor {
     }
 
     private void handleAccept(Player player, String[] args) {
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            send(player, plugin.getCombatManager().getBlockMessage());
-            return;
-        }
 
         if (args.length > 0) {
             Player requester = plugin.getHideManager().findOnlinePlayer(player, args[0]);
@@ -343,10 +323,6 @@ public class TPACommand implements CommandExecutor {
     }
 
     private void acceptFromChat(Player clicker, UUID requesterUuid, boolean tpaHere) {
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(clicker.getUniqueId())) {
-            clicker.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
-            return;
-        }
         if (!plugin.getTPAManager().hasPending(clicker.getUniqueId(), requesterUuid, tpaHere)) {
             return;
         }
@@ -364,9 +340,6 @@ public class TPACommand implements CommandExecutor {
     }
 
     private boolean shouldOpenTpaConfirmMenu(Player target) {
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(target.getUniqueId())) {
-            return false;
-        }
         PlayerData currentTargetData = plugin.getPlayerDataManager().get(target);
         return currentTargetData == null || currentTargetData.isTpaConfirmMenuEnabled();
     }

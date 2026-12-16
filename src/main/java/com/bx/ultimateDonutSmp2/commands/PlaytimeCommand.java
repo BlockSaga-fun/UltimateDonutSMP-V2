@@ -97,18 +97,6 @@ public class PlaytimeCommand implements CommandExecutor {
     }
 
     private String resolveServerName() {
-        String displayName = plugin.getConfigManager().getNetwork()
-                .getString("NETWORK-STATUS.LOCAL-DISPLAY-NAME", "");
-        if (displayName != null && !displayName.isBlank()) {
-            return displayName;
-        }
-
-        String serverId = plugin.getConfigManager().getNetwork()
-                .getString("NETWORK-STATUS.LOCAL-SERVER-ID", "");
-        if (serverId != null && !serverId.isBlank()) {
-            return serverId;
-        }
-
         return "server";
     }
 

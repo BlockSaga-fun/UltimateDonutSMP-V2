@@ -1,10 +1,10 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
 import com.bx.ultimateDonutSmp2.dialogs.screens.BountyDialog;
 import com.bx.ultimateDonutSmp2.managers.BedrockChatPrompt;
-import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import com.bx.ultimateDonutSmp2.models.Bounty;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -243,7 +243,7 @@ public class BountyMenu extends BaseMenu {
         meta.setOwningPlayer(resolveOfflinePlayer(targetUuid));
 
         if (plugin.getPlayerSkinManager() != null) {
-            TablistManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, playerName);
+            PlayerSkinManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, playerName);
             if (texture != null && texture.isValid()) {
                 ItemUtils.applyTextureToSkullMeta(meta, texture.value());
             } else {

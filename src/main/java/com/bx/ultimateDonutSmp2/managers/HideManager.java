@@ -691,8 +691,7 @@ public class HideManager {
                 isEnabled(),
                 isAvailable(),
                 permission == null || PermissionUtils.has(player, permission),
-                plugin.getCombatManager() != null
-                        && plugin.getCombatManager().isInCombat(player.getUniqueId()),
+                false,
                 remaining > 0L,
                 removing,
                 isHidden(player.getUniqueId())
@@ -760,12 +759,11 @@ public class HideManager {
     }
 
     private void resolveScrambleSkinAsync(HideState requestedState) {
-        TablistManager tablist = plugin.getTablistManager();
-        if (requestedState == null || tablist == null) {
+        if (requestedState == null || plugin.getPlayerSkinManager() == null) {
             return;
         }
         plugin.getSpigotScheduler().runAsync(() -> {
-            TablistManager.SkinTexture resolved = tablist.resolveOriginalGameProfileSkinTexture(
+            PlayerSkinManager.SkinTexture resolved = plugin.getPlayerSkinManager().resolveSkinTexture(
                     requestedState.playerUuid(),
                     requestedState.realNameSnapshot()
             );
@@ -784,7 +782,7 @@ public class HideManager {
 
     private void applyResolvedScrambleTexture(
             HideState requestedState,
-            TablistManager.SkinTexture resolved
+            PlayerSkinManager.SkinTexture resolved
     ) {
         HideState current = getState(requestedState.playerUuid());
         if (current == null
@@ -860,13 +858,9 @@ public class HideManager {
         if (cached != null && cached.isValid()) {
             return cached;
         }
-        TablistManager tablist = plugin.getTablistManager();
-        TablistManager.SkinTexture texture = tablist == null
-                ? null
-                : tablist.resolveLiveGameProfileSkinTexture(player);
-        if ((texture == null || !texture.isValid()) && tablist != null) {
-            texture = tablist.resolveCurrentSkinTexture(player);
-        }
+        PlayerSkinManager.SkinTexture texture = plugin.getPlayerSkinManager() != null
+                ? plugin.getPlayerSkinManager().captureSkin(player)
+                : null;
         if (texture != null && texture.isValid()) {
             HeadTexture captured = new HeadTexture(texture.value(), texture.signature());
             originalSkinTextures.putIfAbsent(player.getUniqueId(), captured);
@@ -892,7 +886,6 @@ public class HideManager {
                 applied = false;
             }
         }
-        syncTablistSkinTexture(player, state.textureValue(), state.textureSignature());
         refresh(player);
         if (!applied) {
             plugin.getLogger().fine("Disguise texture could not be applied directly to " + player.getName() + ".");
@@ -925,16 +918,10 @@ public class HideManager {
             } catch (RuntimeException | LinkageError ignored) {
             }
         }
-        syncTablistSkinTexture(player, texture.value(), texture.signature());
         refresh(player);
     }
 
-    private void syncTablistSkinTexture(Player player, String value, String signature) {
-        TablistManager tablist = plugin.getTablistManager();
-        if (player != null && tablist != null) {
-            tablist.updateSkinTexture(player.getUniqueId(), value, signature);
-        }
-    }
+
 
     private boolean applyWithSkinsRestorer(Player player, String value, String signature) {
         try {
@@ -967,15 +954,11 @@ public class HideManager {
     }
 
     private HeadTexture resolveHeadTexture(String username) {
-        TablistManager tablist = plugin.getTablistManager();
-        if (tablist == null) {
+        if (plugin.getPlayerSkinManager() == null) {
             return null;
         }
 
-        TablistManager.SkinTexture resolved = tablist.resolveSkinTextureForFakePlayer(null, username);
-        if (resolved == null || !resolved.isValid()) {
-            resolved = tablist.resolveOriginalGameProfileSkinTexture(null, username);
-        }
+        PlayerSkinManager.SkinTexture resolved = plugin.getPlayerSkinManager().resolveSkinTexture(null, username);
         return resolved == null || !resolved.isValid()
                 ? null
                 : new HeadTexture(resolved.value(), resolved.signature());
@@ -1031,9 +1014,6 @@ public class HideManager {
     public void refresh(Player player) {
         if (packetBridge != null) {
             packetBridge.refresh(player);
-        }
-        if (plugin.getTablistManager() != null) {
-            plugin.getTablistManager().updateTablistName(player);
         }
     }
 

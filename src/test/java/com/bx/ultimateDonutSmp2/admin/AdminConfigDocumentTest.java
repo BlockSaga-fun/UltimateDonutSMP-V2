@@ -74,25 +74,7 @@ class AdminConfigDocumentTest {
                 AdminConfigDocument.ScalarNode.class, edited.elements().get(1)).raw());
         assertTrue(updated.contains("# Shard Shop Menu"));
 
-        String stash = Files.readString(Path.of("src/main/resources/spawn-stash.yml"));
-        AdminConfigDocument spawn = AdminConfigDocument.parse("spawn-stash.yml", stash);
-        assertEquals("SPAWNER", assertInstanceOf(
-                AdminConfigDocument.ScalarNode.class,
-                spawn.resolve(List.of("TYPES", "1", "BLOCKS", "1", "MATERIAL"))
-        ).raw());
-        assertEquals("SKELETON", assertInstanceOf(
-                AdminConfigDocument.ScalarNode.class,
-                spawn.resolve(List.of("TYPES", "1", "BLOCKS", "1", "SPAWNER_TYPE"))
-        ).raw());
-        String changed = spawn.apply(List.of(AdminConfigDocument.Edit.scalar(
-                List.of("TYPES", "1", "BLOCKS", "1", "MATERIAL"), "STONE"
-        )));
-        assertEquals("STONE", assertInstanceOf(
-                AdminConfigDocument.ScalarNode.class,
-                AdminConfigDocument.parse("spawn-stash.yml", changed)
-                        .resolve(List.of("TYPES", "1", "BLOCKS", "1", "MATERIAL"))
-        ).raw());
-        assertTrue(changed.contains("DISPLAY_NAME:"));
+
     }
 
     @Test

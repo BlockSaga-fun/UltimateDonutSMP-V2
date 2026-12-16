@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
@@ -18,13 +19,6 @@ import java.util.regex.Pattern;
 
 public class PurchaseShopMenu extends BaseMenu {
 
-    private static final Pattern SHARD_PRICE_SUFFIX = Pattern.compile(
-            "(?i)\\$\\{price\\}x\\s*(?:&l)?shards"
-                    + "|\\{price\\}x\\s*(?:&l)?shards"
-                    + "|\\$\\{price\\}\\s+shards"
-                    + "|\\{price\\}\\s+shards"
-                    + "|%price%\\s+shards"
-    );
 
     private final ShopManager.ShopItem item;
     private final String originMenuSection;
@@ -129,19 +123,12 @@ public class PurchaseShopMenu extends BaseMenu {
             new ShopMenu(plugin, true, originPage).open(player);
             return;
         }
-        if (ShardShopMenu.MENU_SECTION.equalsIgnoreCase(originAfterPurchase(originMenuSection, false))) {
-            new ShardShopMenu(plugin).open(player);
-            return;
-        }
         new ShopMenu(plugin, originMenuSection, originPage).open(player);
     }
 
     static String originAfterPurchase(String originMenuSection, boolean originFavorites) {
         if (originFavorites) {
             return "FAVORITES";
-        }
-        if (originMenuSection != null && ShardShopMenu.MENU_SECTION.equalsIgnoreCase(originMenuSection)) {
-            return ShardShopMenu.MENU_SECTION;
         }
         return originMenuSection == null ? "" : originMenuSection;
     }
@@ -245,15 +232,9 @@ public class PurchaseShopMenu extends BaseMenu {
         if (plain.isEmpty() || plain.contains("self destruct")) {
             return false;
         }
-        return plain.contains("shards") && plain.matches(".*\\d.*");
+        return plain.contains("$") && plain.matches(".*\\d.*");
     }
 
-    static String collapseRedundantShardSuffix(String text) {
-        if (text == null || text.isEmpty()) {
-            return "";
-        }
-        return SHARD_PRICE_SUFFIX.matcher(text).replaceAll("{price_formatted}");
-    }
 
     private ConfigurationSection itemSection() {
         if (plugin.getConfigManager() == null || plugin.getConfigManager().getShop() == null || item == null) {
@@ -356,12 +337,8 @@ public class PurchaseShopMenu extends BaseMenu {
     }
 
     private String resolveSuccessMessage(ShopManager.PurchaseResult result) {
-        String path = result.currency() == ShopManager.Currency.SHARD
-                ? "PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.SHARDS"
-                : "PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.MONEY";
-        String fallback = result.currency() == ShopManager.Currency.SHARD
-                ? "&7You bought &e{quantity} {item-name}&7 for {price_formatted}"
-                : "&7You bought &e{quantity} {item-name}&7 for {price_formatted}";
+        String path = "PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.MONEY";
+        String fallback = "&7You bought &e{quantity} {item-name}&7 for {price_formatted}";
         return replaceMessagePlaceholders(getMenus().getString(path, fallback));
     }
 
@@ -371,12 +348,6 @@ public class PurchaseShopMenu extends BaseMenu {
                     "PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_MONEY",
                     "&cYou don't have enough "
                             + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.MONEY)
-                            + "."
-            );
-            case NO_SHARDS -> getMenus().getString(
-                    "PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_SHARDS",
-                    "&cYou don't have enough "
-                            + plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS)
                             + "."
             );
             case INVENTORY_FULL -> getMenus().getString(
@@ -396,24 +367,16 @@ public class PurchaseShopMenu extends BaseMenu {
 
     private String getCurrencyPreviewLore() {
         String path = "PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.";
-        String currencyKey = item.currency() == ShopManager.Currency.SHARD ? "SHARD" : "MONEY";
+        String currencyKey = "MONEY";
         return getMenus().getString(path + currencyKey, getMenus().getString(path + "DEFAULT", ""));
     }
 
     private String replaceMessagePlaceholders(String text) {
         CurrencyManager.CurrencyType currencyType = currencyType();
-        double totalPrice = item.currency() == ShopManager.Currency.SHARD
-                ? Math.round(item.pricePerUnit() * quantity)
-                : item.pricePerUnit() * quantity;
+        double totalPrice = item.pricePerUnit() * quantity;
         String amount = plugin.getCurrencyManager().formatAmount(currencyType, totalPrice);
         String formattedPrice = plugin.getCurrencyManager().format(currencyType, totalPrice);
         String resolved = replaceCommonPlaceholders(text);
-        if (currencyType == CurrencyManager.CurrencyType.SHARDS) {
-            resolved = resolved
-                    .replace("{amount} shards", "{price_formatted}")
-                    .replace("%amount% shards", "{price_formatted}")
-                    .replace("${amount} shards", "{price_formatted}");
-        }
         resolved = replacePricePlaceholders(resolved, amount, formattedPrice);
         return resolved
                 .replace("{amount}", amount)
@@ -434,15 +397,10 @@ public class PurchaseShopMenu extends BaseMenu {
         }
 
         CurrencyManager.CurrencyType currencyType = currencyType();
-        double totalPrice = item.currency() == ShopManager.Currency.SHARD
-                ? Math.round(item.pricePerUnit() * quantity)
-                : item.pricePerUnit() * quantity;
+        double totalPrice = item.pricePerUnit() * quantity;
         String amount = plugin.getCurrencyManager().formatAmount(currencyType, totalPrice);
         String formattedPrice = plugin.getCurrencyManager().format(currencyType, totalPrice);
         String resolved = text;
-        if (currencyType == CurrencyManager.CurrencyType.SHARDS) {
-            resolved = collapseRedundantShardSuffix(resolved);
-        }
         return replacePricePlaceholders(resolved, amount, formattedPrice)
                 .replace("{currency}", formattedPrice)
                 .replace("{currency_name}", plugin.getCurrencyManager().name(currencyType, totalPrice))
@@ -469,9 +427,7 @@ public class PurchaseShopMenu extends BaseMenu {
     }
 
     private CurrencyManager.CurrencyType currencyType() {
-        return item.currency() == ShopManager.Currency.SHARD
-                ? CurrencyManager.CurrencyType.SHARDS
-                : CurrencyManager.CurrencyType.MONEY;
+        return CurrencyManager.CurrencyType.MONEY;
     }
 
     private List<String> replaceCommonPlaceholders(List<String> lines) {
@@ -486,7 +442,7 @@ public class PurchaseShopMenu extends BaseMenu {
         if (item.displayName() != null && !item.displayName().isBlank()) {
             return ColorUtils.strip(item.displayName());
         }
-        return plugin.getWorthManager().prettifyMaterial(item.material());
+        return ItemNames.prettify(item.material());
     }
 
     private List<String> readLines(String path) {

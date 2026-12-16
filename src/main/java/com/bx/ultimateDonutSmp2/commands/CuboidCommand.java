@@ -194,7 +194,7 @@ public class CuboidCommand implements CommandExecutor {
     private void bindCuboidSystem(Player player, String[] args) {
         if (args.length < 4) {
             player.sendMessage(ColorUtils.toComponent(
-                    "&cUsage: /cuboid bind <cuboid> <spawn|shard|rtp-zone|rtp-queue> <true|false>"
+                    "&cUsage: /cuboid bind <cuboid> <spawn|rtp-queue> <true|false>"
             ));
             return;
         }
@@ -209,7 +209,7 @@ public class CuboidCommand implements CommandExecutor {
         String role = normalizeRole(args[2]);
         if (role == null) {
             player.sendMessage(ColorUtils.toComponent(
-                    "&cUnknown role. Use &fspawn&c, &fshard&c, &frtp-zone&c, or &frtp-queue&c."
+                    "&cUnknown role. Use &fspawn&c or &frtp-queue&c."
             ));
             return;
         }
@@ -231,30 +231,6 @@ public class CuboidCommand implements CommandExecutor {
                 List<String> spawnBinds = config.getStringList("CUBOID-BINDS.SPAWN");
                 config.set("AFK-SYSTEM.SPAWN-CUBOID-NAME", spawnBinds.isEmpty() ? "" : spawnBinds.get(0));
             }
-            case "shard" -> {
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", enabled);
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", enabled);
-                updateBindList(config, "CUBOID-BINDS.AFK", cuboidName, enabled);
-                List<String> afkBinds = config.getStringList("CUBOID-BINDS.AFK");
-                if (enabled) {
-                    config.set("SHARDS.CUBOIDS.REGIONS.spawn.CUBOID", cuboidName);
-                    config.set("SHARDS.CUBOIDS.REGIONS.spawn.WORLD", cuboid.world());
-                } else {
-                    config.set("SHARDS.CUBOIDS.REGIONS.spawn.CUBOID", "");
-                    config.set("SHARDS.CUBOIDS.REGIONS.spawn.WORLD", "");
-                    if (isBlank(config.getString("SHARDS.CUBOIDS.REGIONS.spawn.LOCATION"))) {
-                        config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", false);
-                        config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", false);
-                    } else {
-                        config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", true);
-                        config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", false);
-                    }
-                }
-                config.set("AFK-SYSTEM.AFK-CUBOID-NAME", afkBinds.isEmpty() ? "" : afkBinds.get(0));
-            }
-            case "rtp-zone" -> config.set("RTP-ZONE.CUBOID", enabled ? cuboidName : "");
-            // The matchmaking cuboid is a queue setting rather than a world setting, so it lives
-            // in rtp.yml next to the rest of QUEUE and is saved from there.
             case "rtp-queue" -> plugin.getConfigManager().getOriginalRtp().set("QUEUE.CUBOID", enabled ? cuboidName : "");
             default -> {
                 player.sendMessage(ColorUtils.toComponent("&cUnknown role."));
@@ -297,17 +273,6 @@ public class CuboidCommand implements CommandExecutor {
             config.set("AFK-SYSTEM.AFK-CUBOID-NAME", afkBinds.isEmpty() ? "" : afkBinds.get(0));
         }
 
-        if (cuboidName.equalsIgnoreCase(config.getString("SHARDS.CUBOIDS.REGIONS.spawn.CUBOID", ""))) {
-            config.set("SHARDS.CUBOIDS.REGIONS.spawn.CUBOID", "");
-            config.set("SHARDS.CUBOIDS.REGIONS.spawn.WORLD", "");
-            if (isBlank(config.getString("SHARDS.CUBOIDS.REGIONS.spawn.LOCATION"))) {
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", false);
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", false);
-            } else {
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.ENABLED", true);
-                config.set("SHARDS.CUBOIDS.REGIONS.spawn.BOUND", false);
-            }
-        }
     }
 
     private void updateBindList(FileConfiguration config, String path, String cuboidName, boolean enabled) {
@@ -326,14 +291,12 @@ public class CuboidCommand implements CommandExecutor {
     private String normalizeRole(String raw) {
         return switch (raw.toLowerCase()) {
             case "spawn" -> "spawn";
-            case "shard", "shards" -> "shard";
-            case "rtp-zone", "rtpzone", "rtp_zone" -> "rtp-zone";
             case "rtp-queue", "rtpqueue", "rtp_queue", "rtpq" -> "rtp-queue";
             default -> null;
         };
     }
 
     private void sendUsage(CommandSender sender) {
-        sender.sendMessage(ColorUtils.toComponent("&cUsage: /cuboid <wand|create <name>|delete <name>|list|setspawn <name>|delspawn <name>|bind <cuboid> <spawn|shard|rtp-zone|rtp-queue> <true|false>|reload>"));
+        sender.sendMessage(ColorUtils.toComponent("&cUsage: /cuboid <wand|create <name>|delete <name>|list|setspawn <name>|delspawn <name>|bind <cuboid> <spawn|rtp-queue> <true|false>|reload>"));
     }
 }

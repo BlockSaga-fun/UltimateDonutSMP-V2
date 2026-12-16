@@ -15,7 +15,7 @@ public final class SkinsRestorerSkinLookup {
     private SkinsRestorerSkinLookup() {
     }
 
-    public static TablistManager.SkinTexture resolve(UUID playerId, String playerName) {
+    public static PlayerSkinManager.SkinTexture resolve(UUID playerId, String playerName) {
         if (playerId == null && (playerName == null || playerName.isBlank())) {
             return null;
         }
@@ -25,7 +25,7 @@ public final class SkinsRestorerSkinLookup {
             PlayerStorage playerStorage = skinsRestorer.getPlayerStorage();
             SkinStorage skinStorage = skinsRestorer.getSkinStorage();
 
-            TablistManager.SkinTexture texture = fromProperty(getSkinOfPlayer(playerStorage, playerId));
+            PlayerSkinManager.SkinTexture texture = fromProperty(getSkinOfPlayer(playerStorage, playerId));
             if (texture != null && texture.isValid()) {
                 return texture;
             }
@@ -95,7 +95,7 @@ public final class SkinsRestorerSkinLookup {
         }
     }
 
-    private static TablistManager.SkinTexture fromIdentifier(
+    private static PlayerSkinManager.SkinTexture fromIdentifier(
             PlayerStorage playerStorage,
             SkinStorage skinStorage,
             UUID playerId,
@@ -115,7 +115,7 @@ public final class SkinsRestorerSkinLookup {
         }
     }
 
-    private static TablistManager.SkinTexture fromStoredIdentifier(
+    private static PlayerSkinManager.SkinTexture fromStoredIdentifier(
             PlayerStorage playerStorage,
             SkinStorage skinStorage,
             UUID playerId
@@ -131,10 +131,10 @@ public final class SkinsRestorerSkinLookup {
         }
     }
 
-    private static TablistManager.SkinTexture fromProperty(SkinProperty property) {
+    private static PlayerSkinManager.SkinTexture fromProperty(SkinProperty property) {
         if (property == null || property.getValue() == null || property.getValue().isBlank()) {
             return null;
         }
-        return new TablistManager.SkinTexture(property.getValue(), property.getSignature());
+        return new PlayerSkinManager.SkinTexture(property.getValue(), property.getSignature());
     }
 }

@@ -20,7 +20,6 @@ public class LeaderboardManager {
 
     public enum LeaderboardType {
         MONEY("money"),
-        SHARDS("shards"),
         KILLS("kills"),
         DEATHS("deaths"),
         PLAYTIME("playtime"),
@@ -103,7 +102,6 @@ public class LeaderboardManager {
     public String formatValue(LeaderboardType type, PlayerData data, boolean compact, boolean includeCurrencySymbol) {
         return switch (type) {
             case MONEY -> formatCurrencyValue(CurrencyManager.CurrencyType.MONEY, data.getMoney(), compact, includeCurrencySymbol);
-            case SHARDS -> formatCurrencyValue(CurrencyManager.CurrencyType.SHARDS, data.getShards(), compact, includeCurrencySymbol);
             case KILLS -> NumberUtils.format(data.getKills());
             case DEATHS -> NumberUtils.format(data.getDeaths());
             case PLAYTIME -> NumberUtils.formatTimeLong(data.getTotalPlaytimeSeconds());
@@ -242,7 +240,6 @@ public class LeaderboardManager {
     private double numericValue(LeaderboardType type, PlayerData data) {
         return switch (type) {
             case MONEY -> data.getMoney();
-            case SHARDS -> data.getShards();
             case KILLS -> data.getKills();
             case DEATHS -> data.getDeaths();
             case PLAYTIME -> data.getTotalPlaytimeSeconds();

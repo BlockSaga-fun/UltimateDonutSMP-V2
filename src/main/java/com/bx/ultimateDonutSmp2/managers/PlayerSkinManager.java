@@ -1,7 +1,6 @@
 package com.bx.ultimateDonutSmp2.managers;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
-import com.bx.ultimateDonutSmp2.managers.TablistManager.SkinTexture;
 import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
@@ -33,6 +32,14 @@ import java.util.function.Consumer;
  * Manages player skin textures, ensuring offline players retain their skin heads in menus.
  */
 public class PlayerSkinManager {
+
+    /** Skin texture (value + signature) formerly nested in the removed Tablist manager. */
+    public record SkinTexture(String value, String signature) {
+        public boolean isValid() {
+            return value != null && !value.isBlank();
+        }
+    }
+
 
     private static final String CACHE_FILE_NAME = "skin-cache.json";
     private static final long NEGATIVE_CACHE_TTL_MS = 60_000L;
@@ -196,10 +203,6 @@ public class PlayerSkinManager {
             dirty.set(true);
             scheduleSave();
 
-            TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
-            if (tablist != null) {
-                tablist.updateSkinTexture(uuid, texture.value(), texture.signature());
-            }
         }
     }
 
@@ -241,22 +244,7 @@ public class PlayerSkinManager {
             }
         }
 
-        // 4. Check TablistManager cache
-        TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
-        if (tablist != null && uuid != null) {
-            SkinTexture tablistSr = tablist.cachedSkinsRestorerTexture(uuid);
-            if (tablistSr != null && tablistSr.isValid()) {
-                cacheSkin(uuid, tablistSr);
-                return tablistSr;
-            }
-            SkinTexture tablistCached = tablist.cachedSkinTexture(uuid);
-            if (tablistCached != null && tablistCached.isValid()) {
-                cacheSkin(uuid, tablistCached);
-                return tablistCached;
-            }
-        }
-
-        // 5. Check SkinsRestorer if installed
+        // 4. Check SkinsRestorer if installed
         if ((uuid != null || (name != null && !name.isBlank())) && Bukkit.getServer() != null) {
             try {
                 if (Bukkit.getPluginManager() != null && Bukkit.getPluginManager().isPluginEnabled("SkinsRestorer")) {
@@ -362,23 +350,7 @@ public class PlayerSkinManager {
         } catch (Throwable ignored) {
         }
 
-        // 2. TablistManager
-        try {
-            TablistManager tablist = plugin != null ? plugin.getTablistManager() : null;
-            if (tablist != null) {
-                SkinTexture live = tablist.resolveLiveGameProfileSkinTexture(player);
-                if (live != null && live.isValid()) {
-                    return live;
-                }
-                SkinTexture current = tablist.resolveCurrentSkinTexture(player);
-                if (current != null && current.isValid()) {
-                    return current;
-                }
-            }
-        } catch (Throwable ignored) {
-        }
-
-        // 3. Authlib GameProfile reflection
+        // 2. Authlib GameProfile reflection
         try {
             Object handle = player.getClass().getMethod("getHandle").invoke(player);
             if (handle != null) {

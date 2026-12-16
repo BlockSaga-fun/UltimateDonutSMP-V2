@@ -98,20 +98,14 @@ public final class AdminConfigCatalog {
                 "Sidebar scoreboard title and lines.",
                 "SCOREBOARD title text");
         put(files, "shop.yml",
-                "Shard shop and quick buy prices, icons, and layout.",
-                "SHARD-MENU.TITLE is &8Shard Shop");
+                "Quick buy prices, icons, and layout.",
+                "QUICK-BUY.TITLE");
         put(files, "sounds.yml",
                 "Sounds played for menus, shop, teleport, and crates.",
                 "ENTITY_EXPERIENCE_ORB_PICKUP");
         put(files, "rtp.yml",
                 "Random teleport radius, queue, and worlds.",
                 "ENABLED is true");
-        put(files, "worth.yml",
-                "Item sell prices and the worth tooltip.",
-                "DISPLAY.FORMAT is &#00FC00$ &f{price}");
-        put(files, "amethyst-tools.yml",
-                "Amethyst tool types, durations, and messages.",
-                "AMETHYST-TOOLS");
         put(files, "ender-chest.yml",
                 "Ender chest rows and messages.",
                 "ENDER-CHEST");
@@ -127,33 +121,12 @@ public final class AdminConfigCatalog {
         put(files, "orders.yml",
                 "Order pricing, delivery, and menus.",
                 "SETTINGS");
-        put(files, "enchantments.yml",
-                "Enchantment picker slots and item pages.",
-                "gui.title is &#444444pick enchantments");
         put(files, "filter.yml",
                 "Item categories used by orders and quick buy search.",
                 "Blocks includes STONE");
         put(files, "duels.yml",
                 "Duel countdown, kits, and arena settings.",
                 "SETTINGS");
-        put(files, "ffa.yml",
-                "Free-for-all arena rules.",
-                "SETTINGS");
-        put(files, "pvp.yml",
-                "PvP ranks, elo, and match settings.",
-                "SETTINGS");
-        put(files, "crates.yml",
-                "Crate rewards and key settings.",
-                "SETTINGS");
-        put(files, "spawners.yml",
-                "Spawner types and the spawner menu.",
-                "SETTINGS");
-        put(files, "spawn-stash.yml",
-                "Amethyst stash layouts, timers, and blocks.",
-                "TYPES.1.DISPLAY_NAME");
-        put(files, "network.yml",
-                "Cross-server network and maintenance.",
-                "NETWORK");
         put(files, "staff-mode.yml",
                 "Staff mode items, menus, and messages.",
                 "STAFF-MODE");
@@ -166,9 +139,6 @@ public final class AdminConfigCatalog {
         put(files, "server-wipe.yml",
                 "Server wipe worlds and the backup folder.",
                 "ENABLED is true");
-        put(files, "discord.yml",
-                "Discord webhook messages for punishments.",
-                "WEBHOOKS.ENABLED is true");
         put(files, "anvil-moderation.yml",
                 "Words blocked in anvils, and the punishments for using them.",
                 "banned-words includes example");

@@ -1,17 +1,15 @@
 package com.bx.ultimateDonutSmp2.commands;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.utils.CommandLabelUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
-import com.bx.ultimateDonutSmp2.managers.WorthManager;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.models.DuelArena;
-import com.bx.ultimateDonutSmp2.models.FfaArena;
 import com.bx.ultimateDonutSmp2.models.Home;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
-import com.bx.ultimateDonutSmp2.models.SpawnerTypeDefinition;
 import com.bx.ultimateDonutSmp2.models.Team;
 import org.bukkit.Bukkit;
 import org.bukkit.World;
@@ -41,14 +39,10 @@ public class UniversalCommandTabCompleter implements TabCompleter {
     private static final List<String> ARENA_SUBCOMMANDS = List.of(
             "create", "delete", "setpos1", "setpos2", "setspawn1", "setspawn2", "setreturn", "setdisplay", "enable", "disable", "queue", "list", "reload"
     );
-    private static final List<String> FFA_ARENA_SUBCOMMANDS = List.of(
-            "create", "delete", "setpos", "setdisplay", "settings", "enable", "disable", "list", "reload"
-    );
-    private static final List<String> FFA_SETTINGS = List.of("nohunger", "noweather", "alwaysmorning", "nofalldamage");
     private static final List<String> CUBOID_SUBCOMMANDS = List.of(
             "wand", "create", "save", "delete", "list", "bind", "system", "reload"
     );
-    private static final List<String> CUBOID_ROLES = List.of("spawn", "shard", "rtp-zone");
+    private static final List<String> CUBOID_ROLES = List.of("spawn", "rtp-queue");
     private static final List<String> TELEPORT_ROOTS = List.of("here", "all", "top");
 
     private final UltimateDonutSmp2 plugin;
@@ -70,28 +64,21 @@ public class UniversalCommandTabCompleter implements TabCompleter {
             case "home", "homes", "sethome", "delhome", "renamehome" -> completeHome(sender, commandName, args);
             case "rtp" -> singleArg(args, plugin.getRtpManager().getPortalSelectorSuggestions());
             case "shop" -> completeShop(sender, args);
-            case "shardshop" -> List.of();
             case "safety" -> completeSafety(sender, args);
             case "orders" -> completeOrders(sender, args);
             case "duel" -> completeDuel(sender, args);
             case "create" -> completeCreate(sender, args);
             case "queue" -> completeQueue(args);
-            case "arena" -> completeArena(sender, args);
-            case "ffa" -> completeFfa(sender, args);
-            case "ffastats" -> completeKnownPlayer(args, sender, true);
-            case "ffaarena" -> completeFfaArena(sender, args, 0);
             case "auctionhouse" -> completeAuctionHouse(sender, args);
             case "enderchest" -> completeReloadOnly(sender, args, "ultimatedonutsmp2.admin.enderchest");
             case "ecsee" -> completeEcsee(sender, args);
             case "sellhand" -> singleArg(args, AMOUNTS);
-            case "worth" -> completeWorth(sender, args);
             case "balance", "stats", "playtime", "alts", "profileviewer", "seehomes", "punishments", "logs" ->
                     completeKnownPlayer(args, sender, true);
             case "ping", "findplayer" -> completeOnlinePlayer(args, sender, true);
-            case "pay", "shardpay" -> completePayment(sender, args);
-            case "addmoney", "removemoney", "setmoney", "addshards", "removeshards", "setshards" ->
+            case "pay" -> completePayment(sender, args);
+            case "addmoney", "removemoney", "setmoney" ->
                     completeMoneyAdmin(sender, args);
-            case "shards" -> completeShards(sender, args);
             case "freeze" -> completePlayerOrReload(sender, args, "ultimatedonutsmp2.admin.freeze", false);
             case "fly", "heal", "feed" -> completeOnlinePlayer(args, sender, true);
             case "flyspeed" -> completeFlySpeed(args, sender);
@@ -110,7 +97,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
             case "tpa", "tpahere" -> completeOnlinePlayer(args, sender, false);
             case "tpaccept", "tpadeny" -> completeOnlinePlayer(args, sender, true);
             case "leaderboard" -> singleArg(args, leaderboardTypes());
-            case "spawner" -> completeSpawner(sender, args);
             case "cuboid" -> completeCuboid(sender, args);
             default -> List.of();
         };
@@ -209,61 +195,8 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         return List.of();
     }
 
-    private List<String> completeArena(CommandSender sender, String[] args) {
-        if (!has(sender, "ultimatedonutsmp2.admin.duels")) {
-            return List.of();
-        }
-        if (args.length == 1) {
-            return partial(args[0], ARENA_SUBCOMMANDS);
-        }
-        if (args.length == 2) {
-            String sub = normalize(args[0]);
-            if (Set.of("delete", "setpos1", "setpos2", "setspawn1", "setspawn2", "setreturn", "setdisplay", "enable", "disable", "queue").contains(sub)) {
-                return partial(args[1], duelArenaIds());
-            }
-        }
-        if (args.length == 3 && normalize(args[0]).equals("queue")) {
-            return partial(args[2], TOGGLES);
-        }
-        return List.of();
-    }
 
-    private List<String> completeFfa(CommandSender sender, String[] args) {
-        if (args.length == 1) {
-            List<String> options = new ArrayList<>(List.of("join", "help"));
-            if (has(sender, "ultimatedonutsmp2.admin.ffa")) {
-                options.add("arena");
-                options.add("reload");
-            }
-            return partial(args[0], options);
-        }
-        if (args.length > 1 && normalize(args[0]).equals("arena")) {
-            return completeFfaArena(sender, args, 1);
-        }
-        return List.of();
-    }
 
-    private List<String> completeFfaArena(CommandSender sender, String[] args, int offset) {
-        if (!has(sender, "ultimatedonutsmp2.admin.ffa")) {
-            return List.of();
-        }
-        if (args.length == offset + 1) {
-            return partial(args[offset], FFA_ARENA_SUBCOMMANDS);
-        }
-
-        String sub = normalize(args[offset]);
-        if (args.length == offset + 2
-                && Set.of("delete", "setpos", "setdisplay", "settings", "enable", "disable").contains(sub)) {
-            return partial(args[offset + 1], ffaArenaIds());
-        }
-        if (args.length == offset + 3 && sub.equals("settings")) {
-            return partial(args[offset + 2], FFA_SETTINGS);
-        }
-        if (args.length == offset + 4 && sub.equals("settings")) {
-            return partial(args[offset + 3], TOGGLES);
-        }
-        return List.of();
-    }
 
     private List<String> completeAuctionHouse(CommandSender sender, String[] args) {
         if (args.length == 1) {
@@ -282,65 +215,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         return List.of();
     }
 
-    private List<String> completeWorth(CommandSender sender, String[] args) {
-        if (args == null || args.length == 0) {
-            return List.of();
-        }
-
-        List<WorthManager.WorthBrowserEntry> entries = plugin.getWorthManager().getBrowserEntries();
-        List<String> prettifiedNames = entries.stream()
-                .map(WorthManager.WorthBrowserEntry::material)
-                .filter(mat -> mat != null && !mat.isAir())
-                .map(mat -> plugin.getWorthManager().prettifyMaterial(mat))
-                .distinct()
-                .toList();
-
-        if (args.length == 1) {
-            List<String> options = new ArrayList<>();
-            options.addAll(List.of("hand", "held", "item", "check", "browse", "prices"));
-            if (has(sender, "ultimatedonutsmp2.admin.worth")) {
-                options.add("reload");
-            }
-            options.addAll(prettifiedNames);
-            return partial(args[0], options);
-        }
-
-        boolean isFirstArgAmount = false;
-        try {
-            int amount = Integer.parseInt(args[0]);
-            if (amount > 0) {
-                isFirstArgAmount = true;
-            }
-        } catch (NumberFormatException ignored) {
-        }
-
-        int itemStartIndex = isFirstArgAmount ? 1 : 0;
-        if (args.length <= itemStartIndex) {
-            return List.of();
-        }
-
-        if (isFirstArgAmount && args.length == 2) {
-            return partial(args[1], prettifiedNames);
-        }
-
-        String itemTypedSoFar = String.join(" ", java.util.Arrays.copyOfRange(args, itemStartIndex, args.length)).toLowerCase(Locale.ROOT);
-        String itemTypedPrefixBeforeLast = String.join(" ", java.util.Arrays.copyOfRange(args, itemStartIndex, args.length - 1)).toLowerCase(Locale.ROOT);
-        String lastArg = args[args.length - 1];
-
-        List<String> suggestions = new ArrayList<>();
-        for (String fullName : prettifiedNames) {
-            String lowerFull = fullName.toLowerCase(Locale.ROOT);
-            if (lowerFull.startsWith(itemTypedSoFar)) {
-                suggestions.add(fullName);
-            }
-            if (!itemTypedPrefixBeforeLast.isEmpty() && lowerFull.startsWith(itemTypedPrefixBeforeLast + " ")) {
-                String remainder = fullName.substring(itemTypedPrefixBeforeLast.length() + 1);
-                suggestions.add(remainder);
-            }
-        }
-
-        return partial(lastArg, suggestions);
-    }
 
     private List<String> completePayment(CommandSender sender, String[] args) {
         if (args.length == 1) {
@@ -362,25 +236,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         return List.of();
     }
 
-    private List<String> completeShards(CommandSender sender, String[] args) {
-        if (args.length == 1) {
-            List<String> options = new ArrayList<>(knownPlayerNames(sender, true));
-            if (has(sender, "ultimatedonutsmp2.admin.shards")) {
-                options.add("everywhere");
-            }
-            return partial(args[0], options);
-        }
-        if (!normalize(args[0]).equals("everywhere") || !has(sender, "ultimatedonutsmp2.admin.shards")) {
-            return List.of();
-        }
-        if (args.length == 2) {
-            return partial(args[1], List.of("status", "debug"));
-        }
-        if (args.length == 3) {
-            return partial(args[2], onlinePlayerNames(sender, true));
-        }
-        return List.of();
-    }
 
     private List<String> completePlayerOrReload(CommandSender sender, String[] args, String adminPermission, boolean includeSelf) {
         if (args.length != 1) {
@@ -449,35 +304,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
         return List.of();
     }
 
-    private List<String> completeSpawner(CommandSender sender, String[] args) {
-        boolean admin = has(sender, "ultimatedonutsmp2.admin.spawner");
-        if (args.length == 1) {
-            List<String> options = new ArrayList<>(List.of("info", "split"));
-            if (admin) {
-                options.addAll(List.of("give", "panel", "remove", "forcebreak", "reload"));
-            }
-            return partial(args[0], options);
-        }
-        if (normalize(args[0]).equals("split")) {
-            if (args.length == 2) {
-                return partial(args[1], List.of("1", "5", "10", "32", "64"));
-            }
-            return List.of();
-        }
-        if (!admin || !normalize(args[0]).equals("give")) {
-            return List.of();
-        }
-        if (args.length == 2) {
-            return partial(args[1], onlinePlayerNames(sender, true));
-        }
-        if (args.length == 3) {
-            return partial(args[2], spawnerTypeKeys());
-        }
-        if (args.length == 4) {
-            return partial(args[3], AMOUNTS);
-        }
-        return List.of();
-    }
 
     private List<String> completeCuboid(CommandSender sender, String[] args) {
         if (!has(sender, "ultimatedonutsmp2.admin.cuboid")) {
@@ -604,11 +430,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
                 .toList();
     }
 
-    private List<String> ffaArenaIds() {
-        return plugin.getFfaManager().getArenas().stream()
-                .map(FfaArena::getId)
-                .toList();
-    }
 
     private List<String> ownAuctionListingIds(Player player) {
         return plugin.getAuctionHouseManager()
@@ -625,11 +446,6 @@ public class UniversalCommandTabCompleter implements TabCompleter {
                 .toList();
     }
 
-    private List<String> spawnerTypeKeys() {
-        return plugin.getSpawnerManager().getTypeDefinitions().stream()
-                .map(SpawnerTypeDefinition::key)
-                .toList();
-    }
 
     private List<String> cuboidNames() {
         return new ArrayList<>(plugin.getCuboidManager().getCuboidNames());

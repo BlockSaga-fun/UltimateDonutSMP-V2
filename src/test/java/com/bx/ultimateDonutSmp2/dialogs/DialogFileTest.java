@@ -122,10 +122,7 @@ class DialogFileTest {
             DialogActions.FRIENDS_FOLLOW_PROMPT, DialogActions.FRIENDS_FOLLOW_EXECUTE,
             DialogActions.TPA, DialogActions.TPA_EXECUTE, DialogActions.TPA_ADD_PROMPT, DialogActions.TPA_ADD_EXECUTE,
             DialogActions.RTP_QUEUE, DialogActions.RTP_QUEUE_ACCEPT, DialogActions.RTP_QUEUE_DENY,
-            DialogActions.ORDERS, DialogActions.ORDERS_MENU,
-            DialogActions.AMETHYST_MENU, DialogActions.AMETHYST_TYPES, DialogActions.AMETHYST_PLAYERS,
-            DialogActions.AMETHYST_SEARCH, DialogActions.AMETHYST_SEARCH_GO, DialogActions.AMETHYST_SEARCH_CAN,
-            DialogActions.AMETHYST_TIMES, DialogActions.AMETHYST_TIME_CUSTOM, DialogActions.AMETHYST_TIME_CUSTOM_GO
+            DialogActions.ORDERS, DialogActions.ORDERS_MENU
     );
 
     private static final List<String> PREFIXES = List.of(
@@ -142,9 +139,7 @@ class DialogFileTest {
             DialogActions.FRIENDS_FOLLOW_ADD, DialogActions.FRIENDS_VIEW,
             DialogActions.FRIENDS_UNFOLLOW, DialogActions.FRIENDS_SETTINGS,
             DialogActions.FRIENDS_SETTING_TOGGLE,
-            DialogActions.TPA_TARGET, DialogActions.TPA_TO, DialogActions.TPA_HERE,
-            DialogActions.AMETHYST_TYPE, DialogActions.AMETHYST_PLAYER,
-            DialogActions.AMETHYST_PAGE, DialogActions.AMETHYST_TIME
+            DialogActions.TPA_TARGET, DialogActions.TPA_TO, DialogActions.TPA_HERE
     );
 
     @Test
@@ -225,18 +220,17 @@ class DialogFileTest {
             buttonCounts.add(category.get("BUTTONS") instanceof List<?> buttons ? buttons.size() : 0);
         }
 
-        assertEquals(List.of("chat", "notifications", "pvp", "visuals", "privacy", "scoreboard", "general"), ids);
-        assertEquals(List.of("Chat", "Notifications", "PvP", "Visuals", "Privacy", "Scoreboard", "General"), names);
+        assertEquals(List.of("chat", "notifications", "pvp", "visuals", "privacy", "general"), ids);
+        assertEquals(List.of("Chat", "Notifications", "PvP", "Visuals", "Privacy", "General"), names);
         assertEquals(List.of(
                 "<item:oak_sign> Chat",
                 "<item:bell> Notifications",
                 "<item:diamond_sword> PvP",
                 "<item:spyglass> Visuals",
                 "<item:barrier> Privacy",
-                "<item:paper> Scoreboard",
                 "<item:paper> General"
         ), labels);
-        assertEquals(List.of(7, 7, 5, 4, 5, 7, 6), buttonCounts);
+        assertEquals(List.of(7, 7, 5, 3, 5, 6), buttonCounts);
 
         assertEquals(List.of(
                 "Public Chat",
@@ -266,7 +260,6 @@ class DialogFileTest {
         assertEquals(List.of(
                 "Display Donut+",
                 "Money Nametags",
-                "Item Worth Lore",
                 "Teleport Confirm Menus"
         ), buttonNames("visuals"));
         assertEquals(List.of(
@@ -276,15 +269,6 @@ class DialogFileTest {
                 "Randomized Coords",
                 "Private Transactions"
         ), buttonNames("privacy"));
-        assertEquals(List.of(
-                "Scoreboard",
-                "Scoreboard Style",
-                "Show Money",
-                "Show Shards",
-                "Show Kills",
-                "Show Deaths",
-                "Show Playtime"
-        ), buttonNames("scoreboard"));
         assertEquals(List.of(
                 "Auction Quick Buy",
                 "Auction Quick Sell",

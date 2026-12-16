@@ -174,10 +174,6 @@ public class TpaConfirmMenu extends BaseMenu {
             return;
         }
 
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
-            return;
-        }
 
         player.performCommand("tpaccept " + requesterName);
     }

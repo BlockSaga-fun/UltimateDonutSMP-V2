@@ -517,18 +517,7 @@ public class EnderChestManager {
                 continue;
             }
 
-            sanitized[slot] = plugin.getWorthManager().stripWorthDisplay(item);
-            CrashProtectionManager.ValidationResult safetyResult = plugin.getCrashProtectionManager()
-                    .validateForStorage(sanitized[slot], CrashProtectionManager.Context.ENDER_CHEST);
-            if (!safetyResult.allowed()) {
-                plugin.getCrashProtectionManager().logBlockedItem(
-                        "ender chest save " + slot,
-                        sanitized[slot],
-                        CrashProtectionManager.Context.ENDER_CHEST,
-                        safetyResult
-                );
-                sanitized[slot] = null;
-            }
+            sanitized[slot] = item;
         }
         return sanitized;
     }
@@ -542,18 +531,6 @@ public class EnderChestManager {
                 continue;
             }
 
-            CrashProtectionManager.ValidationResult safetyResult = plugin.getCrashProtectionManager()
-                    .validateForStorage(item, CrashProtectionManager.Context.DATABASE_LOAD);
-            if (!safetyResult.allowed()) {
-                plugin.getCrashProtectionManager().logBlockedItem(
-                        "ender chest load " + uuid + " slot " + slot,
-                        item,
-                        CrashProtectionManager.Context.DATABASE_LOAD,
-                        safetyResult
-                );
-                sanitized[slot] = null;
-                continue;
-            }
 
             sanitized[slot] = item;
         }
@@ -696,7 +673,7 @@ public class EnderChestManager {
             if (item == null || item.getType().isAir()) {
                 continue;
             }
-            ItemStack sanitized = plugin.getWorthManager().stripWorthDisplay(item);
+            ItemStack sanitized = item;
             copy[slot] = sanitized == null ? null : sanitized.clone();
         }
         return copy;

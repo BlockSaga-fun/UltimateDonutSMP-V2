@@ -157,33 +157,6 @@ commands:
     usage: /draw
     permission: ultimatedonutsmp2.command.draw
     permission-message: "&cYou do not have permission to use /draw."
-  arena:
-    description: Manage duel arenas
-    usage: /arena <create|delete|setpos1|setpos2|setspawn1|setspawn2|setreturn|setdisplay|enable|disable|queue|list|reload>
-    aliases:
-    - duelarena
-    permission: ultimatedonutsmp2.command.arena
-    permission-message: "&cYou do not have permission to use /arena."
-  ffa:
-    description: Join the instanced FFA queue
-    usage: /ffa [join|reload|arena ...]
-    permission: ultimatedonutsmp2.command.ffa
-    permission-message: "&cYou do not have permission to use /ffa."
-  ffastats:
-    description: View FFA stats
-    usage: /ffastats [player]
-    permission: ultimatedonutsmp2.command.ffastats
-    permission-message: "&cYou do not have permission to use /ffastats."
-  ffaarena:
-    description: Manage FFA arenas
-    usage: /ffaarena <create|delete|setpos|setdisplay|settings|enable|disable|list|reload>
-    permission: ultimatedonutsmp2.command.ffaarena
-    permission-message: "&cYou do not have permission to use /ffaarena."
-  pvp:
-    description: Join the ranked PvP arena
-    usage: /pvp [join|leave|kit|stats|top|queue|leaderboard|history|assign|wand|create|setspawn|setspawn2|setlobby|setboundary|schematic|reset|reload]
-    permission: ultimatedonutsmp2.command.pvp
-    permission-message: "&cYou do not have permission to use /pvp."
   auctionhouse:
     description: Open the Auction House
     usage: /auctionhouse [sell|my|claims|cancel|search|reload]
@@ -240,20 +213,6 @@ commands:
     - sellstats
     permission: ultimatedonutsmp2.command.topsell
     permission-message: "&cYou do not have permission to use /topsell."
-  worth:
-    description: Open the worth browser or check held item worth
-    usage: /worth [hand|reload]
-    aliases:
-    - prices
-    permission: ultimatedonutsmp2.command.worth
-    permission-message: "&cYou do not have permission to use /worth."
-  meta:
-    description: Show the item that is currently the farming meta
-    usage: /meta
-    aliases:
-    - farmingmeta
-    permission: ultimatedonutsmp2.command.meta
-    permission-message: "&cYou do not have permission to use /meta."
   balance:
     description: Check balance
     usage: /balance [player]
@@ -282,31 +241,6 @@ commands:
     usage: /setmoney <player> <amount>
     permission: ultimatedonutsmp2.command.setmoney
     permission-message: "&cYou do not have permission to use /setmoney."
-  shards:
-    description: Check shards
-    usage: /shards [player] | /shards everywhere <status|debug> [player]
-    permission: ultimatedonutsmp2.command.shards
-    permission-message: "&cYou do not have permission to use /shards."
-  shardpay:
-    description: Pay shards to a player
-    usage: /shardpay <player> <amount>
-    permission: ultimatedonutsmp2.command.shardpay
-    permission-message: "&cYou do not have permission to use /shardpay."
-  crate:
-    description: Manage crates
-    usage: /crate <create|delete|type|open|keys|reload|key|take|set|keyall|add|edit|remove|bind|unbind|info>
-    permission: ultimatedonutsmp2.command.crate
-    permission-message: "&cYou do not have permission to use /crate."
-  crates:
-    description: Open the crates menu
-    usage: /crates
-    permission: ultimatedonutsmp2.command.crates
-    permission-message: "&cYou do not have permission to use /crates."
-  keys:
-    description: Open your crate keys menu
-    usage: /keys
-    permission: ultimatedonutsmp2.command.keys
-    permission-message: "&cYou do not have permission to use /keys."
   stats:
     description: View player stats
     usage: /stats [player]
@@ -579,11 +513,6 @@ commands:
     usage: /warpmanager <create|delete|list> [name]
     permission: ultimatedonutsmp2.command.warpmanager
     permission-message: "&cYou do not have permission to use /warpmanager."
-  portalmanager:
-    description: Manage RTP portal triggers
-    usage: /portalmanager <list|info|create|delete|setcuboid|setdestination|setdisplay|toggle|setpriority|sethologramhere>
-    permission: ultimatedonutsmp2.command.portalmanager
-    permission-message: "&cYou do not have permission to use /portalmanager."
   nightvision:
     description: Toggle night vision
     usage: /nightvision
@@ -655,18 +584,6 @@ commands:
     usage: /help
     permission: ultimatedonutsmp2.command.help
     permission-message: "&cYou do not have permission to use /help."
-  servers:
-    description: View network server status
-    usage: /servers
-    permission: ultimatedonutsmp2.command.servers
-    permission-message: "&cYou do not have permission to use /servers."
-  spawner:
-    description: Manage Donut-style spawners
-    usage: /spawner [give|info|panel|reload|remove|split]
-    aliases:
-    - spawners
-    permission: ultimatedonutsmp2.command.spawner
-    permission-message: "&cYou do not have permission to use /spawner."
   clearlag:
     description: Manually clear lag entities
     usage: /clearlag
@@ -687,11 +604,6 @@ commands:
     usage: /delwarp <name>
     permission: ultimatedonutsmp2.command.delwarp
     permission-message: "&cYou do not have permission to use /delwarp."
-  amethysttool:
-    description: Manage amethyst tools
-    usage: /amethysttool give <player> <type> [duration] | /amethysttool reload
-    permission: ultimatedonutsmp2.command.amethysttool
-    permission-message: "&cYou do not have permission to use /amethysttool."
   ultimatedonutsmp2:
     description: UltimateDonutSmp2 admin command
     usage: /ultimatedonutsmp2 <reload|statswipe|optimize|setup|features|import>
@@ -719,22 +631,6 @@ commands:
     usage: /chatlog [player]
     permission: ultimatedonutsmp2.command.chatlog
     permission-message: "&cYou do not have permission to use /chatlog."
-  addshards:
-    description: Command addshards
-    permission: ultimatedonutsmp2.command.addshards
-    permission-message: "&cYou do not have permission to use /addshards."
-  removeshards:
-    description: Command removeshards
-    permission: ultimatedonutsmp2.command.removeshards
-    permission-message: "&cYou do not have permission to use /removeshards."
-  setshards:
-    description: Command setshards
-    permission: ultimatedonutsmp2.command.setshards
-    permission-message: "&cYou do not have permission to use /setshards."
-  shardshop:
-    description: Command shardshop
-    permission: ultimatedonutsmp2.command.shardshop
-    permission-message: "&cYou do not have permission to use /shardshop."
   create:
     description: Command create
     permission: ultimatedonutsmp2.command.create
@@ -763,18 +659,6 @@ commands:
     description: Command friend
     permission: ultimatedonutsmp2.command.friend
     permission-message: "&cYou do not have permission to use /friend."
-  spawnstash:
-    description: Command spawnstash
-    aliases:
-    - stash
-    permission: ultimatedonutsmp2.command.spawnstash
-    permission-message: "&cYou do not have permission to use /spawnstash."
-  fakeplayer:
-    description: Command fakeplayer
-    aliases:
-    - fplayer
-    permission: ultimatedonutsmp2.command.fakeplayer
-    permission-message: "&cYou do not have permission to use /fakeplayer."
   hide:
     description: Command hide
     permission: ultimatedonutsmp2.command.hide
@@ -783,10 +667,6 @@ commands:
     description: Command disguise
     permission: ultimatedonutsmp2.command.disguise
     permission-message: "&cYou do not have permission to use /disguise."
-  maintenance:
-    description: Command maintenance
-    permission: ultimatedonutsmp2.command.maintenance
-    permission-message: "&cYou do not have permission to use /maintenance."
   serverwipe:
     description: Command serverwipe
     permission: ultimatedonutsmp2.command.serverwipe

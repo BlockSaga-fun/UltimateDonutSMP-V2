@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogActions;
@@ -7,7 +8,6 @@ import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
 import com.bx.ultimateDonutSmp2.dialogs.DialogScreen;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSession;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
-import com.bx.ultimateDonutSmp2.managers.WorthManager;
 import com.bx.ultimateDonutSmp2.menus.AuctionHouseBrowseMenu;
 import com.bx.ultimateDonutSmp2.menus.AuctionHouseSounds;
 import com.bx.ultimateDonutSmp2.menus.AuctionYourItemsMenu;
@@ -15,7 +15,6 @@ import com.bx.ultimateDonutSmp2.menus.QuickBuyItemSelectMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuySounds;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyTransactionsMenu;
-import com.bx.ultimateDonutSmp2.managers.EnchantmentsManager;
 import com.bx.ultimateDonutSmp2.models.QuickBuyEntry;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
@@ -76,7 +75,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
                 .button("&fSearch", null, 120, DialogActions.QUICK_BUY_SEARCH + targetSlot);
 
         for (Material mat : items) {
-            String name = plugin.getWorthManager().prettifyMaterial(mat);
+            String name = ItemNames.prettify(mat);
             String spriteTag = getSpriteTag(mat);
             String label = spriteTag.isEmpty() ? ("&f" + name) : (spriteTag + " &f" + name);
             screen.button(
@@ -500,19 +499,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
             Material material,
             String itemName
     ) {
-        if (plugin == null || plugin.getWorthManager() == null || material == null) {
-            return null;
-        }
-        WorthManager worth = plugin.getWorthManager();
-        if (!worth.isWorthLoreEnabled()) {
-            return null;
-        }
-        if (player != null
-                && plugin.getPlayerDataManager() != null
-                && !worth.isWorthDisplayEnabledFor(player)) {
-            return null;
-        }
-        return formatChooseItemWorthTooltip(itemName, worth.getWorthLoreLine(new ItemStack(material)));
+        return null;
     }
 
     public static String formatChooseItemWorthTooltip(String itemName, String worthLoreLine) {
@@ -561,25 +548,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
         List<Material> list = new ArrayList<>();
         String q = query == null ? "" : query.trim().toLowerCase(Locale.ROOT);
 
-        if ("CUSTOM".equals(mode) && plugin != null && plugin.getWorthManager() != null) {
-            Set<Material> seen = new HashSet<>();
-            for (WorthManager.WorthBrowserEntry entry : plugin.getWorthManager().getBrowserEntries()) {
-                Material mat = entry.material();
-                if (mat == null || mat.isAir() || mat.isLegacy() || mat.name().startsWith("LEGACY_")) {
-                    continue;
-                }
-                if (ChooseItemBlacklist.isBlacklisted(mat, extras)) {
-                    continue;
-                }
-                if (!seen.add(mat)) {
-                    continue;
-                }
-                String name = plugin.getWorthManager().prettifyMaterial(mat).toLowerCase(Locale.ROOT);
-                if (q.isBlank() || name.contains(q) || mat.name().toLowerCase(Locale.ROOT).contains(q)) {
-                    list.add(mat);
-                }
-            }
-        } else {
+
             // Default: VANILLA directly from vanilla Minecraft matching server version
             for (Material mat : Material.values()) {
                 if (mat.isLegacy() || mat.name().startsWith("LEGACY_") || isAir(mat)) {
@@ -588,20 +557,12 @@ public final class QuickBuyItemDialog extends DialogScreen {
                 if (!isItem(mat) || ChooseItemBlacklist.isBlacklisted(mat, extras)) {
                     continue;
                 }
-                String name = plugin != null && plugin.getWorthManager() != null
-                        ? plugin.getWorthManager().prettifyMaterial(mat).toLowerCase(Locale.ROOT)
-                        : mat.name().toLowerCase(Locale.ROOT);
+                String name = ItemNames.prettify(mat).toLowerCase(Locale.ROOT);
                 if (q.isBlank() || name.contains(q) || mat.name().toLowerCase(Locale.ROOT).contains(q)) {
                     list.add(mat);
                 }
             }
-        }
-
-        if (plugin != null && plugin.getWorthManager() != null) {
-            list.sort(Comparator.comparing(m -> plugin.getWorthManager().prettifyMaterial(m)));
-        } else {
-            list.sort(Comparator.comparing(Enum::name));
-        }
+        list.sort(Comparator.comparing(m -> ItemNames.prettify(m)));
 
         if (list.size() > maxItems) {
             return new ArrayList<>(list.subList(0, maxItems));
@@ -1300,29 +1261,7 @@ public final class QuickBuyItemDialog extends DialogScreen {
             }
         }
 
-        if (plugin != null && plugin.getConfigManager() != null) {
-            try {
-                var encCfg = plugin.getConfigManager().getEnchantments();
-                if (encCfg != null && encCfg.isConfigurationSection(category)) {
-                    var sec = encCfg.getConfigurationSection(category);
-                    if (sec != null) {
-                        for (String childKey : sec.getKeys(false)) {
-                            String encVal = sec.getString(childKey + ".enchantment");
-                            if (encVal != null && !encVal.isBlank()) {
-                                String enchId = encVal.split(";")[0].trim().toLowerCase(Locale.ROOT);
-                                if (enchId.startsWith("minecraft:")) enchId = enchId.substring(10);
-                                if (enchId.equals("vanishing_curse")) enchId = "curse_of_vanishing";
-                                if (enchId.equals("binding_curse")) enchId = "curse_of_binding";
-                                final String finalId = enchId;
-                                if (specs.stream().noneMatch(s -> s.key().equalsIgnoreCase(finalId))) {
-                                    addSpec(specs, finalId, 1);
-                                }
-                            }
-                        }
-                    }
-                }
-            } catch (Throwable ignored) {}
-        }
+
 
         return specs;
     }

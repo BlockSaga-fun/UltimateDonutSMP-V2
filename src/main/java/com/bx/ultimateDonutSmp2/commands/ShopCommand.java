@@ -3,7 +3,6 @@ package com.bx.ultimateDonutSmp2.commands;
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuySounds;
-import com.bx.ultimateDonutSmp2.menus.ShardShopMenu;
 import com.bx.ultimateDonutSmp2.menus.ShopMenu;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
@@ -34,10 +33,6 @@ public class ShopCommand implements CommandExecutor {
             return true;
         }
 
-        if (command.getName().equalsIgnoreCase("shardshop")) {
-            ShardShopMenu.openShop(plugin, player);
-            return true;
-        }
 
         if (args.length == 0) {
             boolean quickBuyEnabled = plugin.getConfigManager().getShop().getBoolean("QUICK-BUY.ENABLED", true);

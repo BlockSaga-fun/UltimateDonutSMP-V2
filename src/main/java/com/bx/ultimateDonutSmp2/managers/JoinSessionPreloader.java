@@ -133,12 +133,7 @@ public final class JoinSessionPreloader {
     }
 
     private Location loadMaintenanceLocation(DatabaseManager database, UUID uuid) {
-        if (database == null || plugin.getConfigManager() == null || plugin.getConfigManager().getNetwork() == null) {
-            return null;
-        }
-        String localServerId = plugin.getConfigManager().getNetwork()
-                .getString("NETWORK.LOCAL_SERVER_ID", "local");
-        return database.getMaintenanceLocation(uuid, localServerId);
+        return null;
     }
 
     private static PunishmentRecord activePunishment(

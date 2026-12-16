@@ -466,13 +466,6 @@ public final class DonutRankDialog {
         if (target == null) {
             return;
         }
-        if (plugin.getTablistManager() != null) {
-            plugin.getTablistManager().update(target);
-            plugin.getTablistManager().updateTablistName(target);
-        }
-        if (plugin.getScoreboardManager() != null) {
-            plugin.getScoreboardManager().update(target);
-        }
     }
 
     private void refreshOnlineRanks() {

@@ -552,7 +552,7 @@ public final class AdminConfigDialog extends DialogScreen {
         if (fileScreen) {
             screen.button("&aSave changes", "&7Writes this file and reloads the plugin.\n&8Example: &fchange a price, then click here.",
                     280, SAVE);
-            screen.button("&bPreview", "&7Shows color codes on the label without saving.\n&8Example: &aHello &for &#A303F9Shard",
+            screen.button("&bPreview", "&7Shows color codes on the label without saving.\n&8Example: &aHello &for &#A303F9Example",
                     280, PREVIEW);
         }
         if (list) {

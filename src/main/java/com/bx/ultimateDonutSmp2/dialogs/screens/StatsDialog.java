@@ -172,7 +172,6 @@ public final class StatsDialog extends DialogScreen {
                 "player_lower", lower(name),
                 "player_uuid", target == null ? "" : target.toString(),
                 "money", currency.formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoney()),
-                "shards", currency.formatCompactAmount(CurrencyManager.CurrencyType.SHARDS, data.getShards()),
                 "kills", String.valueOf(data.getKills()),
                 "deaths", String.valueOf(data.getDeaths()),
                 "playtime", NumberUtils.formatTimeScoreboard(data.getTotalPlaytimeSeconds()),

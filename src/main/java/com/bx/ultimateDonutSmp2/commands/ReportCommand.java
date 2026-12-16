@@ -58,7 +58,6 @@ public class ReportCommand implements TabExecutor {
             return true;
         }
 
-        plugin.getNetworkStaffAlertManager().sendReport(reporter, reported, joinArgs(args, 1));
         return true;
     }
 

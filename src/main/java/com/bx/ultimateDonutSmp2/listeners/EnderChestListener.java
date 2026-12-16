@@ -177,16 +177,7 @@ public class EnderChestListener implements Listener {
         if (candidate == null || candidate.getType().isAir()) {
             return false;
         }
-
-        if (plugin.getCrashProtectionManager()
-                .validateOrNotify(player, candidate, com.bx.ultimateDonutSmp2.managers.CrashProtectionManager.Context.ENDER_CHEST)
-                .allowed()) {
-            return false;
-        }
-
-        event.setCancelled(true);
-        plugin.getSpigotScheduler().runEntity(player, player::updateInventory);
-        return true;
+        return false;
     }
 
     private boolean blockUnsafeDrag(InventoryDragEvent event) {
@@ -205,15 +196,6 @@ public class EnderChestListener implements Listener {
         if (candidate == null || candidate.getType().isAir()) {
             return false;
         }
-
-        if (plugin.getCrashProtectionManager()
-                .validateOrNotify(player, candidate, com.bx.ultimateDonutSmp2.managers.CrashProtectionManager.Context.ENDER_CHEST)
-                .allowed()) {
-            return false;
-        }
-
-        event.setCancelled(true);
-        plugin.getSpigotScheduler().runEntity(player, player::updateInventory);
-        return true;
+        return false;
     }
 }

@@ -16,9 +16,7 @@ public class CurrencyManager {
 
     public enum CurrencyType {
         MONEY("MONEY", "dollar", "dollars", "$", "&a", "&a", 2,
-                "{symbol_color}{symbol}{color}{amount}", "{symbol_color}{symbol}{color}{amount_short}"),
-        SHARDS("SHARDS", "Shard", "Shards", "★", "&#A303F9", "&#A303F9", 0,
-                "{symbol_color}{symbol} {color}{amount} {name}", "{symbol_color}{symbol} {color}{amount_short} {name}");
+                "{symbol_color}{symbol}{color}{amount}", "{symbol_color}{symbol}{color}{amount_short}");
 
         private final String configKey;
         private final String defaultSingular;
@@ -79,13 +77,7 @@ public class CurrencyManager {
         return format(CurrencyType.MONEY, amount, true);
     }
 
-    public String formatShards(long amount) {
-        return format(CurrencyType.SHARDS, amount);
-    }
 
-    public String formatShardsCompact(long amount) {
-        return format(CurrencyType.SHARDS, amount, true);
-    }
 
     public String format(CurrencyType type, double amount) {
         CurrencyDefinition definition = definition(type);
@@ -174,18 +166,17 @@ public class CurrencyManager {
         return applyNamedPlaceholders(input, "money", CurrencyType.MONEY, amount);
     }
 
-    public String applyShardPlaceholders(String input, double amount) {
-        return applyNamedPlaceholders(input, "shards", CurrencyType.SHARDS, amount);
+
+    public String applyAllPlaceholders(String input, double moneyAmount) {
+        return applyNamedPlaceholders(input, "money", CurrencyType.MONEY, moneyAmount);
     }
 
-    public String applyAllPlaceholders(String input, double moneyAmount, double shardAmount) {
-        String result = applyNamedPlaceholders(input, "money", CurrencyType.MONEY, moneyAmount);
-        return applyNamedPlaceholders(result, "shards", CurrencyType.SHARDS, shardAmount);
+    public String applyAllPlaceholders(String input, double moneyAmount, double ignoredLegacyAmount) {
+        return applyAllPlaceholders(input, moneyAmount);
     }
 
     public String applyStaticPlaceholders(String input) {
-        String result = applyNamedStaticPlaceholders(input, "money", CurrencyType.MONEY);
-        return applyNamedStaticPlaceholders(result, "shards", CurrencyType.SHARDS);
+        return applyNamedStaticPlaceholders(input, "money", CurrencyType.MONEY);
     }
 
     public List<String> applyStaticPlaceholders(List<String> input) {

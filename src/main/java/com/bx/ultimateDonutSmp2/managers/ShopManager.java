@@ -1,17 +1,15 @@
 package com.bx.ultimateDonutSmp2.managers;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
-import com.bx.ultimateDonutSmp2.amethyst.AmethystToolAppearance;
-import com.bx.ultimateDonutSmp2.amethyst.AmethystToolType;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.models.EconomyReason;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.models.QuickBuyEntry;
 import com.bx.ultimateDonutSmp2.models.SellCategory;
 import com.bx.ultimateDonutSmp2.models.ShopPreference;
-import com.bx.ultimateDonutSmp2.models.WorthResult;
 import com.bx.ultimateDonutSmp2.storage.ShopPreferenceRepository;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemSerializationUtils;
@@ -104,7 +102,7 @@ public class ShopManager {
     );
     private static final int MAX_MULTIPLIER_BAR_SEGMENTS = 10;
 
-    public enum Currency { MONEY, SHARD }
+    public enum Currency { MONEY }
 
     public enum PurchaseFailureReason {
         INVALID_ITEM,
@@ -112,7 +110,6 @@ public class ShopManager {
         NO_PLAYER_DATA,
         NO_PERMISSION,
         NO_MONEY,
-        NO_SHARDS,
         INVENTORY_FULL,
         REWARD_FAILED
     }
@@ -204,16 +201,12 @@ public class ShopManager {
             return reason == PurchaseFailureReason.NO_MONEY;
         }
 
-        public boolean insufficientShards() {
-            return reason == PurchaseFailureReason.NO_SHARDS;
-        }
 
         public boolean inventoryFull() {
             return reason == PurchaseFailureReason.INVENTORY_FULL;
         }
     }
 
-    private record ManagedSpawnerReward(String typeKey) {}
 
     private record RewardDeliveryResult(boolean success, String message, Throwable throwable) {
         static RewardDeliveryResult ok() {
@@ -245,8 +238,6 @@ public class ShopManager {
             int maxQuantity,
             int defaultQuantity,
             Boolean hideQuantityButtons,
-            AmethystToolType amethystToolType,
-            long amethystDurationSeconds,
             List<String> enchantments,
             Boolean glint,
             String serializedItemData
@@ -266,14 +257,12 @@ public class ShopManager {
                 int minQuantity,
                 int maxQuantity,
                 int defaultQuantity,
-                Boolean hideQuantityButtons,
-                AmethystToolType amethystToolType,
-                long amethystDurationSeconds
+                Boolean hideQuantityButtons
         ) {
             this(
                     key, menuSection, material, displayName, lore, slot, pricePerUnit,
                     currency, command, giveItem, permission, minQuantity, maxQuantity,
-                    defaultQuantity, hideQuantityButtons, amethystToolType, amethystDurationSeconds,
+                    defaultQuantity, hideQuantityButtons,
                     List.of(), null, null
             );
         }
@@ -295,15 +284,13 @@ public class ShopManager {
                 int maxQuantity,
                 int defaultQuantity,
                 Boolean hideQuantityButtons,
-                AmethystToolType amethystToolType,
-                long amethystDurationSeconds,
                 List<String> enchantments,
                 Boolean glint
         ) {
             this(
                     key, menuSection, material, displayName, lore, slot, pricePerUnit,
                     currency, command, giveItem, permission, minQuantity, maxQuantity,
-                    defaultQuantity, hideQuantityButtons, amethystToolType, amethystDurationSeconds,
+                    defaultQuantity, hideQuantityButtons,
                     enchantments, glint, null
             );
         }
@@ -312,9 +299,6 @@ public class ShopManager {
             return serializedItemData != null && !serializedItemData.isBlank();
         }
 
-        public boolean isAmethystToolReward() {
-            return amethystToolType != null;
-        }
     }
 
     public record AuctionQuote(AuctionListing listing, double unitPrice) {}
@@ -530,12 +514,6 @@ public class ShopManager {
         }
         if (fixedUnit > 0) {
             double extraEnchants = 0;
-            if (!exactEnchantedBook && sampleItem != null && plugin.getWorthManager() != null) {
-                extraEnchants = plugin.getWorthManager().getExtraEnchantmentWorth(sampleItem);
-                if (!Double.isFinite(extraEnchants) || extraEnchants < 0) {
-                    extraEnchants = 0;
-                }
-            }
             double ceiling = floorQuickBuyUnitPrice(buyer, sampleItem, fixedUnit + extraEnchants);
             if (useAh) {
                 AuctionListing cheaper = cheapestQuickBuyListing(buyer, material, requiredEnchants, true, ceiling);
@@ -577,7 +555,7 @@ public class ShopManager {
         if (sample == null || plugin.getWorthManager() == null) {
             return 0D;
         }
-        WorthResult worth = plugin.getWorthManager().resolveWorth(sample);
+        var worth = plugin.getWorthManager().resolveWorth(sample);
         if (!worth.sellable() || worth.unitWorth() <= 0D || !Double.isFinite(worth.unitWorth())) {
             return 0D;
         }
@@ -906,7 +884,7 @@ public class ShopManager {
             if (autoPrice > 0) {
                 double autoMultiplier = plugin.getConfigManager().getShop().getDouble("QUICK-BUY.PRICING.AUTO-BALANCE-MULTIPLIER", 1.0);
                 double basePrice = Math.max(autoPrice, autoPrice * autoMultiplier);
-                double extraEnchants = plugin.getWorthManager() != null ? plugin.getWorthManager().getExtraEnchantmentWorth(item) : 0;
+                double extraEnchants = 0;
                 return basePrice + extraEnchants;
             }
         }
@@ -1031,7 +1009,6 @@ public class ShopManager {
         if (buyer == null
                 || item == null
                 || !shouldDeliverConfiguredItem(item)
-                || item.isAmethystToolReward()
                 || !isAuctionPriceEnabled()
                 || plugin.getAuctionHouseManager() == null
                 || !plugin.getAuctionHouseManager().isEnabled()) {
@@ -1187,8 +1164,6 @@ public class ShopManager {
             }
 
             Boolean glint = itemSec.contains("GLINT") ? itemSec.getBoolean("GLINT") : null;
-            AmethystToolType amethystType = AmethystToolType.fromString(itemSec.getString("AMETHYST-TOOL"));
-            long amethystDuration = itemSec.getLong("AMETHYST-DURATION", -1L);
 
             items.add(new ShopItem(
                     key,
@@ -1206,72 +1181,17 @@ public class ShopManager {
                     itemSec.contains("MAX-QUANTITY") ? itemSec.getInt("MAX-QUANTITY") : -1,
                     itemSec.contains("DEFAULT-QUANTITY") ? itemSec.getInt("DEFAULT-QUANTITY") : -1,
                     itemSec.contains("HIDE-QUANTITY-BUTTONS") ? itemSec.getBoolean("HIDE-QUANTITY-BUTTONS") : null,
-                    amethystType,
-                    amethystDuration,
                     enchantments,
                     glint,
                     itemSec.getString("ITEM-DATA")
             ));
         }
 
-        if ("SHARD-MENU".equalsIgnoreCase(menuSection)) {
-            items.addAll(loadAmethystShardShopItems(menuSection));
-        }
 
         items.sort(Comparator.comparingInt(ShopItem::slot).thenComparing(ShopItem::key, String.CASE_INSENSITIVE_ORDER));
         return List.copyOf(items);
     }
 
-    private List<ShopItem> loadAmethystShardShopItems(String menuSection) {
-        if (plugin.getAmethystToolsManager() == null || !plugin.getAmethystToolsManager().isEnabled()) {
-            return List.of();
-        }
-
-        List<ShopItem> items = new ArrayList<>();
-        for (AmethystToolType type : AmethystToolType.values()) {
-            ConfigurationSection toolSection = plugin.getAmethystToolsManager().getToolSection(type);
-            ConfigurationSection shopSection = toolSection == null
-                    ? null
-                    : toolSection.getConfigurationSection("SHARD-SHOP");
-            if (toolSection == null || shopSection == null || !shopSection.getBoolean("ENABLED", false)) {
-                continue;
-            }
-
-            long configuredDuration = shopSection.getLong(
-                    "DURATION",
-                    toolSection.getLong("DURATION", 86400L)
-            );
-            long duration = Math.max(1L, configuredDuration);
-            double price = shopSection.getDouble("PRICE-PER-UNIT", 0D);
-            if (!Double.isFinite(price) || price <= 0D) {
-                continue;
-            }
-            List<String> lore = toolSection.getStringList("LORE").stream()
-                    .map(line -> line.replace("{time}", NumberUtils.formatTimeLong(duration)))
-                    .toList();
-
-            items.add(new ShopItem(
-                    "AMETHYST-" + type.getConfigKey(),
-                    menuSection,
-                    ItemUtils.parseMaterial(toolSection.getString("MATERIAL", "STONE")),
-                    toolSection.getString("NAME", type.getDisplayName()),
-                    lore,
-                    shopSection.getInt("SLOT", 0),
-                    price,
-                    parseCurrency(shopSection.getString("CURRENCY", Currency.SHARD.name())),
-                    "",
-                    true,
-                    shopSection.getString("PERMISSION", ""),
-                    shopSection.getInt("MIN-QUANTITY", 1),
-                    shopSection.getInt("MAX-QUANTITY", 1),
-                    shopSection.getInt("DEFAULT-QUANTITY", 1),
-                    shopSection.getBoolean("HIDE-QUANTITY-BUTTONS", true),
-                    type,
-                    duration
-            ));
-        }
-        return items;
-    }
 
     public ShopRestriction getPurchaseRestriction(ShopItem item) {
         ConfigurationSection restrictions = plugin.getConfigManager().getMenus()
@@ -1338,12 +1258,7 @@ public class ShopManager {
             return failPurchase(item, amount, preview.totalPrice(), PurchaseFailureReason.NO_PLAYER_DATA);
         }
 
-        long shardCost = preview.currency() == Currency.SHARD ? Math.round(preview.totalPrice()) : 0L;
-        if (preview.currency() == Currency.SHARD) {
-            if (!data.removeShards(shardCost)) {
-                return failPurchase(item, amount, preview.totalPrice(), PurchaseFailureReason.NO_SHARDS);
-            }
-        } else {
+        {
             var withdrawResult = plugin.getEconomyManager().withdraw(player, preview.totalPrice(), EconomyReason.SHOP_PURCHASE);
             if (!withdrawResult.success()) {
                 return failPurchase(item, amount, preview.totalPrice(), PurchaseFailureReason.NO_MONEY);
@@ -1352,28 +1267,24 @@ public class ShopManager {
 
         RewardDeliveryResult commandReward = deliverCommandReward(player, item, preview.quantity());
         if (!commandReward.success()) {
-            refundPurchase(player, data, preview, shardCost);
+            refundPurchase(player, data, preview);
             logRewardFailure(player, item, preview, commandReward);
             return failPurchase(item, preview.quantity(), preview.totalPrice(), PurchaseFailureReason.REWARD_FAILED);
         }
 
         RewardDeliveryResult itemReward = deliverItemReward(player, item, preview.quantity());
         if (!itemReward.success()) {
-            refundPurchase(player, data, preview, shardCost);
+            refundPurchase(player, data, preview);
             logRewardFailure(player, item, preview, itemReward);
             return failPurchase(item, preview.quantity(), preview.totalPrice(), PurchaseFailureReason.REWARD_FAILED);
         }
 
-        if (preview.currency() != Currency.SHARD) {
-            data.addMoneySpent(preview.totalPrice());
-        }
+        data.addMoneySpent(preview.totalPrice());
 
         String itemName = item.displayName() != null && !item.displayName().isBlank()
                 ? ColorUtils.strip(item.displayName())
-                : plugin.getWorthManager().prettifyMaterial(item.material());
-        String formattedPrice = preview.currency() == Currency.SHARD
-                ? preview.totalPrice() + " Shards"
-                : plugin.getCurrencyManager().formatMoney(preview.totalPrice());
+                : ItemNames.prettify(item.material());
+        String formattedPrice = plugin.getCurrencyManager().formatMoney(preview.totalPrice());
         plugin.getPlayerLogsManager().log(
                 player.getUniqueId(),
                 player.getName(),
@@ -1392,46 +1303,15 @@ public class ShopManager {
 
         boolean dropIfFull = shouldDropItemsIfFull();
 
-        if (item.isAmethystToolReward()) {
-            if (!isAmethystRewardAvailable(item)) {
-                return RewardDeliveryResult.failure("amethyst tools is disabled or the configured tool is unavailable.");
-            }
 
-            List<ItemStack> rewards = new ArrayList<>();
-            for (int index = 0; index < quantity; index++) {
-                ItemStack reward = plugin.getAmethystToolsManager().createTool(
-                        item.amethystToolType(),
-                        player.getUniqueId(),
-                        item.amethystDurationSeconds(),
-                        AmethystToolAppearance.fromShop(item.displayName(), item.lore(), item.enchantments())
-                );
-                if (reward == null) {
-                    return RewardDeliveryResult.failure(
-                            "failed to create amethyst tool reward: " + item.amethystToolType().name()
-                    );
-                }
-                applyConfiguredItemExtras(reward, item);
-                rewards.add(reward);
-            }
-            plugin.getWorthManager().stripStorageWorthDisplayForNativePickup(player);
-            for (ItemStack reward : rewards) {
-                Map<Integer, ItemStack> leftover = player.getInventory().addItem(reward);
-                if (dropIfFull) {
-                    leftover.values().forEach(left ->
-                            player.getWorld().dropItemNaturally(player.getLocation(), left));
-                }
-            }
-        } else {
-            plugin.getWorthManager().stripStorageWorthDisplayForNativePickup(player);
             ItemStack stack = createPurchasedItem(item, quantity);
             Map<Integer, ItemStack> leftover = player.getInventory().addItem(stack);
             if (dropIfFull) {
                 leftover.values().forEach(left ->
                         player.getWorld().dropItemNaturally(player.getLocation(), left));
             }
-        }
+        
 
-        plugin.getWorthManager().syncWorthDisplay(player);
         player.updateInventory();
         return RewardDeliveryResult.ok();
     }
@@ -1441,20 +1321,6 @@ public class ShopManager {
             return RewardDeliveryResult.ok();
         }
 
-        ManagedSpawnerReward spawnerReward = parseManagedSpawnerReward(item.command());
-        if (spawnerReward != null) {
-            try {
-                var result = plugin.getSpawnerManager().giveSpawner(player, spawnerReward.typeKey(), quantity);
-                return result.success()
-                        ? RewardDeliveryResult.ok()
-                        : RewardDeliveryResult.failure(result.message());
-            } catch (RuntimeException exception) {
-                return RewardDeliveryResult.failure(
-                        "managed spawner reward threw an exception: " + item.command(),
-                        exception
-                );
-            }
-        }
 
         String command = resolveShopCommand(player, item.command(), quantity);
         try {
@@ -1467,36 +1333,12 @@ public class ShopManager {
         }
     }
 
-    private static ManagedSpawnerReward parseManagedSpawnerReward(String command) {
-        if (command == null || command.isBlank()) {
-            return null;
-        }
 
-        String normalized = command.trim();
-        if (normalized.startsWith("/")) {
-            normalized = normalized.substring(1).trim();
-        }
-
-        String[] parts = normalized.split("\\s+");
-        if (parts.length != 5
-                || !parts[0].equalsIgnoreCase("spawner")
-                || !parts[1].equalsIgnoreCase("give")
-                || !isPlayerPlaceholder(parts[2])
-                || !isAmountPlaceholder(parts[4])) {
-            return null;
-        }
-
-        return new ManagedSpawnerReward(parts[3]);
-    }
-
-    static boolean isManagedSpawnerRewardCommand(String command) {
-        return parseManagedSpawnerReward(command) != null;
-    }
 
     static boolean shouldDeliverConfiguredItem(ShopItem item) {
         return item != null
                 && item.giveItem()
-                && !isManagedSpawnerRewardCommand(item.command());
+;
     }
 
     private static boolean isPlayerPlaceholder(String token) {
@@ -1515,11 +1357,7 @@ public class ShopManager {
                 .replace("{amount}", String.valueOf(quantity));
     }
 
-    private void refundPurchase(Player player, PlayerData data, PurchaseResult purchase, long shardCost) {
-        if (purchase.currency() == Currency.SHARD) {
-            data.addShards(shardCost);
-            return;
-        }
+    private void refundPurchase(Player player, PlayerData data, PurchaseResult purchase) {
 
         var refundResult = plugin.getEconomyManager().deposit(player, purchase.totalPrice(), EconomyReason.SHOP_REFUND);
         if (!refundResult.success()) {
@@ -1566,9 +1404,6 @@ public class ShopManager {
             return failPurchase(item, amount, 0, PurchaseFailureReason.INVALID_ITEM);
         }
 
-        if (item.isAmethystToolReward() && !isAmethystRewardAvailable(item)) {
-            return failPurchase(item, amount, item.pricePerUnit() * amount, PurchaseFailureReason.INVALID_ITEM);
-        }
 
         if (!shouldDropItemsIfFull() && shouldDeliverConfiguredItem(item)) {
             if (!canFitPurchasedItem(player, item, amount)) {
@@ -1582,12 +1417,7 @@ public class ShopManager {
         }
 
         double totalPrice = item.pricePerUnit() * amount;
-        if (item.currency() == Currency.SHARD) {
-            long shardCost = Math.round(totalPrice);
-            if (!data.hasShards(shardCost)) {
-                return failPurchase(item, amount, totalPrice, PurchaseFailureReason.NO_SHARDS);
-            }
-        } else if (!plugin.getEconomyManager().has(player, totalPrice)) {
+        if (!plugin.getEconomyManager().has(player, totalPrice)) {
             return failPurchase(item, amount, totalPrice, PurchaseFailureReason.NO_MONEY);
         }
 
@@ -1610,9 +1440,7 @@ public class ShopManager {
             return Currency.MONEY;
         }
 
-        return "SHARD".equalsIgnoreCase(currencyName) || "SHARDS".equalsIgnoreCase(currencyName)
-                ? Currency.SHARD
-                : Currency.MONEY;
+        return Currency.MONEY;
     }
 
     private String normalizeMenuSection(String rawMenuSection, String fallbackKey) {
@@ -1641,7 +1469,7 @@ public class ShopManager {
             stack = ItemUtils.withDisplay(
                     stack,
                     item.displayName(),
-                    AmethystToolAppearance.stripPriceLines(item.lore())
+                    item.lore()
             );
             applyPurchasedDisplayFlags(stack, item);
         }
@@ -1713,15 +1541,6 @@ public class ShopManager {
     }
 
     private boolean canFitPurchasedItem(Player player, ShopItem item, int amount) {
-        if (item.isAmethystToolReward()) {
-            int emptySlots = 0;
-            for (ItemStack current : player.getInventory().getStorageContents()) {
-                if (current == null || current.getType().isAir()) {
-                    emptySlots++;
-                }
-            }
-            return emptySlots >= amount;
-        }
 
         ItemStack simulated = createPurchasedItem(item, amount);
         ItemStack[] storage = player.getInventory().getStorageContents();
@@ -1732,7 +1551,7 @@ public class ShopManager {
         for (ItemStack current : storage) {
             if (current == null || current.getType().isAir()) {
                 remaining -= simulated.getMaxStackSize();
-            } else if (canStack(plugin.getWorthManager().stripWorthDisplay(current), singleItem)) {
+            } else if (canStack(current, singleItem)) {
                 remaining -= Math.max(0, current.getMaxStackSize() - current.getAmount());
             }
 
@@ -1743,20 +1562,12 @@ public class ShopManager {
         return remaining <= 0;
     }
 
-    private boolean isAmethystRewardAvailable(ShopItem item) {
-        return item != null
-                && item.amethystToolType() != null
-                && plugin.getAmethystToolsManager() != null
-                && plugin.getAmethystToolsManager().isEnabled()
-                && plugin.getAmethystToolsManager().getToolSection(item.amethystToolType()) != null;
-    }
 
     private boolean canStack(ItemStack first, ItemStack second) {
         return first.isSimilar(second) && first.getAmount() < first.getMaxStackSize();
     }
 
     private void validateShopConfiguration() {
-        validateAmethystShardShopConfiguration();
         ConfigurationSection shopConfig = plugin.getConfigManager().getShop();
         ConfigurationSection categoriesSection = shopConfig.getConfigurationSection("CATEGORIES");
         if (categoriesSection == null) {
@@ -1801,25 +1612,6 @@ public class ShopManager {
         }
     }
 
-    private void validateAmethystShardShopConfiguration() {
-        if (plugin.getAmethystToolsManager() == null) {
-            return;
-        }
-        for (AmethystToolType type : AmethystToolType.values()) {
-            ConfigurationSection toolSection = plugin.getAmethystToolsManager().getToolSection(type);
-            ConfigurationSection shopSection = toolSection == null
-                    ? null
-                    : toolSection.getConfigurationSection("SHARD-SHOP");
-            if (shopSection == null || !shopSection.getBoolean("ENABLED", false)) {
-                continue;
-            }
-            double price = shopSection.getDouble("PRICE-PER-UNIT", 0D);
-            if (!Double.isFinite(price) || price <= 0D) {
-                plugin.getLogger().warning("Amethyst tool " + type.name()
-                        + " is enabled for /shardshop but price-per-unit is not greater than zero.");
-            }
-        }
-    }
 
     public double getWorth(Material material) {
         return plugin.getWorthManager().getWorth(material);
@@ -1829,25 +1621,10 @@ public class ShopManager {
         return plugin.getWorthManager().getWorth(item);
     }
 
-    public void syncWorthDisplay(Player player) {
-        plugin.getWorthManager().syncWorthDisplay(player);
-    }
 
-    public void clearWorthDisplay(Player player) {
-        plugin.getWorthManager().clearWorthDisplay(player);
-    }
 
-    public void sanitizeInventory(Inventory inventory) {
-        plugin.getWorthManager().sanitizeInventory(inventory);
-    }
 
-    public ItemStack stripWorthDisplay(ItemStack item) {
-        return plugin.getWorthManager().stripWorthDisplay(item);
-    }
 
-    public String getWorthLoreLine(ItemStack item) {
-        return plugin.getWorthManager().getWorthLoreLine(item);
-    }
 
     private double findWorthRecursively(ConfigurationSection section, ItemStack item) {
         if (section == null || item == null || item.getType().isAir()) {
@@ -2183,7 +1960,7 @@ public class ShopManager {
                     historyEntry.payout(),
                     now
             ));
-            String prettyName = plugin.getWorthManager().prettifyMaterial(historyEntry.material());
+            String prettyName = ItemNames.prettify(historyEntry.material());
             logBatch.add(new DatabaseManager.PlayerLogRecord(
                     player.getUniqueId(),
                     player.getName(),
@@ -2271,12 +2048,7 @@ public class ShopManager {
         }
 
         String template;
-        if (currency == Currency.SHARD) {
-            template = plugin.getConfigManager().getShop().getString(
-                    "QUICK-BUY.ACTION-BAR-SHARDS",
-                    "&fYou bought {amount} {item} for &5{price} Shards"
-            );
-        } else {
+        {
             template = plugin.getConfigManager().getShop().getString("QUICK-BUY.ACTION-BAR");
             if (template == null || template.isBlank()) {
                 template = plugin.getConfigManager().getMessageOrDefault(
@@ -2293,9 +2065,7 @@ public class ShopManager {
         String cleanItemName = rawItemName != null ? ColorUtils.strip(rawItemName).trim() : "Item";
         String pluralItem = formatPurchasedItemName(cleanItemName, amount);
         String nicePrice = NumberUtils.formatNice(price);
-        String formattedPrice = currency == Currency.SHARD
-                ? (long) price + " Shards"
-                : plugin.getCurrencyManager().formatMoney(price);
+        String formattedPrice = plugin.getCurrencyManager().formatMoney(price);
         String rawPrice = NumberUtils.format(price);
 
         String msg = template

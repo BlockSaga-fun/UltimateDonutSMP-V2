@@ -205,8 +205,6 @@ class LanguageManagerTest {
         ));
         added += mergeText(target, "CONFIG.RTP", "rtp.yml", false,
                 List.of("DENIED-WORLDS", "WORLD-SETTINGS", "LOBBY-WORLDS"));
-        added += mergeText(target, "CONFIG.AMETHYST_TOOLS", "amethyst-tools.yml", false,
-                List.of("AMETHYST-TOOLS.DRILL.DISABLED-BLOCKS"));
         added += mergeText(target, "CONFIG.ENDER_CHEST", "ender-chest.yml", false, List.of());
         added += mergeText(target, "CONFIG.INVSEE", "invsee.yml", false, List.of());
         added += mergeText(target, "CONFIG.FREEZE", "freeze.yml", false,
@@ -215,25 +213,12 @@ class LanguageManagerTest {
         added += mergeText(target, "CONFIG.ORDERS", "orders.yml", false, List.of("CATEGORY_FILTERS", "BOTS.BOT_NAMES"));
         added += mergeText(target, "CONFIG.DUELS", "duels.yml", false,
                 List.of("ARENA_SETTINGS", "MAP_SOURCES", "CROSS_SERVER.PROXY_SERVER_NAME"));
-        added += mergeText(target, "CONFIG.FFA", "ffa.yml", false, List.of("ARENA_SETTINGS"));
-        added += mergeText(target, "CONFIG.CRATES", "crates.yml", false, List.of("CRATES"));
-        added += mergeText(target, "CONFIG.SPAWNERS", "spawners.yml", false, List.of("TYPES"));
-        added += mergeText(target, "CONFIG.SPAWN_STASH", "spawn-stash.yml", false, List.of("TYPES"));
-        added += mergeText(target, "CONFIG.NETWORK", "network.yml", false, List.of(
-                "NETWORK-STATUS.SERVERS",
-                "NETWORK.LOCAL_DISPLAY_NAME",
-                "NETWORK-STATUS.LOCAL-DISPLAY-NAME"
-        ));
         added += mergeText(target, "CONFIG.STAFF_MODE", "staff-mode.yml", false, List.of("CUSTOM-ITEMS"));
         added += mergeText(target, "CONFIG.SERVER_WIPE", "server-wipe.yml", false, List.of());
         added += mergeText(target, "CONFIG.WORTH", "worth.yml", false, List.of("BLOCK-ITEMS"));
         added += LanguageManager.mergeShopText(target, loadResource("shop.yml"));
         added += mergeText(target, "CONFIG.HIDE", "hide.yml", false,
                 List.of("ALIASES", "SKINS", "STAFF-MARKER"));
-        added += mergeText(target, "CONFIG.ENCHANTMENTS", "enchantments.yml", false, List.of(
-                "helmet", "chestplate", "leggings", "boots", "elytra", "bow", "crossbow",
-                "sword", "axe", "pickaxe", "shovel", "hoe", "fishing_rod", "trident", "mace"
-        ));
         return added;
     }
 

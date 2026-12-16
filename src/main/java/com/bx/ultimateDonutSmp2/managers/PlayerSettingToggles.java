@@ -245,18 +245,6 @@ public final class PlayerSettingToggles {
                         context.plugin().getMoneyNametagManager().refreshViewer(context.player());
                     }
                 });
-        addFlag("worthdisplay", "Item Worth Lore",
-                PlayerData::isWorthDisplayEnabled, PlayerData::setWorthDisplayEnabled,
-                context -> {
-                    if (context.plugin() == null || context.plugin().getWorthManager() == null) {
-                        return;
-                    }
-                    if (context.data().isWorthDisplayEnabled()) {
-                        context.plugin().getWorthManager().syncWorthDisplay(context.player());
-                    } else {
-                        context.plugin().getWorthManager().clearWorthDisplay(context.player());
-                    }
-                });
         addFlag("tpaconfirm", "Teleport Confirm Menus",
                 PlayerData::isTpaConfirmMenuEnabled, PlayerData::setTpaConfirmMenuEnabled);
 
@@ -276,25 +264,7 @@ public final class PlayerSettingToggles {
         addFlag("privatetransactions", "Private Transactions",
                 PlayerData::isPrivateTransactionsEnabled, PlayerData::setPrivateTransactionsEnabled);
 
-        // Scoreboard — Design/Dialog API/Settings/Scoreboard
-        addFlag("scoreboard", "Scoreboard", PlayerData::isScoreboardVisible, PlayerData::setScoreboardVisible,
-                PlayerSettingToggles::refreshScoreboard);
-        addFlag("showmoney", "Show Money", PlayerData::isShowMoneyLine, PlayerData::setShowMoneyLine,
-                PlayerSettingToggles::refreshScoreboard);
-        addFlag("showshards", "Show Shards", PlayerData::isShowShardsLine, PlayerData::setShowShardsLine,
-                PlayerSettingToggles::refreshScoreboard);
-        addFlag("showkills", "Show Kills", PlayerData::isShowKillsLine, PlayerData::setShowKillsLine,
-                PlayerSettingToggles::refreshScoreboard);
-        addFlag("showdeaths", "Show Deaths", PlayerData::isShowDeathsLine, PlayerData::setShowDeathsLine,
-                PlayerSettingToggles::refreshScoreboard);
-        addFlag("showplaytime", "Show Playtime", PlayerData::isShowPlaytimeLine, PlayerData::setShowPlaytimeLine,
-                PlayerSettingToggles::refreshScoreboard);
-        add("scoreboardstyle", "Scoreboard Style",
-                context -> context.data().getScoreboardStyle().display(),
-                context -> {
-                    context.data().setScoreboardStyle(context.data().getScoreboardStyle().next());
-                    refreshScoreboard(context);
-                });
+
 
         // General — Design/Dialog API/Settings/General
         add("auctionquickbuy", "Auction Quick Buy",
@@ -409,15 +379,6 @@ public final class PlayerSettingToggles {
         context.player().kickPlayer(ColorUtils.colorize("&cThe setting has been changed. Please rejoin."));
     }
 
-    private static void refreshScoreboard(Context context) {
-        if (context.plugin() == null) {
-            return;
-        }
-        ScoreboardManager scoreboardManager = context.plugin().getScoreboardManager();
-        if (scoreboardManager != null) {
-            scoreboardManager.applyVisibility(context.player());
-        }
-    }
 
     private static String bool(boolean value) {
         return value ? ON : OFF;

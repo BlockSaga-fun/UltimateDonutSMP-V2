@@ -48,11 +48,6 @@ public class SellProgressMenu extends BaseMenu {
 
     @Override
     public void handleClick(int slot, Player player) {
-        if (slot == TYPE_BUTTON_SLOT) {
-            SoundUtils.play(player, plugin.getConfigManager().getSound("MENUS.BUTTON-CLICK"));
-            new WorthMenu(plugin, 1, WorthMenu.SortMode.CATEGORY, category, this).open(player);
-            return;
-        }
 
         if (slot != BACK_BUTTON_SLOT) {
             return;

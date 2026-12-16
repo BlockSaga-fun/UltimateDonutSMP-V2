@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import org.bukkit.Bukkit;
@@ -36,7 +37,7 @@ final class DialogHeads {
                 meta.setDisplayName(name);
             }
 
-            com.bx.ultimateDonutSmp2.managers.TablistManager.SkinTexture texture = DialogPlayerHeads.resolveSkinTexture(uuid, name);
+            com.bx.ultimateDonutSmp2.managers.PlayerSkinManager.SkinTexture texture = DialogPlayerHeads.resolveSkinTexture(uuid, name);
             if (texture != null && texture.isValid()) {
                 com.bx.ultimateDonutSmp2.utils.ItemUtils.applyTextureToSkullMeta(meta, texture.value());
             }

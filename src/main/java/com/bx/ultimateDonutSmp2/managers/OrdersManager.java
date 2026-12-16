@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.managers;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.utils.PermissionUtils;
 import com.bx.ultimateDonutSmp2.utils.PlayerSettingUtils;
@@ -7,7 +8,6 @@ import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.models.ItemKey;
 import com.bx.ultimateDonutSmp2.utils.BedrockPlayers;
 import com.bx.ultimateDonutSmp2.utils.SignInputUtil;
-import com.bx.ultimateDonutSmp2.menus.EnchantSelectMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersNewMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersBrowseMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersEditMenu;
@@ -233,12 +233,8 @@ public class OrdersManager {
             boolean success,
             CreateFailureReason reason,
             Order order,
-            double creationFee,
-            CrashProtectionManager.ValidationResult safetyResult
+            double creationFee
     ) {
-        public CreateOrderResult(boolean success, CreateFailureReason reason, Order order, double creationFee) {
-            this(success, reason, order, creationFee, null);
-        }
     }
 
     public record DeliveryPreview(
@@ -287,8 +283,6 @@ public class OrdersManager {
     private final Map<UUID, OrderUiState> uiStates = new ConcurrentHashMap<>();
     private final Map<Long, Object> localOrderLocks = new ConcurrentHashMap<>();
     private final String instanceId = UUID.randomUUID().toString();
-    private volatile boolean networkSubscribed;
-    private volatile String networkChannel = "";
     private volatile boolean schemaReady;
 
     public OrdersManager(UltimateDonutSmp2 plugin) {
@@ -300,9 +294,6 @@ public class OrdersManager {
     public void reload() {
         rebuildCatalog();
         validateConfiguration();
-        if (plugin.getRedisManager() != null) {
-            initializeNetworkSync();
-        }
     }
 
     public void prepareForServerWipe() {
@@ -316,11 +307,6 @@ public class OrdersManager {
 
     public void shutdown() {
         saveUiStates();
-        if (networkSubscribed && plugin.getRedisManager() != null && !networkChannel.isBlank()) {
-            plugin.getRedisManager().unsubscribe(networkChannel);
-        }
-        networkSubscribed = false;
-        networkChannel = "";
     }
 
     public DeliveryMode getDeliveryMode() {
@@ -401,27 +387,6 @@ public class OrdersManager {
                 + "main_filter=excluded.main_filter, item_sort=excluded.item_sort, updated_at=excluded.updated_at";
     }
 
-    public void initializeNetworkSync() {
-        if (plugin.getRedisManager() == null) {
-            return;
-        }
-        String configuredChannel = config().getString("NETWORK.REDIS_CHANNEL", "ultimatedonutsmp2:orders");
-        if (configuredChannel == null || configuredChannel.isBlank()) {
-            configuredChannel = "ultimatedonutsmp2:orders";
-        }
-        if (networkSubscribed && configuredChannel.equals(networkChannel)) {
-            return;
-        }
-        if (networkSubscribed && !networkChannel.isBlank()) {
-            plugin.getRedisManager().unsubscribe(networkChannel);
-        }
-        networkChannel = configuredChannel;
-        networkSubscribed = config().getBoolean("NETWORK.ENABLED", true)
-                && plugin.getRedisManager().isEnabled();
-        if (networkSubscribed) {
-            plugin.getRedisManager().subscribe(networkChannel, this::handleNetworkEvent);
-        }
-    }
 
     public boolean isEnabled() {
         return schemaReady
@@ -1145,17 +1110,6 @@ public class OrdersManager {
         if (requestedItem == null || !isOrderable(requestedItem.getType())) {
             return new CreateOrderResult(false, CreateFailureReason.INVALID_ITEM, null, 0D);
         }
-        CrashProtectionManager.ValidationResult safetyResult = plugin.getCrashProtectionManager()
-                .validateForStorage(requestedItem, CrashProtectionManager.Context.ORDERS);
-        if (!safetyResult.allowed()) {
-            plugin.getCrashProtectionManager().logBlockedItem(
-                    player.getName() + "/" + player.getUniqueId(),
-                    requestedItem,
-                    CrashProtectionManager.Context.ORDERS,
-                    safetyResult
-            );
-            return new CreateOrderResult(false, CreateFailureReason.UNSAFE_ITEM, null, 0D, safetyResult);
-        }
 
         if (pending.getAmount() <= 0) {
             return new CreateOrderResult(false, CreateFailureReason.INVALID_QUANTITY, null, 0D);
@@ -1225,11 +1179,7 @@ public class OrdersManager {
         ownerData.addMoneySpent(totalBudget + creationFee);
         plugin.getDatabaseManager().savePlayer(ownerData);
         pendingCreations.remove(player.getUniqueId());
-        publishOrderEvent("CREATE", orderId);
         Order created = getOrder(orderId);
-        if (plugin.getServerNotificationManager() != null) {
-            plugin.getServerNotificationManager().announceOrderCreated(player, created);
-        }
         return new CreateOrderResult(true, null, created, creationFee);
     }
 
@@ -1246,11 +1196,7 @@ public class OrdersManager {
             if (categoryKey != null) {
                 session.setCategoryKey(normalizeCategory(categoryKey));
             }
-            if (item != null && plugin.getEnchantmentsManager().hasOptionsFor(item.getType())) {
-                new EnchantSelectMenu(plugin, player, item.getType()).open(player);
-            } else {
-                new OrdersNewMenu(plugin).open(player);
-            }
+            new OrdersNewMenu(plugin).open(player);
             return true;
         }
 
@@ -1385,7 +1331,6 @@ public class OrdersManager {
             return new EditOrderResult(false, EditFailureReason.DATABASE_ERROR, validation.order(), 0D);
         }
 
-        publishOrderEvent("EDIT", orderId);
         return new EditOrderResult(true, null, getOrder(orderId), 0D);
     }
 
@@ -1472,7 +1417,7 @@ public class OrdersManager {
         if (!isModernMaterial(material)) {
             return "unknown item";
         }
-        return plugin.getWorthManager().prettifyMaterial(material);
+        return ItemNames.prettify(material);
     }
 
     public String describeItem(ItemStack item) {
@@ -2075,7 +2020,6 @@ public class OrdersManager {
             }
         }
 
-        publishOrderEvent("EDIT", order.id());
         return new EditOrderResult(true, null, getOrder(order.id()), balanceDelta);
     }
 
@@ -2556,11 +2500,6 @@ public class OrdersManager {
                     if (!requestedKey.matches(normalizeForOrderMatch(stack))) {
                         return new DeliverOrderResult(false, DeliveryFailureReason.NO_MATCHING_ITEMS, liveOrder, 0, 0D);
                     }
-                    CrashProtectionManager.ValidationResult safety = plugin.getCrashProtectionManager()
-                            .validateForStorage(stack, CrashProtectionManager.Context.ORDERS);
-                    if (!safety.allowed()) {
-                        return new DeliverOrderResult(false, DeliveryFailureReason.NO_MATCHING_ITEMS, liveOrder, 0, 0D);
-                    }
                 }
 
                 double payout = roundCurrency(quantity * liveOrder.priceEach());
@@ -2582,12 +2521,8 @@ public class OrdersManager {
 
                 delivererData.addMoneyMade(payout);
                 plugin.getDatabaseManager().savePlayer(delivererData);
-                publishOrderEvent("DELIVER", liveOrder.id());
                 Order delivered = getOrder(liveOrder.id());
                 // Announce only once the order is full, so a run of partial deliveries stays quiet.
-                if (delivered != null && delivered.filled() && plugin.getServerNotificationManager() != null) {
-                    plugin.getServerNotificationManager().announceOrderCompleted(player, delivered);
-                }
                 if (delivered != null) {
                     playNotificationSound(delivered.ownerUuid(), "ORDERS.DELIVERED");
                 }
@@ -2678,7 +2613,6 @@ public class OrdersManager {
             }
         }
 
-        publishOrderEvent("CANCEL", orderId);
         return new CancelOrderResult(true, null, getOrder(orderId));
     }
 
@@ -2722,7 +2656,6 @@ public class OrdersManager {
             clearEscrowRemaining(claim.orderId());
             ownerData.setMoneySpent(Math.max(0D, ownerData.getMoneySpent() - claim.moneyAmount()));
             plugin.getDatabaseManager().savePlayer(ownerData);
-            publishOrderEvent("CLAIM", claim.orderId());
             return new ClaimResult(true, null, getClaim(claim.id()));
         }
 
@@ -2747,7 +2680,6 @@ public class OrdersManager {
 
         incrementCollectedQuantity(claim.orderId(), claim.item() == null ? 0 : claim.item().getAmount());
         player.updateInventory();
-        publishOrderEvent("CLAIM", claim.orderId());
         return new ClaimResult(true, null, getClaim(claim.id()));
     }
 
@@ -2810,7 +2742,6 @@ public class OrdersManager {
         try {
             dropClaimItemAtPlayer(player, claim.item());
             incrementCollectedQuantity(claim.orderId(), claim.item().getAmount());
-            publishOrderEvent("CLAIM", claim.orderId());
             return true;
         } catch (RuntimeException exception) {
             reopenClaim(claim.id());
@@ -2873,7 +2804,6 @@ public class OrdersManager {
         for (Order order : orders) {
             if (expireOrder(order)) {
                 expired++;
-                publishOrderEvent("EXPIRE", order.id());
             }
         }
 
@@ -3120,7 +3050,7 @@ public class OrdersManager {
         }
 
         ItemStack prepared = item.clone();
-        prepared = plugin.getWorthManager().stripWorthDisplay(prepared);
+        prepared = prepared;
         if (isMissingItem(prepared)) {
             return null;
         }
@@ -3696,7 +3626,7 @@ public class OrdersManager {
     }
 
     private ItemStack normalizeForOrderMatch(ItemStack item) {
-        ItemStack normalized = plugin.getWorthManager().stripWorthDisplay(item);
+        ItemStack normalized = item;
         return normalized == null ? null : normalized.clone();
     }
 
@@ -4012,9 +3942,7 @@ public class OrdersManager {
             }
 
             ItemStack normalized = normalizeForOrderMatch(sourceItem);
-            if (requestedKey.matches(normalized)
-                    && plugin.getCrashProtectionManager()
-                    .validateForStorage(sourceItem, CrashProtectionManager.Context.ORDERS).allowed()) {
+            if (requestedKey.matches(normalized)) {
                 int take = Math.min(capacity, sourceItem.getAmount());
                 ItemStack acceptedStack = sourceItem.clone();
                 acceptedStack.setAmount(take);
@@ -4062,9 +3990,7 @@ public class OrdersManager {
                 continue;
             }
             int capacity = limit - quantity;
-            if (requestedKey.matches(normalizeForOrderMatch(stack))
-                    && plugin.getCrashProtectionManager()
-                    .validateForStorage(stack, CrashProtectionManager.Context.ORDERS).allowed()) {
+            if (requestedKey.matches(normalizeForOrderMatch(stack))) {
                 int take = Math.min(capacity, stack.getAmount());
                 ItemStack taken = stack.clone();
                 taken.setAmount(take);
@@ -4126,9 +4052,7 @@ public class OrdersManager {
         for (int slot = 0; slot < contents.length && remaining > 0; slot++) {
             ItemStack content = contents[slot];
             if (isMissingItem(content)
-                    || !requestedKey.matches(normalizeForOrderMatch(content))
-                    || !plugin.getCrashProtectionManager()
-                    .validateForStorage(content, CrashProtectionManager.Context.ORDERS).allowed()) {
+                    || !requestedKey.matches(normalizeForOrderMatch(content))) {
                 continue;
             }
 
@@ -4168,66 +4092,16 @@ public class OrdersManager {
                 .toList();
     }
 
+
     private NetworkOrderLock acquireNetworkOrderLock(long orderId) {
-        RedisManager redis = plugin.getRedisManager();
-        if (!config().getBoolean("NETWORK.ENABLED", true)
-                || redis == null
-                || !redis.isEnabled()
-                || !redis.isConnected()) {
-            return new NetworkOrderLock("", "", true);
-        }
-        String key = config().getString("NETWORK.LOCK_PREFIX", "ultimatedonutsmp2:orders:lock:")
-                + orderId;
-        String token = instanceId + ":" + UUID.randomUUID();
-        boolean acquired = redis.setIfAbsent(
-                key,
-                token,
-                Math.max(3L, config().getLong("NETWORK.LOCK_TTL_SECONDS", 15L))
-        );
-        return new NetworkOrderLock(key, token, acquired);
+        return new NetworkOrderLock("", "", true);
     }
 
     private void releaseNetworkOrderLock(NetworkOrderLock lock) {
-        if (lock == null || lock.key().isBlank() || lock.token().isBlank()) {
-            return;
-        }
-        RedisManager redis = plugin.getRedisManager();
-        if (redis != null) {
-            redis.compareAndDelete(lock.key(), lock.token());
-        }
     }
 
-    private void publishOrderEvent(String type, long orderId) {
-        if (!networkSubscribed || plugin.getRedisManager() == null || networkChannel.isBlank()) {
-            return;
-        }
-        plugin.getRedisManager().publish(
-                networkChannel,
-                instanceId + "|" + (type == null ? "UPDATE" : type) + "|" + orderId
-        );
-    }
 
-    private void handleNetworkEvent(String payload) {
-        if (payload == null || payload.isBlank() || payload.startsWith(instanceId + "|")) {
-            return;
-        }
-        plugin.getSpigotScheduler().forEachOnlinePlayer(player -> {
-            if (!player.isOnline()
-                    || player.getOpenInventory().getTopInventory().getHolder() == null
-                    || !player.getOpenInventory().getTopInventory().getHolder()
-                    .getClass().getSimpleName().startsWith("Orders")) {
-                return;
-            }
-            OrderUiState state = getUiState(player.getUniqueId());
-            new OrdersBrowseMenu(
-                    plugin,
-                    state.page() + 1,
-                    state.sort(),
-                    state.filter(),
-                    state.search()
-            ).open(player);
-        });
-    }
+
 
     private enum SearchCategory {
         BLOCKS,
@@ -4390,7 +4264,6 @@ public class OrdersManager {
                 expiresAt
         );
         if (orderId > 0) {
-            publishOrderEvent("CREATE", orderId);
         }
         return orderId;
     }

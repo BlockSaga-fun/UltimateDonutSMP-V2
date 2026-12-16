@@ -2,11 +2,9 @@ package com.bx.ultimateDonutSmp2.listeners;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.BaseMenu;
-import com.bx.ultimateDonutSmp2.menus.CrateEditorMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersInventoryItemMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersDepositMenu;
 import com.bx.ultimateDonutSmp2.menus.OrdersNewMenu;
-import com.bx.ultimateDonutSmp2.menus.PvpKitEditMenu;
 import com.bx.ultimateDonutSmp2.menus.RTPMenu;
 import com.bx.ultimateDonutSmp2.menus.QuickBuyInsertItemMenu;
 import com.bx.ultimateDonutSmp2.menus.SellMenu;
@@ -61,11 +59,6 @@ public class InventoryClickListener implements Listener {
             return;
         }
 
-        if (menu instanceof CrateEditorMenu crateEditorMenu) {
-            crateEditorMenu.handleInventoryClick(event);
-            return;
-        }
-
         if (menu instanceof OrdersInventoryItemMenu ordersInventoryItemMenu) {
             ordersInventoryItemMenu.handleInventoryClick(event);
             return;
@@ -73,16 +66,6 @@ public class InventoryClickListener implements Listener {
 
         if (menu instanceof OrdersDepositMenu ordersDepositMenu) {
             ordersDepositMenu.handleInventoryClick(event);
-            return;
-        }
-
-        if (menu instanceof com.bx.ultimateDonutSmp2.menus.SpawnerStorageMenu spawnerStorageMenu) {
-            spawnerStorageMenu.handleInventoryClick(event);
-            return;
-        }
-
-        if (menu instanceof PvpKitEditMenu pvpKitEditMenu) {
-            pvpKitEditMenu.handleInventoryClick(event);
             return;
         }
 
@@ -107,11 +90,6 @@ public class InventoryClickListener implements Listener {
         Inventory inv = event.getInventory();
         if (!(inv.getHolder() instanceof BaseMenu menu)) return;
 
-        if (menu instanceof com.bx.ultimateDonutSmp2.menus.SpawnerStorageMenu spawnerStorageMenu) {
-            spawnerStorageMenu.handleInventoryDrag(event);
-            return;
-        }
-
         if (menu instanceof SellMenu sellMenu) {
             sellMenu.handleInventoryDrag(event);
             return;
@@ -129,11 +107,6 @@ public class InventoryClickListener implements Listener {
             return;
         }
 
-        if (menu instanceof CrateEditorMenu crateEditorMenu) {
-            crateEditorMenu.handleInventoryDrag(event);
-            return;
-        }
-
         if (menu instanceof OrdersInventoryItemMenu ordersInventoryItemMenu) {
             ordersInventoryItemMenu.handleInventoryDrag(event);
             return;
@@ -141,11 +114,6 @@ public class InventoryClickListener implements Listener {
 
         if (menu instanceof OrdersDepositMenu ordersDepositMenu) {
             ordersDepositMenu.handleInventoryDrag(event);
-            return;
-        }
-
-        if (menu instanceof PvpKitEditMenu pvpKitEditMenu) {
-            pvpKitEditMenu.handleInventoryDrag(event);
             return;
         }
 

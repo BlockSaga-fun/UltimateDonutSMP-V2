@@ -1,9 +1,9 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
 import com.bx.ultimateDonutSmp2.managers.SkinsRestorerSkinLookup;
-import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
@@ -25,7 +25,7 @@ public class StatsMenu extends BaseMenu {
     private static final String MENU_PATH = "STATS-MENU";
     /** The eight icons in Design/Dialog API/Stats/View Full Profile. Extra config keys are ignored. */
     private static final Set<String> REFERENCE_BUTTONS = Set.of(
-            "MONEY", "SHARDS", "KILLS", "DEATHS", "PLAYTIME", "BLOCKS_PLACED", "BLOCKS_BROKEN", "MOBS_KILLED"
+"KILLS", "DEATHS", "PLAYTIME", "BLOCKS_PLACED", "BLOCKS_BROKEN", "MOBS_KILLED"
     );
 
     private final UUID targetUuid;
@@ -142,7 +142,7 @@ public class StatsMenu extends BaseMenu {
         if (material != Material.PLAYER_HEAD) {
             return ItemUtils.createItem(material, displayName, lore);
         }
-        TablistManager.SkinTexture texture = resolveSkinTexture();
+        PlayerSkinManager.SkinTexture texture = resolveSkinTexture();
         return ItemUtils.createPlayerHead(
                 Bukkit.getOfflinePlayer(targetUuid),
                 texture != null ? texture.value() : null,
@@ -151,17 +151,11 @@ public class StatsMenu extends BaseMenu {
         );
     }
 
-    private TablistManager.SkinTexture resolveSkinTexture() {
-        TablistManager tablist = plugin.getTablistManager();
-        if (tablist != null) {
-            TablistManager.SkinTexture cached = tablist.cachedSkinsRestorerTexture(targetUuid);
-            if (cached != null && cached.isValid()) {
-                return cached;
-            }
-            cached = tablist.cachedSkinTexture(targetUuid);
-            if (cached != null && cached.isValid()) {
-                return cached;
-            }
+    private PlayerSkinManager.SkinTexture resolveSkinTexture() {
+        PlayerSkinManager.SkinTexture resolved = plugin.getPlayerSkinManager() != null
+                ? plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, targetName) : null;
+        if (resolved != null && resolved.isValid()) {
+            return resolved;
         }
         return SkinsRestorerSkinLookup.resolve(targetUuid, targetName);
     }
@@ -173,7 +167,6 @@ public class StatsMenu extends BaseMenu {
 
         return switch (key.toUpperCase(Locale.ROOT)) {
             case "MONEY" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoney());
-            case "SHARDS" -> plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.SHARDS, data.getShards());
             case "KILLS" -> NumberUtils.format(data.getKills());
             case "DEATHS" -> NumberUtils.format(data.getDeaths());
             case "PLAYTIME" -> NumberUtils.formatTimeScoreboard(data.getTotalPlaytimeSeconds());
@@ -207,8 +200,7 @@ public class StatsMenu extends BaseMenu {
                     .replace("{kills}", NumberUtils.format(data.getKills()))
                     .replace("{deaths}", NumberUtils.format(data.getDeaths()))
                     .replace("{money}", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, data.getMoney()))
-                    .replace("{shards}", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.SHARDS, data.getShards()))
-                    .replace("{playtime}", NumberUtils.formatTimeScoreboard(data.getTotalPlaytimeSeconds()))
+                                        .replace("{playtime}", NumberUtils.formatTimeScoreboard(data.getTotalPlaytimeSeconds()))
                     .replace("{blocks_placed}", NumberUtils.format(data.getBlocksPlaced()))
                     .replace("{blocks_broken}", NumberUtils.format(data.getBlocksBroken()))
                     .replace("{mobs_killed}", NumberUtils.format(data.getMobsKilled()))

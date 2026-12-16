@@ -45,7 +45,6 @@ public class HelpopCommand implements CommandExecutor {
             return true;
         }
 
-        plugin.getNetworkStaffAlertManager().sendHelpop(player, String.join(" ", args));
         return true;
     }
 }

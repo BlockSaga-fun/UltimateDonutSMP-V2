@@ -20,9 +20,6 @@ public class PlayerStatsListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockPlace(BlockPlaceEvent event) {
-        if (plugin.getFfaManager() != null && plugin.getFfaManager().shouldSuppressGlobalStats(event.getPlayer().getUniqueId())) {
-            return;
-        }
         PlayerData data = plugin.getPlayerDataManager().get(event.getPlayer());
         if (data != null) {
             data.addBlocksPlaced(1);
@@ -31,9 +28,6 @@ public class PlayerStatsListener implements Listener {
 
     @EventHandler(priority = EventPriority.MONITOR, ignoreCancelled = true)
     public void onBlockBreak(BlockBreakEvent event) {
-        if (plugin.getFfaManager() != null && plugin.getFfaManager().shouldSuppressGlobalStats(event.getPlayer().getUniqueId())) {
-            return;
-        }
         PlayerData data = plugin.getPlayerDataManager().get(event.getPlayer());
         if (data != null) {
             data.addBlocksBroken(1);
@@ -44,9 +38,6 @@ public class PlayerStatsListener implements Listener {
     public void onEntityDeath(EntityDeathEvent event) {
         Player killer = event.getEntity().getKiller();
         if (killer == null || event.getEntity() instanceof Player) {
-            return;
-        }
-        if (plugin.getFfaManager() != null && plugin.getFfaManager().shouldSuppressGlobalStats(killer.getUniqueId())) {
             return;
         }
 

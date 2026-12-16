@@ -48,7 +48,7 @@ public class BountyManager {
         for (Bounty bounty : bounties.values()) {
             UUID targetUuid = bounty.getTargetUuid();
             String name = getDisplayName(targetUuid);
-            TablistManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, name);
+            PlayerSkinManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, name);
             if (texture == null) {
                 plugin.getPlayerSkinManager().resolveSkinTextureAsync(targetUuid, name, null);
             }
@@ -153,7 +153,7 @@ public class BountyManager {
 
         if (plugin.getPlayerSkinManager() != null) {
             String name = getDisplayName(targetUuid);
-            TablistManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, name);
+            PlayerSkinManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, name);
             if (texture == null) {
                 plugin.getPlayerSkinManager().resolveSkinTextureAsync(targetUuid, name, null);
             }

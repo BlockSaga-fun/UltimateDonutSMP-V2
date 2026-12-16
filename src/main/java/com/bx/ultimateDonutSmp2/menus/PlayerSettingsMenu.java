@@ -37,10 +37,9 @@ public final class PlayerSettingsMenu extends BaseMenu {
             "CLEAR_ENTITIES_MESSAGES",
             "TPA_REQUESTS", "TPA_HERE_REQUESTS", "PAYMENTS", "WORTH_DISPLAY", "MONEY_NAMETAGS",
             "JOIN_LEAVE_MESSAGES", "PAY_ALERTS", "ADVANCEMENT_MESSAGES", "AUCTION_NOTIFICATIONS",
-            "AMETHYST_BREAK_MESSAGES", "DUEL_REQUESTS", "DEATH_MESSAGES", "KEY_ALL_NOTIFICATIONS",
+            "DUEL_REQUESTS", "DEATH_MESSAGES", "KEY_ALL_NOTIFICATIONS",
             "QUICK_AUCTION_SELL", "ORDER_NOTIFICATIONS", "DISABLE_MOB_SPAWN", "DISABLE_PHANTOM_SPAWN",
-            "NIGHT_VISION", "BOUNTY_ALERTS", "SCOREBOARD_VISIBILITY", "SHOW_MONEY", "SHOW_SHARDS",
-            "SHOW_KILLS", "SHOW_DEATHS", "SHOW_PLAYTIME", "SCOREBOARD_STYLE", "COMBAT_TIMER"
+            "NIGHT_VISION", "BOUNTY_ALERTS"
     );
 
     private final Map<Integer, String> clickableButtons = new HashMap<>();
@@ -176,28 +175,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 plugin.getPlayerVisibilityManager().applyViewerPreference(player);
                 sendToggleMessage(player, "Hide All Players", data.isHideAllPlayersEnabled());
             }
-            case "SCOREBOARD_VISIBILITY" -> {
-                data.setScoreboardVisible(!data.isScoreboardVisible());
-                plugin.getScoreboardManager().applyVisibility(player);
-                sendToggleMessage(player, "Scoreboard Visibility", data.isScoreboardVisible());
-            }
-            case "SHOW_MONEY" -> toggleSidebarLine(player, "Show Money",
-                    !data.isShowMoneyLine(), data::setShowMoneyLine);
-            case "SHOW_SHARDS" -> toggleSidebarLine(player, "Show Shards",
-                    !data.isShowShardsLine(), data::setShowShardsLine);
-            case "SHOW_KILLS" -> toggleSidebarLine(player, "Show Kills",
-                    !data.isShowKillsLine(), data::setShowKillsLine);
-            case "SHOW_DEATHS" -> toggleSidebarLine(player, "Show Deaths",
-                    !data.isShowDeathsLine(), data::setShowDeathsLine);
-            case "SHOW_PLAYTIME" -> toggleSidebarLine(player, "Show Playtime",
-                    !data.isShowPlaytimeLine(), data::setShowPlaytimeLine);
-            case "SCOREBOARD_STYLE" -> {
-                data.setScoreboardStyle(data.getScoreboardStyle().next());
-                plugin.getScoreboardManager().applyVisibility(player);
-                sendChoiceMessage(player, "Scoreboard Style", data.getScoreboardStyle().display());
-            }
-            case "COMBAT_TIMER" -> toggle(player, "Combat Timer",
-                    !data.isCombatTimerEnabled(), data::setCombatTimerEnabled);
             case "AUTO_CONFIRM_TPAS" -> {
                 boolean enabled = !(data.isTpauto() && data.isAutoTpaHereEnabled());
                 data.setTpauto(enabled);
@@ -230,9 +207,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "WORTH_DISPLAY" -> {
                 data.setWorthDisplayEnabled(!data.isWorthDisplayEnabled());
                 if (data.isWorthDisplayEnabled()) {
-                    plugin.getWorthManager().syncWorthDisplay(player);
                 } else {
-                    plugin.getWorthManager().clearWorthDisplay(player);
                 }
                 sendToggleMessage(player, "Worth Display", data.isWorthDisplayEnabled());
             }
@@ -247,8 +222,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
                     !data.isQuietSpawnEnabled(), data::setQuietSpawnEnabled);
             case "CLEAR_ENTITIES_MESSAGES" -> toggle(player, "Clear Entities Messages",
                     !data.isClearEntitiesMessagesEnabled(), data::setClearEntitiesMessagesEnabled);
-            case "AMETHYST_BREAK_MESSAGES" -> toggle(player, "Amethyst Break Messages",
-                    !data.isAmethystBreakMessagesEnabled(), data::setAmethystBreakMessagesEnabled);
             case "KEY_ALL_NOTIFICATIONS" -> toggle(player, "Key-All Notifications",
                     !data.isKeyAllNotificationsEnabled(), data::setKeyAllNotificationsEnabled);
             case "TPA_CONFIRM_MENUS" -> toggle(player, "TPA Confirmation Menus",
@@ -407,14 +380,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
                 yield state(disabled);
             }
             case "HIDE_ALL_PLAYERS" -> state(data.isHideAllPlayersEnabled());
-            case "SCOREBOARD_VISIBILITY" -> state(data.isScoreboardVisible());
-            case "SHOW_MONEY" -> state(data.isShowMoneyLine());
-            case "SHOW_SHARDS" -> state(data.isShowShardsLine());
-            case "SHOW_KILLS" -> state(data.isShowKillsLine());
-            case "SHOW_DEATHS" -> state(data.isShowDeathsLine());
-            case "SHOW_PLAYTIME" -> state(data.isShowPlaytimeLine());
-            case "SCOREBOARD_STYLE" -> new ButtonState(data.getScoreboardStyle().display(), true);
-            case "COMBAT_TIMER" -> state(data.isCombatTimerEnabled());
             case "AUTO_CONFIRM_TPAS" -> state(data.isTpauto() && data.isAutoTpaHereEnabled());
             case "NOTIFICATION_SOUNDS" -> state(data.isNotificationSoundsEnabled());
             case "RTP_COORDINATES" -> state(data.isRtpCoordinatesEnabled());
@@ -429,7 +394,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "DUEL_MUSIC" -> state(data.isDuelMusicEnabled());
             case "QUIET_SPAWN" -> state(data.isQuietSpawnEnabled());
             case "CLEAR_ENTITIES_MESSAGES" -> state(data.isClearEntitiesMessagesEnabled());
-            case "AMETHYST_BREAK_MESSAGES" -> state(data.isAmethystBreakMessagesEnabled());
             case "KEY_ALL_NOTIFICATIONS" -> state(data.isKeyAllNotificationsEnabled());
             case "TPA_CONFIRM_MENUS" -> state(data.isTpaConfirmMenuEnabled());
             case "TPA_HERE_REQUESTS" -> new ButtonState(formatThreeChoice(data.getTpaHereRequestsChoice()), true);
@@ -571,7 +535,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
     /** Toggles one sidebar line and redraws the scoreboard so the change shows without a relog. */
     private void toggleSidebarLine(Player player, String label, boolean enabled, BooleanSetter setter) {
         setter.set(enabled);
-        plugin.getScoreboardManager().applyVisibility(player);
         sendToggleMessage(player, label, enabled);
     }
 

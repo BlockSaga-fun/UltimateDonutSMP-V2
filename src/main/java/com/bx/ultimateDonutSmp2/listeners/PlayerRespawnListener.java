@@ -26,11 +26,8 @@ public class PlayerRespawnListener implements Listener {
 
         boolean duelRespawnHandled = plugin.getDuelManager() != null
                 && plugin.getDuelManager().consumeRespawn(player, event);
-        boolean ffaRespawnHandled = !duelRespawnHandled
-                && plugin.getFfaManager() != null
-                && plugin.getFfaManager().consumeRespawn(player, event);
 
-        if (!duelRespawnHandled && !ffaRespawnHandled) {
+        if (!duelRespawnHandled) {
             Location pearlLocation = plugin.getEnderPearlManager() != null
                     ? plugin.getEnderPearlManager().consumePendingTeleport(player.getUniqueId())
                     : null;

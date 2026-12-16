@@ -1,7 +1,6 @@
 package com.bx.ultimateDonutSmp2.storage;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
-import com.bx.ultimateDonutSmp2.managers.CrashProtectionManager;
 import com.bx.ultimateDonutSmp2.models.AuctionClaim;
 import com.bx.ultimateDonutSmp2.models.AuctionListing;
 import com.bx.ultimateDonutSmp2.models.PlayerPreference;
@@ -74,20 +73,7 @@ public final class AuctionHouseRepository {
                 () -> plugin.getDatabaseManager().openDedicatedConnection(),
                 plugin.getDatabaseManager()::adaptSchemaSql,
                 plugin.getDatabaseManager().isMySql(),
-                (item, owner) -> {
-                    CrashProtectionManager.ValidationResult validation = plugin.getCrashProtectionManager()
-                            .validateForStorage(item, CrashProtectionManager.Context.DATABASE_LOAD);
-                    if (validation.allowed()) {
-                        return true;
-                    }
-                    plugin.getCrashProtectionManager().logBlockedItem(
-                            owner,
-                            item,
-                            CrashProtectionManager.Context.DATABASE_LOAD,
-                            validation
-                    );
-                    return false;
-                },
+                (item, owner) -> true,
                 new ItemCodec() {
                     @Override
                     public String serialize(ItemStack item) throws Exception {

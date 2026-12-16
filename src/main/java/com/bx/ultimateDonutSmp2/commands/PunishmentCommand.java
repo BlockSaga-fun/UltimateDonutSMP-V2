@@ -186,7 +186,6 @@ public class PunishmentCommand implements CommandExecutor {
         }
 
         messages.applyRuntimeEffect(type, onlineTarget, record);
-        plugin.getDiscordWebhookManager().sendPunishment(record);
         send(sender, plugin.getConfigManager().getMessageOrDefault(
                 "PUNISHMENTS.CREATED",
                 "&aCreated &f{type} &apunishment for &b{player}&a. ID: &f#{id}",

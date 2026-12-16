@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.DialogSupport;
@@ -446,6 +447,6 @@ public class QuickBuyMenu extends BaseMenu {
     }
 
     private String itemName(Material material) {
-        return plugin.getWorthManager().prettifyMaterial(material);
+        return ItemNames.prettify(material);
     }
 }

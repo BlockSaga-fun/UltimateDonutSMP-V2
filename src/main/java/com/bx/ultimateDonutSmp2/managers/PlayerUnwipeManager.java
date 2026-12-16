@@ -225,8 +225,6 @@ public class PlayerUnwipeManager {
         if (plugin.getEnderChestManager() != null) {
             plugin.getEnderChestManager().discardForPlayerWipe(playerUuid);
         }
-        plugin.getCrateManager().clearSession(playerUuid);
-        plugin.getCrateManager().clearPendingBind(playerUuid);
     }
 
     /**
@@ -235,12 +233,10 @@ public class PlayerUnwipeManager {
      */
     private void reloadCaches(UUID playerUuid) {
         plugin.getPlayerDataManager().discardWithoutSaving(playerUuid);
-        plugin.getCrateManager().unloadKeyBalanceCache(playerUuid);
         plugin.getShopManager().cleanupPlayer(playerUuid);
         plugin.getHomeManager().unloadHomes(playerUuid);
         plugin.getIgnoreManager().unloadPlayer(playerUuid);
         plugin.getDuelManager().forgetStats(playerUuid);
-        plugin.getFfaManager().forgetStats(playerUuid);
         plugin.getTeamManager().loadAll();
         plugin.getBountyManager().loadAll();
         if (plugin.getFriendsManager() != null) {
@@ -268,12 +264,9 @@ public class PlayerUnwipeManager {
     }
 
     private void refreshDisplays(UUID playerUuid) {
-        plugin.getScoreboardManager().updateAll();
-        plugin.getTablistManager().updateAll();
 
         Player online = Bukkit.getPlayer(playerUuid);
         if (online != null) {
-            plugin.getTablistManager().updateTablistName(online);
         }
     }
 

@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
@@ -60,7 +61,7 @@ public class QuickBuyItemAmountMenu extends BaseMenu {
         lore.addAll(QuickBuyBedrockEnchantMenu.enchantLore(enchants));
         set(ITEM_SLOT, ItemUtils.withDisplay(
                 displayStack,
-                "&f" + plugin.getWorthManager().prettifyMaterial(material),
+                "&f" + ItemNames.prettify(material),
                 lore
         ));
 

@@ -38,10 +38,7 @@ public final class UdsV1Importer {
     private static final Pattern V1_PERMISSION_PREFIX = Pattern.compile("ultimatedonutsmp(?!2)\\.");
     private static final Set<String> SKIP_YAML_NAMES = Set.of("database.yml", "plugin.yml");
     private static final Set<String> SKIP_TABLES = Set.of("sqlite_sequence", "sqlite_stat1");
-    private static final List<String> EXTRA_SECTION_ROOTS = List.of(
-            "CRATES",
-            "SHARDS.CUBOIDS.REGIONS"
-    );
+    private static final List<String> EXTRA_SECTION_ROOTS = List.of();
 
     private UdsV1Importer() {
     }

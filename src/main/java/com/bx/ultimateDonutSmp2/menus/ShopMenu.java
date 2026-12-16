@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.CurrencyManager;
@@ -308,9 +309,7 @@ public class ShopMenu extends BaseMenu {
             boolean favorite
     ) {
         CurrencyManager.CurrencyType currencyType = currencyType(item);
-        double shopPrice = item.currency() == ShopManager.Currency.SHARD
-                ? Math.round(item.pricePerUnit())
-                : item.pricePerUnit();
+        double shopPrice = item.pricePerUnit();
         String auctionLine = quote == null
                 ? config().getString("SHOP-GUI.ITEM.NO-AUCTION", "&8Best auction: unavailable")
                 : replace(
@@ -346,16 +345,12 @@ public class ShopMenu extends BaseMenu {
     }
 
     private CurrencyManager.CurrencyType currencyType(ShopManager.ShopItem item) {
-        return item.currency() == ShopManager.Currency.SHARD
-                ? CurrencyManager.CurrencyType.SHARDS
-                : CurrencyManager.CurrencyType.MONEY;
+        return CurrencyManager.CurrencyType.MONEY;
     }
 
     private String replaceShopItemCurrencyPlaceholders(String line, ShopManager.ShopItem item) {
         CurrencyManager.CurrencyType currencyType = currencyType(item);
-        double price = item.currency() == ShopManager.Currency.SHARD
-                ? Math.round(item.pricePerUnit())
-                : item.pricePerUnit();
+        double price = item.pricePerUnit();
         String formattedPrice = plugin.getCurrencyManager().format(currencyType, price);
         String rawPrice = plugin.getCurrencyManager().formatAmount(currencyType, price);
         String result = plugin.getCurrencyManager().applyStaticPlaceholders(line)
@@ -509,7 +504,7 @@ public class ShopMenu extends BaseMenu {
     private String itemName(ShopManager.ShopItem item) {
         String display = ColorUtils.strip(item.displayName());
         return display == null || display.isBlank()
-                ? plugin.getWorthManager().prettifyMaterial(item.material())
+                ? ItemNames.prettify(item.material())
                 : display;
     }
 

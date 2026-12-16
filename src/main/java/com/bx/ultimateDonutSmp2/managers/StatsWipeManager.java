@@ -25,8 +25,7 @@ public class StatsWipeManager {
         HOME_DOCUMENTS("HOME_DOCUMENTS", "home documents", "homes", "home", "homedocs", "home_documents"),
         BOUNTIES("BOUNTIES", "bounties", "bounty", "bounties"),
         SELL_DOCUMENTS("SELL_DOCUMENTS", "sell documents", "sell", "sellhistory", "sell_history", "selldocuments", "sell_documents"),
-        MONEY("MONEY", "player money", "money", "bal", "balance"),
-        SHARDS("SHARDS", "player shards", "shard", "shards");
+        MONEY("MONEY", "player money", "money", "bal", "balance");
 
         private final String configKey;
         private final String displayName;
@@ -100,7 +99,6 @@ public class StatsWipeManager {
             case BOUNTIES -> plugin.getDatabaseManager().countBounties();
             case SELL_DOCUMENTS -> plugin.getDatabaseManager().countSellDocuments();
             case MONEY -> countEconomyTargets(true);
-            case SHARDS -> countEconomyTargets(false);
         };
     }
 
@@ -142,7 +140,6 @@ public class StatsWipeManager {
             case BOUNTIES -> wipeBounties();
             case SELL_DOCUMENTS -> wipeSellDocuments();
             case MONEY -> wipeMoney();
-            case SHARDS -> wipeShards();
         };
     }
 
@@ -243,10 +240,6 @@ public class StatsWipeManager {
                 if (Double.compare(data.getMoney(), defaultMoney) != 0) {
                     count++;
                 }
-            } else {
-                if (data.getShards() != 0) {
-                    count++;
-                }
             }
         }
         return count;
@@ -265,17 +258,6 @@ public class StatsWipeManager {
         return affectedPlayers;
     }
 
-    private int wipeShards() {
-        int affectedPlayers = countEconomyTargets(false);
-        
-        for (PlayerData data : plugin.getPlayerDataManager().getAll()) {
-            data.setShards(0L);
-        }
-        
-        plugin.getDatabaseManager().resetAllPlayerShards();
-        persistLivePlayerData();
-        return affectedPlayers;
-    }
 
     private void refreshRuntimeStateAfterWipe(Set<WipeTarget> targets) {
         if (targets.contains(WipeTarget.HOME_DOCUMENTS)) {
@@ -288,14 +270,11 @@ public class StatsWipeManager {
             for (Player player : Bukkit.getOnlinePlayers()) {
                 plugin.getTeamManager().setTeamChat(player.getUniqueId(), false);
                 plugin.getTeamManager().clearSearchState(player.getUniqueId());
-                plugin.getTablistManager().updateTablistName(player);
             }
         }
 
         if (targets.contains(WipeTarget.PLAYER_STATS) || targets.contains(WipeTarget.TEAM_DOCUMENTS)
-                || targets.contains(WipeTarget.MONEY) || targets.contains(WipeTarget.SHARDS)) {
-            plugin.getScoreboardManager().updateAll();
-            plugin.getTablistManager().updateAll();
+                || targets.contains(WipeTarget.MONEY)) {
         }
     }
 }

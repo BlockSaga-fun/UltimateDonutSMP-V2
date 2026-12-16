@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.managers;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.menus.AuctionHouseSounds;
@@ -112,12 +113,8 @@ public final class AuctionHouseManager {
             boolean success,
             CreateFailureReason reason,
             AuctionListing listing,
-            double listingFee,
-            CrashProtectionManager.ValidationResult safetyResult
+            double listingFee
     ) {
-        public CreateListingResult(boolean success, CreateFailureReason reason, AuctionListing listing, double listingFee) {
-            this(success, reason, listing, listingFee, null);
-        }
     }
 
     public record PurchaseListingResult(
@@ -591,9 +588,6 @@ public final class AuctionHouseManager {
                             "AUCTION_LIST",
                             "Listed " + describeItem(created.listing().item()) + " for " + plugin.getCurrencyManager().formatMoney(price)
                     );
-                    if (plugin.getServerNotificationManager() != null) {
-                        plugin.getServerNotificationManager().announceAuctionListing(seller, created.listing());
-                    }
                     result.complete(new CreateListingResult(true, null, created.listing(), listingFee));
                 });
             } finally {
@@ -691,9 +685,6 @@ public final class AuctionHouseManager {
                                             "AUCTION_BUY",
                                             "Bought " + describeItem(purchased.item()) + " from " + purchased.sellerName() + " for " + plugin.getCurrencyManager().formatMoney(purchased.price())
                                     );
-                                    if (deliveryError == null && plugin.getServerNotificationManager() != null) {
-                                        plugin.getServerNotificationManager().announceAuctionPurchase(buyer, purchased);
-                                    }
                                     result.complete(new PurchaseListingResult(
                                             deliveryError == null,
                                             deliveryError == null ? null : PurchaseFailureReason.DATABASE_ERROR,
@@ -918,7 +909,7 @@ public final class AuctionHouseManager {
         if (item.hasItemMeta() && item.getItemMeta() != null && item.getItemMeta().hasDisplayName()) {
             return ColorUtils.strip(ColorUtils.toLegacyString(item.getItemMeta().getDisplayName()));
         }
-        return plugin.getWorthManager().prettifyMaterial(item.getType());
+        return ItemNames.prettify(item.getType());
     }
 
     public String formatRemaining(long seconds) {
@@ -1106,28 +1097,12 @@ public final class AuctionHouseManager {
         if (!isListable(sanitized)) {
             return new CreateListingResult(false, CreateFailureReason.INVALID_ITEM, null, 0D);
         }
-        CrashProtectionManager.ValidationResult safety = plugin.getCrashProtectionManager()
-                .validateForStorage(sanitized, CrashProtectionManager.Context.AUCTION_HOUSE);
-        if (!safety.allowed()) {
-            plugin.getCrashProtectionManager().logBlockedItem(
-                    seller.getName() + "/" + seller.getUniqueId(),
-                    sanitized,
-                    CrashProtectionManager.Context.AUCTION_HOUSE,
-                    safety
-            );
-            return new CreateListingResult(false, CreateFailureReason.UNSAFE_ITEM, null, 0D, safety);
-        }
         return null;
     }
 
     private ItemStack sanitizeListedItem(ItemStack rawItem) {
         ItemStack sanitized = rawItem.clone();
-        sanitized = plugin.getWorthManager().stripWorthDisplay(sanitized);
         sanitized.setAmount(rawItem.getAmount());
-        var amethyst = plugin.getAmethystToolsManager();
-        if (amethyst != null && amethyst.isPauseInAuctionEnabled()) {
-            sanitized = amethyst.pauseTimer(sanitized);
-        }
         return sanitized;
     }
 

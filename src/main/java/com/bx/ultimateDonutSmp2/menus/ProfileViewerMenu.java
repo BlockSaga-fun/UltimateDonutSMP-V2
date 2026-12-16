@@ -256,7 +256,6 @@ public class ProfileViewerMenu extends BaseMenu {
 
         return switch (key.toUpperCase(Locale.ROOT)) {
             case "MONEY" -> plugin.getCurrencyManager().formatMoneyCompact(data.getMoney());
-            case "SHARDS" -> plugin.getCurrencyManager().formatShardsCompact(data.getShards());
             case "KILLS" -> NumberUtils.format(data.getKills());
             case "DEATHS" -> NumberUtils.format(data.getDeaths());
             case "PLAYTIME" -> NumberUtils.formatTimeLong(data.getTotalPlaytimeSeconds());

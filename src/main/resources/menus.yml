@@ -394,13 +394,6 @@ SETTINGS-MENU:
       LORE:
       - '&7Show team chat in main chat'
       - '&fCurrently: {status}'
-    AMETHYST_BREAK_MESSAGES:
-      DISPLAY-NAME: '&#6BF18DAmethyst Break Messages'
-      MATERIAL: CHERRY_SIGN
-      SLOT: 8
-      LORE:
-      - '&7Show message when amethyst cluster breaks'
-      - '&fCurrently: {status}'
     # Row 2 - alerts
     PAY_ALERTS:
       DISPLAY-NAME: '&#6BF18DPay Alerts'
@@ -486,13 +479,6 @@ SETTINGS-MENU:
       SLOT: 20
       LORE:
       - '&7Play explosion sound effects'
-      - '&fCurrently: {status}'
-    COMBAT_TIMER:
-      DISPLAY-NAME: '&#6BF18DCombat Timer'
-      MATERIAL: DIAMOND_SWORD
-      SLOT: 21
-      LORE:
-      - '&7Show the combat countdown on your action bar'
       - '&fCurrently: {status}'
     DISPLAY_DONUT_PLUS:
       DISPLAY-NAME: '&#6BF18DDisplay Donut+'
@@ -587,61 +573,12 @@ SETTINGS-MENU:
       - '&7Play music and sounds during duels'
       - '&fCurrently: {status}'
     # Row 5 - the scoreboard and the lines on it
-    SCOREBOARD_VISIBILITY:
-      DISPLAY-NAME: '&#6BF18DShow Scoreboard'
-      MATERIAL: LECTERN
-      SLOT: 36
-      LORE:
-      - '&7Show the sidebar scoreboard'
-      - '&fCurrently: {status}'
-    SHOW_MONEY:
-      DISPLAY-NAME: '&#6BF18DShow Money'
-      MATERIAL: GOLD_INGOT
-      SLOT: 37
-      LORE:
-      - '&7Show the money line on the scoreboard'
-      - '&fCurrently: {status}'
-    SHOW_SHARDS:
-      DISPLAY-NAME: '&#6BF18DShow Shards'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 38
-      LORE:
-      - '&7Show the shards line on the scoreboard'
-      - '&fCurrently: {status}'
-    SHOW_KILLS:
-      DISPLAY-NAME: '&#6BF18DShow Kills'
-      MATERIAL: IRON_SWORD
-      SLOT: 39
-      LORE:
-      - '&7Show the kills line on the scoreboard'
-      - '&fCurrently: {status}'
-    SHOW_DEATHS:
-      DISPLAY-NAME: '&#6BF18DShow Deaths'
-      MATERIAL: SKELETON_SKULL
-      SLOT: 40
-      LORE:
-      - '&7Show the deaths line on the scoreboard'
-      - '&fCurrently: {status}'
-    SHOW_PLAYTIME:
-      DISPLAY-NAME: '&#6BF18DShow Playtime'
-      MATERIAL: CLOCK
-      SLOT: 41
-      LORE:
-      - '&7Show the playtime line on the scoreboard'
-      - '&fCurrently: {status}'
     CLEAR_ENTITIES_MESSAGES:
       DISPLAY-NAME: '&#6BF18DClear Entities Messages'
       MATERIAL: HOPPER
       SLOT: 42
       LORE:
       - '&7Show the entity clear countdown'
-      - '&fCurrently: {status}'
-    SCOREBOARD_STYLE:
-      DISPLAY-NAME: '&#6BF18DScoreboard Style'
-      MATERIAL: PAINTING
-      SLOT: 43
-      LORE:
-      - '&7Switch between Modern and Legacy layouts'
       - '&fCurrently: {status}'
     # Row 6 - the world around you
     QUICK_AUCTION_PURCHASE:

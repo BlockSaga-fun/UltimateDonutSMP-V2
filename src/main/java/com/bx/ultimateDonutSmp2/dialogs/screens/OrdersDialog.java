@@ -661,7 +661,7 @@ public final class OrdersDialog extends DialogScreen {
                     "CRASH_PROTECTION.ITEM_BLOCKED",
                     "&cThat item cannot be used here because its data looks unsafe.",
                     "{context}", "Orders",
-                    "{reason}", result.safetyResult() == null ? "Unsafe item data" : result.safetyResult().reason()
+                    "{reason}", "Unsafe item data"
             );
             case INVALID_QUANTITY -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_QUANTITY", "&cInvalid quantity.");
             case INVALID_PRICE -> plugin.getConfigManager().getMessageOrDefault("ORDERS.INVALID_PRICE", "&cInvalid price.");

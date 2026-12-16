@@ -127,7 +127,6 @@ public class HoverStatsManager {
                 "&cKills: &f%kills%",
                 "&ePlaytime: &f%playtime%",
                 "&6Deaths: &f%deaths%",
-                "{shards_color}{shards_name_plural}: &f%shards_formatted%",
                 "&7&m----------",
                 "&7Click to view stats"
         );
@@ -147,7 +146,6 @@ public class HoverStatsManager {
         placeholders.put("%luckperms_prefix%", prefix == null ? "" : prefix);
         placeholders.put("%team%", teamName);
         double money = data != null ? data.getMoney() : 0D;
-        long shards = data != null ? data.getShards() : 0L;
         placeholders.put("%money%", plugin.getCurrencyManager().formatCompactAmount(CurrencyManager.CurrencyType.MONEY, money));
         placeholders.put("%money_raw%", data != null ? NumberUtils.format(data.getMoney()) : "0");
         placeholders.put("%money_formatted%", plugin.getCurrencyManager().formatMoneyCompact(money));
@@ -158,12 +156,6 @@ public class HoverStatsManager {
         placeholders.put("%kills%", String.valueOf(data != null ? data.getKills() : 0));
         placeholders.put("%deaths%", String.valueOf(data != null ? data.getDeaths() : 0));
         placeholders.put("%playtime%", data != null ? NumberUtils.formatTimeLong(data.getTotalPlaytimeSeconds()) : "0s");
-        placeholders.put("%shards%", String.valueOf(shards));
-        placeholders.put("%shards_formatted%", plugin.getCurrencyManager().formatShards(shards));
-        placeholders.put("{shards_color}", plugin.getCurrencyManager().color(CurrencyManager.CurrencyType.SHARDS));
-        placeholders.put("{shards_symbol}", plugin.getCurrencyManager().symbol(CurrencyManager.CurrencyType.SHARDS));
-        placeholders.put("{shards_name}", plugin.getCurrencyManager().name(CurrencyManager.CurrencyType.SHARDS, shards));
-        placeholders.put("{shards_name_plural}", plugin.getCurrencyManager().plural(CurrencyManager.CurrencyType.SHARDS));
         placeholders.put("%blocks_placed%", String.valueOf(data != null ? data.getBlocksPlaced() : 0));
         placeholders.put("%blocks_broken%", String.valueOf(data != null ? data.getBlocksBroken() : 0));
         placeholders.put("%mobs_killed%", String.valueOf(data != null ? data.getMobsKilled() : 0));

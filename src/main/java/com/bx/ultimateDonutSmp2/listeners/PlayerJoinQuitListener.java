@@ -84,75 +84,6 @@ public class PlayerJoinQuitListener implements Listener {
         }
 
         // 1. Maintenance checkmode
-        if (plugin.getMaintenanceManager() != null && plugin.getMaintenanceManager().isMaintenanceActive()) {
-            String bypassPerm = plugin.getConfigManager().getNetwork().getString("MAINTENANCE.BYPASS_PERMISSION", "ULTIMATEDONUTSMP2.ADMIN.MAINTENANCE.BYPASS");
-            if (!player.hasPermission(bypassPerm)) {
-                boolean useProxy = plugin.getConfigManager().getNetwork().getBoolean("MAINTENANCE.USE_PROXY", true);
-                String notAllowedMsg = plugin.getConfigManager().getNetwork().getString("MAINTENANCE.MESSAGES.NOT_ALLOWED", "&e[Maintenance] &cthis server is currently in maintenance. Redirecting to lobby...");
-                player.sendMessage(ColorUtils.toComponent(notAllowedMsg));
-
-                if (useProxy) {
-                    String lobby = plugin.getMaintenanceManager().getLobbyServer();
-                    plugin.getMaintenanceManager().sendToLobby(player, lobby);
-
-                    plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                        if (player.isOnline()) {
-                            String kickMessage = plugin.getConfigManager().getNetwork().getString("MAINTENANCE.MESSAGES.KICK_FALLBACK", "&cThis server is in maintenance and no lobby is available.");
-                            player.kickPlayer(ColorUtils.colorize(kickMessage));
-                        }
-                    }, 40L);
-                } else {
-                    // Local server: Teleport them to the lobby world spawn
-                    String localServerId = plugin.getConfigManager().getNetwork().getString("NETWORK.LOCAL_SERVER_ID", "local");
-                    if (plugin.getDatabaseManager().getMaintenanceLocation(player.getUniqueId(), localServerId) == null) {
-                        org.bukkit.Location loc = player.getLocation();
-                        if (loc.getWorld() != null) {
-                            plugin.getDatabaseManager().saveMaintenanceLocation(
-                                    player.getUniqueId(),
-                                    localServerId,
-                                    loc.getWorld().getName(),
-                                    loc.getX(),
-                                    loc.getY(),
-                                    loc.getZ(),
-                                    loc.getYaw(),
-                                    loc.getPitch()
-                            );
-                        }
-                    }
-
-                    Location destination = plugin.getMaintenanceManager().resolveLocalDestination();
-                    if (destination != null) {
-                        plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                            if (player.isOnline()) {
-                                plugin.getSpigotScheduler().teleport(player, destination);
-                            }
-                        }, 1L);
-                    }
-                }
-                return;
-            } else {
-                String bypassJoinMsg = plugin.getConfigManager().getNetwork().getString("MAINTENANCE.MESSAGES.BYPASS_JOIN", "&e[Maintenance] &7you joined while maintenance mode is active.");
-                player.sendMessage(ColorUtils.toComponent(bypassJoinMsg));
-            }
-        } else if (plugin.getMaintenanceManager() != null) {
-            String localServerId = plugin.getConfigManager().getNetwork().getString("NETWORK.LOCAL_SERVER_ID", "local");
-            org.bukkit.Location savedLoc = snapshot != null
-                    ? snapshot.maintenanceLocation()
-                    : plugin.getDatabaseManager().getMaintenanceLocation(player.getUniqueId(), localServerId);
-            if (savedLoc != null) {
-                plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                    if (player.isOnline()) {
-                        plugin.getSpigotScheduler().teleport(player, savedLoc).thenAccept(success -> {
-                            plugin.getSpigotScheduler().runEntity(player, () -> {
-                                if (player.isOnline()) {
-                                    plugin.getDatabaseManager().deleteMaintenanceLocation(player.getUniqueId(), localServerId);
-                                }
-                            });
-                        });
-                    }
-                }, 1L);
-            }
-        }
 
         plugin.getPlayerDataManager().loadOrCreate(player, snapshot);
         NightVisionUtils.restoreIfEnabled(plugin, player);
@@ -179,14 +110,6 @@ public class PlayerJoinQuitListener implements Listener {
                     System.currentTimeMillis()
             );
         }
-        plugin.getKeyAllManager().handleJoin(player);
-        if (plugin.getAmethystToolsManager() != null) {
-            plugin.getSpigotScheduler().runEntityLater(player, () -> {
-                if (player.isOnline()) {
-                    plugin.getAmethystToolsManager().deliverPending(player);
-                }
-            }, 5L);
-        }
         if (plugin.getHideManager() != null) {
             if (snapshot != null && snapshot.hideState() != null) {
                 plugin.getHideManager().rememberState(snapshot.hideState());
@@ -202,8 +125,6 @@ public class PlayerJoinQuitListener implements Listener {
         scheduleJoinVisuals(player);
 
         plugin.getAFKManager().trackPlayer(player);
-        plugin.getShardManager().syncBooster(player);
-        plugin.getPortalManager().refreshPlayerCountHologramsSoon();
         plugin.getFreezeManager().handleJoin(player);
         plugin.getVoiceChatConsentManager().handleJoin(
                 player,
@@ -211,18 +132,7 @@ public class PlayerJoinQuitListener implements Listener {
                 snapshot != null
         );
         plugin.getStaffModeManager().handleJoin(player);
-        plugin.getNetworkStaffChatManager().handleStaffJoin(player);
-        if (plugin.getLunarRichPresenceManager() != null) {
-            plugin.getLunarRichPresenceManager().handleJoin(player);
-        }
 
-        // Initialize cuboid-shard countdown so the player cannot receive shards
-        // the instant they join – they must wait the full interval first.
-        plugin.getShardManager().initCountdown(player.getUniqueId());
-        plugin.getRtpZoneManager().clearState(player.getUniqueId());
-        if (plugin.getFfaManager() != null) {
-            plugin.getFfaManager().handleJoin(player);
-        }
         if (plugin.getDuelManager() != null) {
             plugin.getDuelManager().handleJoin(player);
         }
@@ -272,9 +182,7 @@ public class PlayerJoinQuitListener implements Listener {
             }
         }
 
-        String announcement = plugin.getServerNotificationManager() == null
-                ? null
-                : plugin.getServerNotificationManager().joinAnnouncement(player, firstJoin);
+        String announcement = null;
         if (announcement != null) {
             broadcastJoin(player, announcement);
         } else if (PaperJoinQuitMessages.hasText(joinMsg)) {
@@ -333,16 +241,12 @@ public class PlayerJoinQuitListener implements Listener {
     private void scheduleJoinVisuals(Player player) {
         plugin.getSpigotScheduler().runEntityLater(player, () -> {
             if (player.isOnline()) {
-                plugin.getScoreboardManager().setupPlayer(player);
             }
         }, JOIN_VISUALS_DELAY_TICKS);
         plugin.getSpigotScheduler().runEntityLater(player, () -> {
             if (!player.isOnline()) {
                 return;
             }
-            plugin.getTablistManager().updateTablistName(player);
-            plugin.getTablistManager().update(player);
-            plugin.getTablistManager().scheduleDeferredTablistNameRefresh(player);
             if (plugin.getPlayerSkinManager() != null) {
                 plugin.getPlayerSkinManager().captureSkin(player);
             }
@@ -358,12 +262,9 @@ public class PlayerJoinQuitListener implements Listener {
             if (!player.isOnline()) {
                 return;
             }
-            plugin.getAmethystToolsManager().sanitizePlayerInventory(player, true);
-            plugin.getCrateVisualManager().handleJoin(player);
         }, JOIN_VISUALS_DELAY_TICKS + 60L);
         plugin.getSpigotScheduler().runEntityLater(player, () -> {
             if (player.isOnline()) {
-                plugin.getTablistManager().refreshSkinHeads(player);
             }
         }, JOIN_VISUALS_DELAY_TICKS + 80L);
     }
@@ -425,8 +326,8 @@ public class PlayerJoinQuitListener implements Listener {
      * inside {@code PlayerJoinEvent} and tripped the watchdog. Our own mode flags already know
      * whether the player should stay invulnerable, so join only writes the flag.
      */
-    static boolean shouldKeepJoinInvulnerability(boolean godMode, boolean staffMode, boolean inDuel, boolean inFfa) {
-        return godMode || staffMode || inDuel || inFfa;
+    static boolean shouldKeepJoinInvulnerability(boolean godMode, boolean staffMode, boolean inDuel) {
+        return godMode || staffMode || inDuel;
     }
 
     private void clearStaleJoinInvulnerability(Player player) {
@@ -434,8 +335,7 @@ public class PlayerJoinQuitListener implements Listener {
                 plugin.getGodModeManager() != null && plugin.getGodModeManager().isInGodMode(player.getUniqueId()),
                 plugin.getStaffModeManager() != null && plugin.getStaffModeManager().isInStaffMode(player.getUniqueId()),
                 plugin.getDuelManager() != null && (plugin.getDuelManager().isTransitioning(player.getUniqueId())
-                        || plugin.getDuelManager().isInDuel(player.getUniqueId())),
-                plugin.getFfaManager() != null && plugin.getFfaManager().isInSession(player.getUniqueId())
+                        || plugin.getDuelManager().isInDuel(player.getUniqueId()))
         );
         if (!keep) {
             player.setInvulnerable(false);
@@ -472,22 +372,12 @@ public class PlayerJoinQuitListener implements Listener {
         PaperJoinQuitMessages.clearQuit(event);
 
         TitleUtils.cancelPendingReset(player.getUniqueId());
-        plugin.getNetworkStaffChatManager().handleStaffLeave(player);
-        plugin.getNetworkStaffChatManager().clearPlayerState(player.getUniqueId());
-        plugin.getNetworkStaffAlertManager().clearPlayerState(player.getUniqueId());
-        if (plugin.getLunarRichPresenceManager() != null) {
-            plugin.getLunarRichPresenceManager().handleQuit(player);
-        }
 
         if (plugin.getDuelManager() != null) {
             plugin.getDuelManager().handleQuit(player);
         }
-        if (plugin.getFfaManager() != null) {
-            plugin.getFfaManager().handleQuit(player);
-        }
 
         // Clear combat tag
-        plugin.getCombatManager().clearTag(player.getUniqueId());
         plugin.getVoiceChatConsentManager().handleQuit(player.getUniqueId());
 
         // Cancel any pending teleport
@@ -499,7 +389,6 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getTPAManager().cancelRequestsByRequester(player.getUniqueId());
 
         // Remove temporary worth lore before the inventory is persisted by the server
-        plugin.getWorthManager().clearWorthDisplay(player);
 
         // Save and unload player data
         plugin.getPlayerDataManager().unload(player.getUniqueId());
@@ -511,16 +400,10 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getMoneyNametagManager().remove(player.getUniqueId());
 
         // Remove scoreboard
-        plugin.getScoreboardManager().removePlayer(player.getUniqueId());
-        plugin.getTablistManager().removePlayer(player.getUniqueId());
 
         // Remove AFK tracking
         plugin.getAFKManager().removePlayer(player.getUniqueId());
 
-        // Clean up cuboid-shard countdown state
-        plugin.getShardManager().removeCountdown(player.getUniqueId());
-        plugin.getShardManager().clearBoosterCache(player.getUniqueId());
-        plugin.getRtpZoneManager().clearState(player);
         plugin.getRtpManager().clearSearch(player.getUniqueId());
         if (plugin.getRtpQueueManager() != null) {
             plugin.getRtpQueueManager().handleQuit(player.getUniqueId());
@@ -528,12 +411,6 @@ public class PlayerJoinQuitListener implements Listener {
         if (plugin.getMenuNavigationTracker() != null) {
             plugin.getMenuNavigationTracker().clear(player.getUniqueId());
         }
-        plugin.getPortalManager().clearPlayerState(player.getUniqueId());
-        plugin.getPortalManager().refreshPlayerCountHologramsSoon();
-        plugin.getCrateManager().clearSession(player.getUniqueId());
-        plugin.getCrateManager().clearPendingBind(player.getUniqueId());
-        plugin.getCrateManager().unloadKeyBalanceCache(player.getUniqueId());
-        plugin.getCrateVisualManager().handleQuit(player.getUniqueId());
         plugin.getFreezeManager().handleQuit(player);
         plugin.getStaffModeManager().handleQuit(player);
         plugin.getChatManager().clearPlayerState(player.getUniqueId());
@@ -558,9 +435,7 @@ public class PlayerJoinQuitListener implements Listener {
         plugin.getTeamManager().setTeamChat(player.getUniqueId(), false);
         plugin.getTeamManager().clearSearchState(player.getUniqueId());
 
-        String announcement = plugin.getServerNotificationManager() == null
-                ? null
-                : plugin.getServerNotificationManager().leaveAnnouncement(player);
+        String announcement = null;
         if (announcement != null) {
             broadcastQuit(player, announcement);
         } else if (PaperJoinQuitMessages.hasText(quitMsg)) {

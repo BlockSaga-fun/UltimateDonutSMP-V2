@@ -741,7 +741,6 @@ public class TPAManager {
 
         plugin.getSpigotScheduler().runEntity(target, () -> {
             if (isBlockedByCombat(target)) {
-                target.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
                 return;
             }
             acceptPendingRequest(target, request.requester(), tpaHere);
@@ -758,10 +757,7 @@ public class TPAManager {
     }
 
     private boolean isBlockedByCombat(Player player) {
-        if (player == null || plugin.getCombatManager() == null) {
-            return false;
-        }
-        return plugin.getCombatManager().isInCombat(player.getUniqueId());
+        return false;
     }
 
     private boolean acceptRequest(Player target, TpaRequest request) {
@@ -785,9 +781,7 @@ public class TPAManager {
         boolean targetCombat = isBlockedByCombat(target);
         boolean requesterCombat = isBlockedByCombat(requester);
         if (targetCombat || requesterCombat) {
-            String blockMsg = plugin.getCombatManager() != null
-                    ? plugin.getCombatManager().getBlockMessage()
-                    : "&cyou can't use this command in your current status.";
+            String blockMsg = "&cyou can't use this command in your current status.";
             if (targetCombat) {
                 target.sendMessage(ColorUtils.toComponent(blockMsg));
             } else {
@@ -960,9 +954,6 @@ public class TPAManager {
 
     private boolean actionBarBusy(Player player) {
         UUID playerId = player.getUniqueId();
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(playerId)) {
-            return true;
-        }
         if (plugin.getTeleportManager() != null && plugin.getTeleportManager().hasPendingWarmup(playerId)) {
             return true;
         }

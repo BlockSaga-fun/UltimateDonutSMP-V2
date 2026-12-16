@@ -157,10 +157,6 @@ public class ServerInfoMenu extends BaseMenu {
             return false;
         }
         close(player);
-        if (plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getCombatManager().getBlockMessage()));
-            return false;
-        }
         if (selector.isEmpty()) {
             plugin.getRtpManager().queueCommandTeleport(player, player.getWorld().getName());
         } else {
@@ -364,7 +360,6 @@ public class ServerInfoMenu extends BaseMenu {
         return switch (key.toUpperCase(Locale.ROOT)) {
             case "RULES" -> ButtonAction.command("rules");
             case "LEADERBOARDS" -> ButtonAction.command("leaderboards");
-            case "SHARDS" -> ButtonAction.command("afk");
             case "SETTINGS" -> ButtonAction.command("settings");
             case "RTP" -> ButtonAction.command("rtp");
             case "SPAWN" -> ButtonAction.command("spawn");

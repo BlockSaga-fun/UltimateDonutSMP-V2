@@ -35,7 +35,16 @@ public class StaffChatCommand implements CommandExecutor {
             return true;
         }
 
-        plugin.getNetworkStaffChatManager().sendStaffChat(sender, String.join(" ", args));
+        String message = String.join(" ", args);
+        String senderName = sender instanceof Player player ? player.getName() : sender.getName();
+        String formatted = plugin.getConfigManager().getMessageOrDefault(
+                "STAFFCHAT.MESSAGE", "&8[&cStaff&8] &f{sender}&7: {message}",
+                "{sender}", senderName, "{message}", message);
+        for (Player online : org.bukkit.Bukkit.getOnlinePlayers()) {
+            if (PermissionUtils.has(online, PERMISSION)) {
+                online.sendMessage(ColorUtils.toComponent(formatted));
+            }
+        }
         return true;
     }
 }

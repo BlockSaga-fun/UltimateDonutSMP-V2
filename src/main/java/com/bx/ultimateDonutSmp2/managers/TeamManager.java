@@ -104,7 +104,6 @@ public class TeamManager {
         playerTeamMap.put(leader.getUniqueId(), internalName);
         save(team);
         refreshTablist(leader.getUniqueId());
-        refreshRichPresence(leader.getUniqueId());
         return true;
     }
 
@@ -127,7 +126,6 @@ public class TeamManager {
         teams.remove(team.getName().toLowerCase());
         plugin.getDatabaseManager().deleteTeam(team.getName());
         refreshTablist(affectedMembers);
-        refreshRichPresence(affectedMembers);
     }
 
     public void sendInvite(Player inviter, Player target) {
@@ -190,7 +188,6 @@ public class TeamManager {
         removeInvite(player.getUniqueId(), team.getName());
         save(team);
         refreshTablist(player.getUniqueId());
-        refreshRichPresence(team.getMemberUuids());
         return true;
     }
 
@@ -210,7 +207,6 @@ public class TeamManager {
         clearSearchState(player.getUniqueId());
         save(team);
         refreshTablist(player.getUniqueId());
-        refreshRichPresence(affectedMembers);
     }
 
     public boolean kickMember(Team team, UUID targetUuid) {
@@ -231,7 +227,6 @@ public class TeamManager {
 
         save(team);
         refreshTablist(targetUuid);
-        refreshRichPresence(affectedMembers);
         return true;
     }
 
@@ -388,7 +383,6 @@ public class TeamManager {
         if (uuid == null) return;
         Player player = Bukkit.getPlayer(uuid);
         if (player != null) {
-            plugin.getTablistManager().updateTablistName(player);
         }
     }
 
@@ -398,19 +392,7 @@ public class TeamManager {
         }
     }
 
-    private void refreshRichPresence(UUID uuid) {
-        LunarRichPresenceManager richPresenceManager = plugin.getLunarRichPresenceManager();
-        if (richPresenceManager != null) {
-            richPresenceManager.refreshPlayer(uuid);
-        }
-    }
 
-    private void refreshRichPresence(Collection<UUID> uuids) {
-        LunarRichPresenceManager richPresenceManager = plugin.getLunarRichPresenceManager();
-        if (richPresenceManager != null) {
-            richPresenceManager.refreshPlayers(new ArrayList<>(uuids));
-        }
-    }
 
     @FunctionalInterface
     private interface PermissionAccessor {

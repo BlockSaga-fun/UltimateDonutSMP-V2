@@ -994,8 +994,7 @@ public class WorthManager {
     }
 
     private double getMetaMultiplier(Material material) {
-        FarmingMetaManager farmingMetaManager = plugin.getFarmingMetaManager();
-        return farmingMetaManager == null ? 1.0D : farmingMetaManager.getMultiplierFor(material);
+        return 1.0D;
     }
 
     private DirectWorthData resolveBaseDirectWorth(ItemStack item) {
@@ -1405,7 +1404,7 @@ public class WorthManager {
     }
 
     private boolean isWorthDisplayExcluded(ItemStack item) {
-        return item != null && plugin.getAmethystToolsManager().isAmethystTool(item);
+        return false;
     }
 
     private List<String> readOriginalLore(ItemMeta meta) {

@@ -2,7 +2,6 @@ package com.bx.ultimateDonutSmp2.listeners;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.FeatureManager;
-import com.bx.ultimateDonutSmp2.managers.ShardManager;
 import com.bx.ultimateDonutSmp2.models.PlayerData;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.NumberUtils;
@@ -61,13 +60,8 @@ public class PlayerDeathListener implements Listener {
             return;
         }
 
-        boolean ffaHandled = plugin.getFfaManager() != null && plugin.getFfaManager().handleDeath(event);
         plugin.getStaffModeManager().handleDeath(event);
         String deathMsg = buildDeathMessage(event, victim, killer);
-        if (ffaHandled) {
-            event.setDeathMessage(deathMsg);
-            return;
-        }
 
         if (victimData != null) {
             victimData.addDeath();
@@ -86,17 +80,6 @@ public class PlayerDeathListener implements Listener {
             if (killerData != null) {
                 killerData.addKill();
                 killerData.addKillStreak();
-                if (plugin.getFeatureManager().isEnabled(FeatureManager.Feature.SHARDS)) {
-                    if (plugin.getShardManager().tryClaimKillReward(killer.getUniqueId(), victim.getUniqueId())) {
-                        long multiplier = plugin.getShardManager().getKillMultiplier(killer.getUniqueId());
-                        long shardsPerKill = ShardManager.applyMultiplier(
-                                plugin.getShardManager().rollKillReward(), multiplier);
-                        plugin.getShardManager().giveShards(killer, shardsPerKill, false);
-                        plugin.getShardManager().sendKillRewardFeedback(killer, shardsPerKill, multiplier);
-                    } else {
-                        plugin.getShardManager().sendKillRewardCooldownFeedback(killer, victim.getUniqueId());
-                    }
-                }
             }
 
             plugin.getPlayerLogsManager().log(
@@ -153,8 +136,6 @@ public class PlayerDeathListener implements Listener {
             org.bukkit.Bukkit.getConsoleSender().sendMessage(finalDeathMsg);
         }
 
-        plugin.getCombatManager().clearTag(victim.getUniqueId());
-        plugin.getRtpZoneManager().clearState(victim);
     }
 
     /**

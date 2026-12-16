@@ -47,7 +47,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
     private static final int COMMANDS_PER_PAGE = 8;
 
     private static final List<String> ROOT_COMPLETIONS = List.of(
-            "reload", "statswipe", "optimize", "setup", "features", "maintenance", "import");
+            "reload", "statswipe", "optimize", "setup", "features", "import");
     private static final DateTimeFormatter IMPORT_BACKUP_FORMAT =
             DateTimeFormatter.ofPattern("yyyyMMdd-HHmmss-SSS");
     private static final List<String> SETUP_COMPLETIONS = List.of("status", "apply", "setspawn", "setafk", "commands");
@@ -72,7 +72,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             case "optimize", "optimization" -> handleOptimize(sender, label, args);
             case "setup" -> handleSetup(sender, label, args);
             case "features" -> handleFeatures(sender, label, args);
-            case "maintenance" -> handleMaintenance(sender, label, args);
             case "import" -> handleImport(sender, label, args);
             default -> sendUsage(sender, label);
         }
@@ -284,8 +283,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         try {
             FileConfiguration config = plugin.getConfigManager().getConfig();
             FileConfiguration database = plugin.getConfigManager().getDatabase();
-            FileConfiguration network = plugin.getConfigManager().getOriginalNetwork();
-            FileConfiguration discord = plugin.getConfigManager().getDiscord();
 
             config.set("SETTINGS.SPAWN-MENU", true);
             config.set("SETTINGS.AFK-MENU", true);
@@ -295,20 +292,10 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             database.set("DATABASE.SQLITE.FILE", "data/data.db");
             database.set("REDIS.ENABLED", false);
 
-            network.set("NETWORK.LOCAL_SERVER_ID", "local");
-            network.set("NETWORK.LOCAL_DISPLAY_NAME", "local");
-            network.set("NETWORK-STATUS.LOCAL-SERVER-ID", "local");
-            network.set("NETWORK-STATUS.LOCAL-DISPLAY-NAME", "local");
-            network.set("NETWORK-STATUS.SERVERS", null);
-            network.set("NETWORK-STATUS.SERVERS.LOCAL.DISPLAY", "local");
-            network.set("NETWORK-STATUS.SERVERS.LOCAL.SOURCE.TYPE", "LOCAL");
 
-            discord.set("WEBHOOKS.ENABLED", false);
 
             boolean saved = plugin.getConfigManager().saveConfig()
-                    & plugin.getConfigManager().saveDatabase()
-                    & plugin.getConfigManager().saveNetwork()
-                    & plugin.getConfigManager().saveDiscord();
+                    & plugin.getConfigManager().saveDatabase();
             if (!saved) {
                 sender.sendMessage(ColorUtils.toComponent("&cSingle paper preset was applied in memory, but one or more files failed to save. Check console."));
                 return;
@@ -358,7 +345,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
     private void sendSetupStatus(CommandSender sender, String label) {
         FileConfiguration config = plugin.getConfigManager().getConfig();
         FileConfiguration database = plugin.getConfigManager().getDatabase();
-        FileConfiguration discord = plugin.getConfigManager().getDiscord();
 
         sender.sendMessage(ColorUtils.toComponent("&8&m---------- &bUltimateDonutSMP2 setup &8&m----------"));
         sendCheck(sender, isJava21OrNewer(), "java",
@@ -367,10 +353,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
                 plugin.getServer().getName() + " " + plugin.getServer().getBukkitVersion());
         sendCheck(sender, isDatabaseConnected(), "storage",
                 database.getString("DATABASE.TYPE", "SQLITE").toUpperCase(Locale.ROOT) + " configured");
-        sendCheck(sender, isRedisReadyForSingleServer(database), "redis",
-                redisDetail(database));
-        sendCheck(sender, isDiscordWebhookReady(discord), "discord webhook",
-                discordWebhookDetail(discord));
         sendCheck(sender, plugin.getSpawnManager().hasSpawn(), "spawn",
                 plugin.getSpawnManager().hasSpawn() ? "ready" : "use /" + label + " setup setspawn");
         sendCheck(sender, plugin.getSpawnManager().hasAfk(), "afk",
@@ -468,8 +450,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
                     "store", "rules", "ranks", "help", "servers"
             );
             case "economy" -> List.of(
-                    "balance", "pay", "addmoney", "removemoney", "setmoney", "shards", "shardpay",
-                    "addshards", "removeshards", "setshards",
+                    "balance", "pay", "addmoney", "removemoney", "setmoney",
                     "shop", "sell", "sellhand", "sellall", "sellhistory", "worth", "meta"
             );
             case "market" -> List.of(
@@ -486,8 +467,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             );
             case "admin" -> List.of(
                     "ultimatedonutsmp2", "clearlag", "cuboid", "setwarp", "delwarp", "warpmanager",
-                    "portalmanager", "amethysttool", "arena", "ffaarena", "crate", "spawner",
-                    "shop", "orders", "auctionhouse", "enderchest", "freeze", "staffmode", "invsee", "worth"
+                    "shop", "orders", "auctionhouse", "enderchest", "freeze", "staffmode", "invsee"
             );
             default -> List.of();
         };
@@ -541,42 +521,9 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         }
     }
 
-    private boolean isRedisReadyForSingleServer(FileConfiguration database) {
-        return !database.getBoolean("REDIS.ENABLED", false)
-                || (plugin.getRedisManager() != null && plugin.getRedisManager().isConnected());
-    }
 
-    private String redisDetail(FileConfiguration database) {
-        if (!database.getBoolean("REDIS.ENABLED", false)) {
-            return "disabled for single-server setup";
-        }
-        return plugin.getRedisManager() != null && plugin.getRedisManager().isConnected()
-                ? "enabled and connected"
-                : "enabled but not connected";
-    }
 
-    private boolean isDiscordWebhookReady(FileConfiguration discord) {
-        ConfigurationSection root = discord.getConfigurationSection("WEBHOOKS");
-        if (root == null || !root.getBoolean("ENABLED", true)) {
-            return true;
-        }
 
-        String url = root.getString("URL", "");
-        return !url.isBlank() && !DEFAULT_WEBHOOK_PLACEHOLDER.equalsIgnoreCase(url);
-    }
-
-    private String discordWebhookDetail(FileConfiguration discord) {
-        ConfigurationSection root = discord.getConfigurationSection("WEBHOOKS");
-        if (root == null || !root.getBoolean("ENABLED", true)) {
-            return "disabled";
-        }
-
-        String url = root.getString("URL", "");
-        if (url.isBlank() || DEFAULT_WEBHOOK_PLACEHOLDER.equalsIgnoreCase(url)) {
-            return "enabled with placeholder URL";
-        }
-        return "enabled";
-    }
 
     private List<String> availableRtpWorlds() {
         ConfigurationSection worlds = plugin.getConfigManager().getRtp().getConfigurationSection("WORLD-SETTINGS");
@@ -694,7 +641,7 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
         } else {
             sender.sendMessage(ColorUtils.toComponent("&7SQLite: &cmissing &f" + sqlite));
         }
-        sender.sendMessage(ColorUtils.toComponent("&7Yaml: matching keys from v1 overlay onto v2. Extra crates and shard regions are added. database.yml is left alone."));
+        sender.sendMessage(ColorUtils.toComponent("&7Yaml: matching keys from v1 overlay onto v2. database.yml is left alone."));
         sender.sendMessage(ColorUtils.toComponent("&7Existing v2 database rows stay put (insert-ignore). Permission nodes &fultimatedonutsmp.&7 become &fultimatedonutsmp2.&7."));
 
         if (!confirm) {
@@ -771,23 +718,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
             return completeFeatures(args);
         }
 
-        if (root.equals("maintenance")) {
-            if (args.length == 2) {
-                return partialMatches(args[1], List.of("on", "off", "status", "setlobby"));
-            }
-            if (args.length == 3 && MaintenanceCommand.isEnableArgument(args[1])) {
-                return partialMatches(args[2], MaintenanceCommand.DURATION_SUGGESTIONS);
-            }
-            if (args.length == 3 && args[1].equalsIgnoreCase("setlobby")) {
-                List<String> servers = new ArrayList<>();
-                ConfigurationSection sec = plugin.getConfigManager().getNetwork().getConfigurationSection("NETWORK-STATUS.SERVERS");
-                if (sec != null) {
-                    servers.addAll(sec.getKeys(false));
-                }
-                return partialMatches(args[2], servers);
-            }
-            return List.of();
-        }
 
         if (root.equals("import")) {
             if (args.length == 2) {
@@ -861,10 +791,6 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
                 .toList();
     }
 
-    private void handleMaintenance(CommandSender sender, String label, String[] args) {
-        MaintenanceCommand.handle(plugin, sender, "/" + label + " maintenance",
-                Arrays.copyOfRange(args, 1, args.length));
-    }
 
     private record CommandEntry(String usage, String description) {
     }

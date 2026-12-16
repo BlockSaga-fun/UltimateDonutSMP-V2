@@ -23,11 +23,6 @@ public class KillCommand implements CommandExecutor {
             return true;
         }
 
-        if (plugin.getCombatManager().isInCombat(player.getUniqueId())) {
-            player.sendMessage(ColorUtils.toComponent(plugin.getConfigManager().getConfig()
-                    .getString("COMBAT-MANAGER.BLOCK-MESSAGE", "&cYou can't use this command in combat.")));
-            return true;
-        }
 
         new ConfirmKillMenu(plugin).open(player);
         return true;

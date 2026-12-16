@@ -51,9 +51,7 @@ public class PlayerMoveListener implements Listener {
                         boolean inSpawn = plugin.getAFKManager().isInSpawnCuboid(player);
                         boolean inCuboid = plugin.getCuboidManager().isInAnyCuboid(player);
 
-                        boolean inCombat = plugin.getCombatManager() != null && plugin.getCombatManager().isInCombat(player.getUniqueId());
-
-                        if ((!inSpawn && !inCuboid) || inCombat) {
+                        if (!inSpawn && !inCuboid) {
                             player.setFlying(false);
                             player.setAllowFlight(false);
                             String msg = plugin.getConfigManager().getMessageOrDefault(
@@ -73,12 +71,6 @@ public class PlayerMoveListener implements Listener {
 
         // Reset AFK timer
         plugin.getAFKManager().recordMovement(player.getUniqueId());
-        plugin.getShardManager().recordMovement(
-                player.getUniqueId(),
-                event.getFrom(),
-                event.getTo(),
-                event instanceof PlayerTeleportEvent
-        );
 
         int fromChunkX = event.getFrom().getBlockX() >> 4;
         int fromChunkZ = event.getFrom().getBlockZ() >> 4;

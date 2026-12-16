@@ -283,10 +283,6 @@ final class HideProtocolLibBridge implements HidePacketBridge {
         }
 
         plugin.getSpigotScheduler().runEntity(target, () -> {
-            if (target.isOnline() && plugin.getTablistManager() != null) {
-                plugin.getTablistManager().updateTablistName(target);
-                plugin.getTablistManager().update(target);
-            }
         });
     }
 

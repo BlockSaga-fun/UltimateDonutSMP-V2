@@ -1,4 +1,5 @@
 package com.bx.ultimateDonutSmp2.managers;
+import com.bx.ultimateDonutSmp2.utils.ItemNames;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.dialogs.screens.QuickBuyItemDialog;
@@ -462,25 +463,7 @@ public final class QuickBuyBedrockManager implements Listener {
     }
 
     private String itemLabel(Player player, Material material) {
-        String name = itemName(material);
-        WorthManager worth = plugin.getWorthManager();
-        if (worth == null || !worth.isWorthLoreEnabled()) {
-            return name;
-        }
-        if (player != null
-                && plugin.getPlayerDataManager() != null
-                && !worth.isWorthDisplayEnabledFor(player)) {
-            return name;
-        }
-        String lore = worth.getWorthLoreLine(new ItemStack(material));
-        if (lore == null || lore.isBlank()) {
-            return name;
-        }
-        String plainLore = ColorUtils.strip(lore).trim();
-        if (plainLore.isEmpty()) {
-            return name;
-        }
-        return name + "\n" + plainLore;
+        return itemName(material);
     }
 
     private String enchantLabel(Draft draft, QuickBuyItemDialog.EnchantmentSpec spec) {
@@ -500,8 +483,7 @@ public final class QuickBuyBedrockManager implements Listener {
         if (material == null) {
             return "";
         }
-        WorthManager worth = plugin.getWorthManager();
-        String raw = worth == null ? material.name() : worth.prettifyMaterial(material);
+        String raw = ItemNames.prettify(material);
         String plain = ColorUtils.strip(raw).trim();
         return plain.isEmpty() ? material.name() : plain;
     }

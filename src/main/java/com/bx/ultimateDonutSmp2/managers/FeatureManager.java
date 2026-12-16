@@ -39,7 +39,6 @@ public class FeatureManager {
         BOUNTY("BOUNTY", "bounty", "bounty command and menus.", "TARGET", "BOUNTY"),
         CUBOIDS("CUBOIDS", "cuboids", "cuboid region management and bound region helpers.", "WOODEN_AXE", "CUBOID"),
         AFK("AFK", "afk", "afk command, menus, and afk movement task.", "CLOCK", "AFK"),
-        SHARDS("SHARDS", "shards", "shard balances, shard pay, passive rewards, and shard cuboids.", "AMETHYST_SHARD", "SHARDS"),
         WARPS("WARPS", "warps", "warp commands and warp manager commands.", "ENDER_PEARL", "WARP"),
         TEAMS("TEAMS", "teams", "team command, team homes, and team menus.", "IRON_HELMET", "TEAM"),
         HOMES("HOMES", "homes", "home commands and home menu.", "LIGHT_BLUE_BED", "HOME"),
@@ -47,7 +46,6 @@ public class FeatureManager {
         NIGHT_VISION("NIGHT_VISION", "night vision", "night vision player toggle command.", "GOLDEN_CARROT", "NIGHT-VISION"),
         PHANTOM("PHANTOM", "phantom toggle", "phantom spawning toggle command.", "PHANTOM_MEMBRANE", "PHANTOM"),
         RTP("RTP", "rtp", "random teleport command and rtp menu.", "COMPASS", "RTP"),
-        RTP_ZONE("RTP_ZONE", "rtp zone", "cuboid-triggered rtp countdown zone.", "ENDER_EYE", null),
         SELL("SELL", "sell", "sell commands and sell menus.", "HOPPER", "SELL"),
         WORTH("WORTH", "worth", "worth browser and worth display helpers.", "EMERALD", "SELL"),
         SETTINGS("SETTINGS", "settings", "player settings menu.", "COMPARATOR", "SETTINGS"),
@@ -60,38 +58,22 @@ public class FeatureManager {
         TPA("TPA", "tpa", "teleport request commands and confirm menu.", "ENDER_PEARL", "TPA"),
         TPA_AUTO("TPA_AUTO", "tpa auto", "tpa auto-accept commands.", "REDSTONE_TORCH", "TPAUTO"),
         FIND_PLAYER("FIND_PLAYER", "find player", "staff find player command.", "SPYGLASS", "FINDPLAYER"),
-        CRATES("CRATES", "crates", "crate commands, menus, key-all, and visual effects.", "TRIPWIRE_HOOK", "CRATE"),
         RULES("RULES", "rules", "rules command and rules menu.", "BOOKSHELF", "RULES"),
         RANKS("RANKS", "ranks", "ranks command and ranks menu.", "PLAYER_HEAD", "RANKS"),
         HELP("HELP", "help", "help command and server info menu.", "KNOWLEDGE_BOOK", "HELP"),
-        NETWORK_SERVERS("NETWORK_SERVERS", "network servers", "network server status command and menu.", "NETHER_STAR", "SERVERS"),
-        SCOREBOARD("SCOREBOARD", "scoreboard", "sidebar scoreboard task and display.", "MAP", null),
-        TABLIST("TABLIST", "tablist", "tablist header, footer, and player list names.", "NAME_TAG", null),
         AUCTION_HOUSE("AUCTION_HOUSE", "auction house", "auction house commands, listings, claims, and expiry task.", "GOLD_INGOT", null),
         ORDERS("ORDERS", "orders", "orders board commands, menus, and expiry task.", "WRITABLE_BOOK", null),
         DUELS("DUELS", "duels", "duel commands, queues, arenas, matches, and tasks.", "DIAMOND_SWORD", null),
-        FFA("FFA", "ffa", "ffa commands, arenas, matches, and tasks.", "IRON_SWORD", null),
-        PVP_ARENA("PVP_ARENA", "ranked pvp arena",
-                "ranked pvp arena, kits, elo, levels, and scheduled resets.", "NETHERITE_SWORD", null),
         STAFF_MODE("STAFF_MODE", "staff mode", "staff mode command, hotbar, vanish, and staff tools.", "NETHERITE_CHESTPLATE", null),
         STAFF_CHAT("STAFF_CHAT", "staff chat", "staff chat command and network staff chat.", "ECHO_SHARD", null),
         STAFF_ALERTS("STAFF_ALERTS", "staff alerts", "helpop, reports, and network staff alerts.", "BELL", null),
-        SPAWN_STASH("SPAWN_STASH", "SpawnStash", "Staff bait stash spawning, alerts, and rollback cleanup.", "CHEST", "SPAWN-STASH"),
         FREEZE("FREEZE", "freeze", "freeze command, listeners, and freeze state enforcement.", "PACKED_ICE", null),
         INVSEE("INVSEE", "invsee", "inventory inspection command and sessions.", "CHEST_MINECART", null),
         PROFILE_VIEWER("PROFILE_VIEWER", "profile viewer", "profile viewer command and homes browser.", "PLAYER_HEAD", null),
         PUNISHMENTS("PUNISHMENTS", "punishments", "punishment commands, aliases, and history menus.", "IRON_AXE", null),
-        SPAWNERS("SPAWNERS", "spawners", "managed spawner commands, listeners, and generation.", "SPAWNER", null),
         CLEAR_LAG("CLEAR_LAG", "clearlag", "clearlag command and cleanup task.", "LAVA_BUCKET", null),
-        PORTALS("PORTALS", "portals", "portal triggers, manager command, and portal holograms.", "END_PORTAL_FRAME", null),
-        AMETHYST_TOOLS("AMETHYST_TOOLS", "amethyst tools", "amethyst tool command, listener, and expiry task.", "AMETHYST_SHARD", null),
-        COMBAT("COMBAT", "combat", "combat tagging listener and command blocking.", "SHIELD", null),
         FAST_CRYSTALS("FAST_CRYSTALS", "fast crystals", "fast crystal placement/breaking behavior.", "END_CRYSTAL", null),
-        KEY_ALL("KEY_ALL", "key-all", "automatic crate key-all rewards.", "TRIPWIRE_HOOK", null),
-        LUNAR_RICH_PRESENCE("LUNAR_RICH_PRESENCE", "lunar rich presence", "lunar client rich presence integration.", "ENDER_EYE", null),
-        LUNAR_TEAM_VIEW("LUNAR_TEAM_VIEW", "lunar team view", "lunar teammate overlay integration.", "LEATHER_HELMET", null),
         OPTIMIZATION("OPTIMIZATION", "optimization", "runtime optimization monitor and adaptive task skipping.", "REDSTONE", null),
-        MAINTENANCE("MAINTENANCE", "maintenance", "seamless maintenance system with lobby redirection.", "REDSTONE_LAMP", "MAINTENANCE"),
         HIDE("HIDE", "Hide", "Persistent player identity scrambling and configured disguises.", "NAME_TAG", "HIDE"),
         FRIENDS("FRIENDS", "friends", "player friends/follows system.", "PLAYER_HEAD", "FRIEND"),
         SAFETY("SAFETY", "safety", "safety command and info.", "BOOK", "SAFETY"),
@@ -170,9 +152,6 @@ public class FeatureManager {
 
     public void clearCache() {
         featureCache.clear();
-        if (plugin != null && plugin.getFakePlayerManager() != null) {
-            plugin.getFakePlayerManager().clearCache();
-        }
     }
 
     public DisabledCommandAction getDisabledCommandAction() {
@@ -224,14 +203,9 @@ public class FeatureManager {
             case "afk" -> new Feature[]{Feature.AFK};
             case "tpa", "tpahere", "tpaccept", "tpadeny", "tpacancel" -> new Feature[]{Feature.TPA};
             case "tpauto", "tpahereauto" -> new Feature[]{Feature.TPA, Feature.TPA_AUTO};
-            case "shards", "shardpay", "addshards", "removeshards", "setshards" -> new Feature[]{Feature.SHARDS};
-            case "crate", "crates", "keys" -> new Feature[]{Feature.CRATES};
             case "shop" -> new Feature[]{Feature.SHOP};
-            case "shardshop" -> new Feature[]{Feature.SHOP, Feature.SHARDS};
             case "orders" -> new Feature[]{Feature.ORDERS};
             case "duel", "create", "queue", "draw", "arena" -> new Feature[]{Feature.DUELS};
-            case "ffa", "ffastats", "ffaarena" -> new Feature[]{Feature.FFA};
-            case "pvp" -> new Feature[]{Feature.PVP_ARENA};
             case "auctionhouse" -> new Feature[]{Feature.AUCTION_HOUSE};
             case "enderchest", "ecsee" -> new Feature[]{Feature.ENDER_CHEST};
             case "sell", "sellhand", "sellall", "sellhistory" -> new Feature[]{Feature.SELL};
@@ -244,14 +218,12 @@ public class FeatureManager {
             case "staffmode", "stafflist", "vanish", "fakeplayer" -> new Feature[]{Feature.STAFF_MODE};
             case "staffchat" -> new Feature[]{Feature.STAFF_CHAT};
             case "helpop", "report" -> new Feature[]{Feature.STAFF_ALERTS};
-            case "spawnstash" -> new Feature[]{Feature.SPAWN_STASH};
             case "invsee" -> new Feature[]{Feature.INVSEE};
             case "profileviewer", "seehomes" -> new Feature[]{Feature.PROFILE_VIEWER};
             case "punishments", "ban", "tempban", "mute", "tempmute", "warn", "kick", "blacklist",
                     "unban", "unmute", "unblacklist" -> new Feature[]{Feature.PUNISHMENTS};
             case "bounty" -> new Feature[]{Feature.BOUNTY};
             case "warp", "warpmanager", "setwarp", "delwarp" -> new Feature[]{Feature.WARPS};
-            case "portalmanager" -> new Feature[]{Feature.PORTALS};
             case "nightvision" -> new Feature[]{Feature.NIGHT_VISION};
             case "phantom" -> new Feature[]{Feature.PHANTOM};
             case "findplayer" -> new Feature[]{Feature.FIND_PLAYER};
@@ -260,12 +232,9 @@ public class FeatureManager {
             case "rules" -> new Feature[]{Feature.RULES};
             case "ranks", "rank" -> new Feature[]{Feature.RANKS};
             case "help" -> new Feature[]{Feature.HELP};
-            case "servers" -> new Feature[]{Feature.NETWORK_SERVERS};
-            case "spawner" -> new Feature[]{Feature.SPAWNERS};
             case "clearlag" -> new Feature[]{Feature.CLEAR_LAG};
             case "hide", "disguise" -> new Feature[]{Feature.HIDE};
             case "cuboid" -> new Feature[]{Feature.CUBOIDS};
-            case "amethysttool" -> new Feature[]{Feature.AMETHYST_TOOLS};
             case "friends", "friend" -> new Feature[]{Feature.FRIENDS};
             case "safety" -> new Feature[]{Feature.SAFETY};
             default -> new Feature[0];
@@ -341,35 +310,9 @@ public class FeatureManager {
         plugin.syncCommands();
 
         switch (feature) {
-            case SCOREBOARD -> {
-                if (plugin.getScoreboardManager() != null) {
-                    plugin.getScoreboardManager().updateAll();
-                }
-            }
-            case TABLIST -> {
-                if (plugin.getTablistManager() != null) {
-                    plugin.getTablistManager().updateAll();
-                    plugin.getTablistManager().updateNamesAll();
-                }
-            }
-            case SHARDS -> {
-                if (plugin.getShardManager() != null) {
-                    plugin.getShardManager().reloadSettings();
-                }
-            }
             case VOICE_CHAT -> {
                 if (plugin.getVoiceChatConsentManager() != null) {
                     plugin.getVoiceChatConsentManager().refreshSettings();
-                }
-            }
-            case RTP_ZONE -> {
-                if (plugin.getRtpZoneManager() != null) {
-                    plugin.getRtpZoneManager().reloadSettings();
-                    if (plugin.getServer() != null) {
-                        for (Player player : plugin.getServer().getOnlinePlayers()) {
-                            plugin.getRtpZoneManager().clearState(player);
-                        }
-                    }
                 }
             }
             case RTP -> {
@@ -378,23 +321,6 @@ public class FeatureManager {
                 }
                 if (plugin.getRtpQueueManager() != null) {
                     plugin.getRtpQueueManager().reload();
-                }
-                if (plugin.getRtpZoneManager() != null) {
-                    plugin.getRtpZoneManager().reloadSettings();
-                    if (plugin.getServer() != null) {
-                        for (Player player : plugin.getServer().getOnlinePlayers()) {
-                            plugin.getRtpZoneManager().clearState(player);
-                        }
-                    }
-                }
-            }
-            case CRATES -> {
-                if (plugin.getCrateManager() != null) {
-                    plugin.getCrateManager().reload();
-                    plugin.getCrateManager().clearAllSessions();
-                }
-                if (plugin.getCrateVisualManager() != null) {
-                    plugin.getCrateVisualManager().reload();
                 }
             }
             case ENDER_CHEST -> {
@@ -406,14 +332,6 @@ public class FeatureManager {
                 if (!isEnabled(feature) && plugin.getStaffModeManager() != null) {
                     plugin.getStaffModeManager().shutdown();
                 }
-                if (plugin.getFakePlayerManager() != null) {
-                    plugin.getFakePlayerManager().clearCache();
-                    if (!isEnabled(feature)) {
-                        plugin.getFakePlayerManager().shutdown();
-                    } else {
-                        plugin.getFakePlayerManager().reload();
-                    }
-                }
             }
             case FREEZE -> {
                 if (!isEnabled(feature) && plugin.getFreezeManager() != null) {
@@ -423,11 +341,6 @@ public class FeatureManager {
             case INVSEE -> {
                 if (!isEnabled(feature) && plugin.getInvseeManager() != null) {
                     plugin.getInvseeManager().shutdown();
-                }
-            }
-            case SPAWNERS -> {
-                if (plugin.getSpawnerManager() != null) {
-                    plugin.getSpawnerManager().reload();
                 }
             }
             case AUCTION_HOUSE -> {
@@ -445,60 +358,9 @@ public class FeatureManager {
                     plugin.getDuelManager().reload();
                 }
             }
-            case FFA -> {
-                if (plugin.getFfaManager() != null) {
-                    plugin.getFfaManager().reload();
-                }
-            }
-            case PVP_ARENA -> {
-                if (!isEnabled(feature)) {
-                    if (plugin.getPvpMatchManager() != null) {
-                        plugin.getPvpMatchManager().shutdown();
-                    }
-                    if (plugin.getPvpManager() != null) {
-                        plugin.getPvpManager().shutdown();
-                    }
-                } else {
-                    if (plugin.getPvpManager() != null) {
-                        plugin.getPvpManager().reload();
-                    }
-                    if (plugin.getPvpMatchManager() != null) {
-                        plugin.getPvpMatchManager().reload();
-                    }
-                }
-            }
-            case NETWORK_SERVERS -> {
-                if (plugin.getNetworkStatusManager() != null) {
-                    plugin.getNetworkStatusManager().reload();
-                }
-            }
             case STAFF_CHAT -> {
-                if (plugin.getNetworkStaffChatManager() != null) {
-                    plugin.getNetworkStaffChatManager().reload();
-                }
             }
             case STAFF_ALERTS -> {
-                if (plugin.getNetworkStaffAlertManager() != null) {
-                    plugin.getNetworkStaffAlertManager().reload();
-                }
-            }
-            case SPAWN_STASH -> {
-                if (plugin.getSpawnStashManager() != null) {
-                    if (isEnabled(feature)) {
-                        plugin.getSpawnStashManager().reload();
-                    } else {
-                        plugin.getSpawnStashManager().shutdown();
-                    }
-                }
-            }
-            case LUNAR_RICH_PRESENCE -> {
-                if (!isEnabled(feature) && plugin.getLunarRichPresenceManager() != null) {
-                    plugin.getLunarRichPresenceManager().shutdown();
-                } else if (plugin.getLunarRichPresenceManager() != null) {
-                    plugin.getLunarRichPresenceManager().reload();
-                } else {
-                    plugin.initializeLunarRichPresenceManager();
-                }
             }
             case OPTIMIZATION -> {
                 if (plugin.getOptimizationManager() != null) {

@@ -41,24 +41,11 @@ class ConfigTranslationBaselineTest {
         LOCALIZED_ROOTS.put("AUCTION_HOUSE", "auction-house.yml");
         LOCALIZED_ROOTS.put("ORDERS", "orders.yml");
         LOCALIZED_ROOTS.put("DUELS", "duels.yml");
-        LOCALIZED_ROOTS.put("FFA", "ffa.yml");
-        LOCALIZED_ROOTS.put("CRATES", "crates.yml");
-        LOCALIZED_ROOTS.put("SPAWNERS", "spawners.yml");
-        LOCALIZED_ROOTS.put("SPAWN_STASH", "spawn-stash.yml");
-        LOCALIZED_ROOTS.put("NETWORK", "network.yml");
         LOCALIZED_ROOTS.put("STAFF_MODE", "staff-mode.yml");
         LOCALIZED_ROOTS.put("SERVER_WIPE", "server-wipe.yml");
         LOCALIZED_ROOTS.put("WORTH", "worth.yml");
     }
 
-    private static final List<String> MAINTENANCE_MESSAGES = List.of(
-            "MAINTENANCE.MESSAGES.ENTERING",
-            "MAINTENANCE.MESSAGES.BYPASS_JOIN",
-            "MAINTENANCE.MESSAGES.NOT_ALLOWED",
-            "MAINTENANCE.MESSAGES.KICK_FALLBACK",
-            "MAINTENANCE.MESSAGES.RECONNECTING_TITLE",
-            "MAINTENANCE.MESSAGES.RECONNECTING_SUBTITLE"
-    );
 
     private static YamlConfiguration resource(String name) {
         return YamlConfiguration.loadConfiguration(new File("src/main/resources/" + name));
@@ -97,20 +84,6 @@ class ConfigTranslationBaselineTest {
                 "these keys differ from their feature yml, so no translation of them is ever applied");
     }
 
-    @Test
-    void theMaintenanceMessagesAreCoveredByThatCheck() {
-        YamlConfiguration network = resource("network.yml");
-        ConfigurationSection catalogue = catalogue("NETWORK");
-
-        // #392 shipped this block with two words capitalised differently from the catalogue, which
-        // stopped ENTERING and NOT_ALLOWED translating. Naming the paths keeps the sweep above from
-        // quietly skipping them if either file is restructured.
-        for (String path : MAINTENANCE_MESSAGES) {
-            assertTrue(network.isString(path), path + " is missing from network.yml");
-            assertTrue(catalogue.isString(path), path + " is missing from CONFIG.NETWORK in en_US.yml");
-            assertEquals(network.getString(path), catalogue.getString(path), path + " drifted");
-        }
-    }
 
     @Test
     void technicalValuesStayOutOfTheCatalogueEntirely() {

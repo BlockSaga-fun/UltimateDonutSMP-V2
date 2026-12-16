@@ -77,11 +77,9 @@ class UdsV1ImporterTest {
         target.set("ONLY-IN-V2", "keep");
 
         int changed = UdsV1Importer.overlayMatchingKeys(source, target);
-        assertTrue(changed >= 4);
+        assertTrue(changed >= 2);
         assertEquals(4, target.getInt("SHARDS.AMOUNT"));
         assertEquals(9, target.getInt("HOME-DEFAULT"));
-        assertTrue(target.getBoolean("SHARDS.CUBOIDS.REGIONS.nether.ENABLED"));
-        assertTrue(target.getBoolean("CRATES.mythic.ENABLED"));
         assertTrue(target.getBoolean("CRATES.common.ENABLED"));
         assertEquals("keep", target.getString("ONLY-IN-V2"));
         assertFalse(target.isSet("ONLY-IN-V1"));

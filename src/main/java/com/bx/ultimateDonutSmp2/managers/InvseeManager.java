@@ -726,7 +726,6 @@ public class InvseeManager {
         targetInventory.setBoots(armorContents[3]);
         targetInventory.setItemInOffHand(sanitizeForTarget(inventory.getItem(getOffhandSlot())));
 
-        plugin.getWorthManager().syncWorthDisplay(target);
         target.updateInventory();
         syncSessionsForTarget(session.getTargetUuid());
     }
@@ -907,11 +906,11 @@ public class InvseeManager {
     }
 
     private ItemStack sanitizeForView(ItemStack item) {
-        return cloneItem(plugin.getWorthManager().stripWorthDisplay(item));
+        return cloneItem(item);
     }
 
     private ItemStack sanitizeForTarget(ItemStack item) {
-        return cloneItem(plugin.getWorthManager().stripWorthDisplay(item));
+        return cloneItem(item);
     }
 
     private void deny(InventoryClickEvent event) {

@@ -1,8 +1,8 @@
 package com.bx.ultimateDonutSmp2.menus;
+import com.bx.ultimateDonutSmp2.managers.PlayerSkinManager;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
 import com.bx.ultimateDonutSmp2.managers.BountyManager;
-import com.bx.ultimateDonutSmp2.managers.TablistManager;
 import com.bx.ultimateDonutSmp2.utils.ColorUtils;
 import com.bx.ultimateDonutSmp2.utils.ItemUtils;
 import com.bx.ultimateDonutSmp2.utils.SoundUtils;
@@ -111,7 +111,7 @@ public class BountyConfirmMenu extends BaseMenu {
         meta.setOwningPlayer(target);
 
         if (plugin.getPlayerSkinManager() != null) {
-            TablistManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, targetName);
+            PlayerSkinManager.SkinTexture texture = plugin.getPlayerSkinManager().resolveSkinTexture(targetUuid, targetName);
             if (texture != null && texture.isValid()) {
                 ItemUtils.applyTextureToSkullMeta(meta, texture.value());
             } else {

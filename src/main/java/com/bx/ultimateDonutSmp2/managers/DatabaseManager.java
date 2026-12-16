@@ -594,6 +594,69 @@ public class DatabaseManager {
             "  PRIMARY KEY (player_uuid, slot)" +
             ")"
         );
+        execute(
+            "CREATE TABLE IF NOT EXISTS server_wipe_commits (" +
+            "  wipe_id TEXT PRIMARY KEY," +
+            "  committed_at INTEGER NOT NULL" +
+            ")"
+        );
+        execute(
+            "CREATE TABLE IF NOT EXISTS hide_states (" +
+            "  player_uuid TEXT PRIMARY KEY," +
+            "  real_name_snapshot TEXT NOT NULL," +
+            "  mode TEXT NOT NULL," +
+            "  alias TEXT NOT NULL," +
+            "  alias_normalized TEXT NOT NULL UNIQUE," +
+            "  skin_key TEXT," +
+            "  skin_username TEXT," +
+            "  texture_value TEXT," +
+            "  texture_signature TEXT," +
+            "  created_at INTEGER NOT NULL," +
+            "  updated_at INTEGER NOT NULL" +
+            ")"
+        );
+        execute("CREATE INDEX IF NOT EXISTS idx_hide_states_alias ON hide_states(alias_normalized)");
+        execute(
+            "CREATE TABLE IF NOT EXISTS duel_pending_returns (" +
+            "  uuid VARCHAR(36) NOT NULL PRIMARY KEY," +
+            "  world_name VARCHAR(128) NOT NULL," +
+            "  x DOUBLE NOT NULL," +
+            "  y DOUBLE NOT NULL," +
+            "  z DOUBLE NOT NULL," +
+            "  yaw FLOAT NOT NULL," +
+            "  pitch FLOAT NOT NULL," +
+            "  timestamp BIGINT NOT NULL" +
+            ")"
+        );
+        execute(
+            "CREATE TABLE IF NOT EXISTS player_logs (" +
+            "  id INTEGER PRIMARY KEY AUTOINCREMENT," +
+            "  player_uuid TEXT NOT NULL," +
+            "  player_name TEXT NOT NULL," +
+            "  category TEXT NOT NULL," +
+            "  log_type TEXT NOT NULL," +
+            "  details TEXT NOT NULL," +
+            "  timestamp INTEGER NOT NULL" +
+            ")"
+        );
+        execute(
+            "CREATE TABLE IF NOT EXISTS sell_summary_items (" +
+            "  item_name TEXT PRIMARY KEY," +
+            "  total_amount INTEGER DEFAULT 0," +
+            "  total_revenue REAL DEFAULT 0," +
+            "  sell_count INTEGER DEFAULT 0" +
+            ")"
+        );
+        execute(
+            "CREATE TABLE IF NOT EXISTS sell_summary_players (" +
+            "  player_uuid TEXT PRIMARY KEY," +
+            "  total_earned REAL DEFAULT 0," +
+            "  total_amount INTEGER DEFAULT 0," +
+            "  sell_count INTEGER DEFAULT 0" +
+            ")"
+        );
+        execute("CREATE INDEX IF NOT EXISTS idx_player_logs_uuid_time ON player_logs(player_uuid, timestamp)");
+        execute("CREATE INDEX IF NOT EXISTS idx_player_logs_type_time ON player_logs(log_type, timestamp)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_player ON sell_history(player_uuid)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_timestamp ON sell_history(timestamp)");
         execute("CREATE INDEX IF NOT EXISTS idx_sell_history_item ON sell_history(item_name)");

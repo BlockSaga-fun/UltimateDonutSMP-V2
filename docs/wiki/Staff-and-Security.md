@@ -66,7 +66,7 @@ Staff chat and staff alerts are network features rather than local ones. `/staff
 
 Redis is what makes these cross-server, and it is configured in [database.yml](Config-database.yml) under `REDIS`, not in `network.yml`. With Redis disabled the features still work, but only on the local server: `SEND_LOCAL_FALLBACK_ON_REDIS_ERROR` controls whether a staff chat message that could not be published still reaches local staff and warns the sender.
 
-`network.yml` also carries the message formats, the maximum message and reason lengths, the local server ID and display name used in those formats, the `NETWORK-STATUS` monitoring block behind `/servers`, and the `MAINTENANCE` block behind `/maintenance`. See [network.yml](Config-network.yml).
+`network.yml` also carries the message formats, the maximum message and reason lengths, the local server ID and display name used in those formats, the `NETWORK-STATUS` monitoring block behind `/servers`, and the `MAINTENANCE` block behind `/maintenance`. See network.yml.
 
 ---
 
@@ -143,7 +143,7 @@ Runtime permissions are fixed constants in the manager:
 
 Each entry under `TYPES` is a list of block offsets, so a stash can include spawners with a `SPAWNER_TYPE`, chests and shulker boxes with `CONTAINER_ITEMS`, and signs with `SIGN_LINES`. `SETTINGS` controls how long a stash lives (`DEFAULT_TTL_SECONDS`, default 900, overridable per type), how close a player must be to trigger an alert (`DEFAULT_ALERT_RADIUS`), the alert cooldown, whether existing blocks are overwritten and restored, whether the stash blocks are protected from breaking, whether spawners can be claimed on break, and a `MAX_BLOCKS_PER_STASH` ceiling. Stashes are rolled back when they expire, when removed, and — with `ROLLBACK_ON_RELOAD` — on reload.
 
-Alerts go to `ultimatedonutsmp2.staff.spawnstash.alert`, `ultimatedonutsmp2.staff.spawnstash.bypass` exempts a player from triggering them, and `ultimatedonutsmp2.admin.spawnstash` covers administration. See [spawn-stash.yml](Config-spawn-stash.yml).
+Alerts go to `ultimatedonutsmp2.staff.spawnstash.alert`, `ultimatedonutsmp2.staff.spawnstash.bypass` exempts a player from triggering them, and `ultimatedonutsmp2.admin.spawnstash` covers administration. See spawn-stash.yml.
 
 ### Fake players (`staff-mode.yml`, `FAKE-PLAYER`)
 
@@ -193,7 +193,7 @@ Only messages that actually reach chat are stored, so anything a mute, the filte
 
 ## Discord Webhooks (`discord.yml`)
 
-`DiscordWebhookManager` posts staff-relevant events to Discord webhook URLs over plain HTTP; there is no JDA dependency and no bot to run. Templates support `%player%`, `%uuid%`, `%staff%`, `%reason%`, `%duration%`, `%date%`, `%id%`, `%server%`, `%scope%` and `%type%`. With no URL configured the manager is a silent no-op. See [discord.yml](Config-discord.yml).
+`DiscordWebhookManager` posts staff-relevant events to Discord webhook URLs over plain HTTP; there is no JDA dependency and no bot to run. Templates support `%player%`, `%uuid%`, `%staff%`, `%reason%`, `%duration%`, `%date%`, `%id%`, `%server%`, `%scope%` and `%type%`. With no URL configured the manager is a silent no-op. See discord.yml.
 
 ---
 

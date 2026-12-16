@@ -781,8 +781,7 @@ key, type, and shipped default. `plugin.yml` is not listed — edit commands thr
 - Dialog screens need a **Java client 1.21.6 or newer**. 1.21.5 and older render a broken UI.
   See [Dialog API & older clients](Dialog-API-and-Older-Clients).
 - New keys from an update are merged in. Your old file is copied to `config-backups/`.
-  Crates you defined, plus `pvp.yml` `ARENA`/`KITS` and the arena blocks in `duels.yml` /
-  `ffa.yml`, are never overwritten.
+  The arena blocks in `duels.yml` are never overwritten.
 - If a file is marked **translated**, change wording in `languages/<locale>.yml` and leave
   this file for layout and numbers. See [Localization & Messages](Localization-and-Messages).
 
@@ -791,14 +790,12 @@ key, type, and shipped default. `plugin.yml` is not listed — edit commands thr
 | \u2026 | Open |
 | :--- | :--- |
 | Change language, features, chat, combat, teleports | [config.yml](Config-config.yml) |
-| Switch storage, or join servers with Redis | [database.yml](Config-database.yml), [network.yml](Config-network.yml) |
+| Switch storage | [database.yml](Config-database.yml) |
 | Change sell prices | [worth.yml](Config-worth.yml) |
-| Change the shop / shard shop | [shop.yml](Config-shop.yml) |
+| Change the shop | [shop.yml](Config-shop.yml) |
 | Move a menu button | [menus.yml](Config-menus.yml) |
-| Set up crates or spawners | [crates.yml](Config-crates.yml), [spawners.yml](Config-spawners.yml) |
-| Set up ranked PvP, duels, or FFA | [pvp.yml](Config-pvp.yml), [duels.yml](Config-duels.yml), [ffa.yml](Config-ffa.yml) |
+| Set up duels | [duels.yml](Config-duels.yml) |
 | Change staff tools or punishments | [staff-mode.yml](Config-staff-mode.yml), [offenses.yml](Config-offenses.yml) |
-| Change the sidebar | [scoreboard.yml](Config-scoreboard.yml) |
 | Change a sound | [sounds.yml](Config-sounds.yml) |
 
 ## Every file
@@ -812,36 +809,26 @@ key, type, and shipped default. `plugin.yml` is not listed — edit commands thr
 
 
 BLURBS = {
-    'amethyst-tools.yml': 'Timed Drill, Chopper, and other premium tools',
     'anvil-moderation.yml': 'Block slurs and ads in anvil renames',
     'auction-house.yml': 'Rules for `/ah` listings, claims, and bots',
-    'config.yml': 'Language, features, chat, combat, teleports, shards',
-    'crates.yml': 'Crate keys, animations, and weighted rewards',
-    'database.yml': 'SQLite / MySQL / MongoDB, plus optional Redis',
+    'config.yml': 'Language, features, chat, teleports, and performance',
+    'database.yml': 'SQLite / MySQL / MongoDB',
     'death-messages.yml': 'Wording for custom death messages',
     'dialog.yml': 'Native 1.21.6+ dialog screens (pay, homes, pause)',
-    'discord.yml': 'Punishment and staff webhooks (no bot)',
-    'duels.yml': '1v1 queue, arenas, rollback, cross-server',
-    'enchantments.yml': 'Orders enchantment-picker layout',
+    'duels.yml': '1v1 queue, arenas, and rollback',
     'ender-chest.yml': 'Network ender chest size and `/ecsee`',
-    'ffa.yml': 'Instanced FFA rollback and player state',
     'filter.yml': 'Item categories for AH / Orders browse buttons',
     'freeze.yml': 'What a frozen player can still do',
     'hide.yml': 'Scramble names and `/disguise` skins',
     'invsee.yml': 'Staff inventory inspector layout',
     'menus.yml': 'Every chest GUI layout',
-    'network.yml': 'This server\'s name, `/servers`, maintenance',
     'offenses.yml': 'Preset `/offend` punishments and wipe flag',
     'orders.yml': 'Buy-order board, matching, Bedrock forms',
-    'pvp.yml': 'Ranked arena, Elo, kits, schematic reset',
     'rtp.yml': 'Random teleport worlds, cache, and queue',
-    'scoreboard.yml': 'Sidebar layouts (MODERN / LEGACY)',
     'server-wipe.yml': 'Season reset worlds and confirmation token',
-    'shop.yml': 'Quick Buy + shard shop',
+    'shop.yml': 'Quick Buy prices, icons, and layout',
     'sounds.yml': 'Every sound the plugin plays',
-    'spawn-stash.yml': 'Staff bait chests and alerts',
-    'spawners.yml': 'Stacked spawners that store drops',
-    'staff-mode.yml': 'Staff hotbar, vanish, fake players',
+    'staff-mode.yml': 'Staff hotbar and vanish',
     'worth.yml': 'Sell prices and worth tooltips',
 }
 

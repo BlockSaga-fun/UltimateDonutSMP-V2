@@ -9,7 +9,7 @@ lookups otherwise.
 Access is split across several permissions rather than one: `ultimatedonutsmp2.hide.scramble`,
 `.disguise`, `.admin` and `.bypass` (the last letting staff see through other players'
 disguises). The `hide` PlaceholderAPI expansion exposes the current alias and mode for use
-in chat and tab list formats.
+in chat formats.
 
 | | |
 | :--- | :--- |

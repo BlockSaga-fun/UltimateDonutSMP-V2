@@ -1,7 +1,7 @@
 # Ranked PvP Arena
 
 One permanent map. Elo, an LT/HT ladder, kits, and an optional schematic reset.
-Ships **off**. Command: `/pvp`. File: [pvp.yml](Config-pvp.yml).
+Ships **off**. Command: `/pvp`. File: pvp.yml.
 
 This is not [instanced FFA](Duels-and-FFA). FFA copies a map and throws it away. Here the
 rating carries over; the blocks stay.
@@ -325,5 +325,5 @@ it.
 | `/pvp history [player]` | Browse ranked match history |
 | `/pvp sync` | Get a one-time code to link a Discord account |
 
-See [Config-pvp.yml](Config-pvp.yml) for every option, and
+See Config-pvp.yml for every option, and
 [Placeholders & Integrations](Placeholders-and-Integrations) for the `%pvp_*%` catalog.

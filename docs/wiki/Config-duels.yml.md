@@ -3,11 +3,11 @@
 Runs the 1v1 duel system: the queue players join, the arenas matches are played in, the
 countdown and result titles, and the rollback that restores an arena afterwards.
 
-`MAP_SOURCES` is the piece that decides how arenas are produced — duels run in managed
-worlds so that damage from one match never leaks into the next. `CROSS_SERVER` lets a
-queue span several backend servers, which requires Redis to be enabled in `database.yml`.
-`COMMAND_BLOCK` is the list of commands players may not run mid-match, and is your main
-defence against someone escaping a losing duel.
+`GUI.CREATE.ITEMS` holds the item titles and lores for challenge maps, targets, and
+privacy mode toggles. `MAP_SOURCES` is the piece that decides how arenas are produced —
+duels run in managed worlds so that damage from one match never leaks into the next. `COMMAND_BLOCK` is the list
+of commands players may not run mid-match, and is your main defence against someone escaping
+a losing duel.
 
 | | |
 | :--- | :--- |
@@ -20,7 +20,7 @@ defence against someone escaping a losing duel.
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`SETTINGS`](#section-settings) | section | 9 keys |
+| [`SETTINGS`](#section-settings) | section | 13 keys |
 | [`START-COUNTDOWN`](#section-start-countdown) | section | 5 keys |
 | [`RESULT-TITLES`](#section-result-titles) | section | 3 keys |
 | [`COMMAND_BLOCK`](#section-command-block) | section | 4 keys |
@@ -28,7 +28,8 @@ defence against someone escaping a losing duel.
 | [`MAP_SOURCES`](#section-map-sources) | section | 2 keys |
 | [`CROSS_SERVER`](#section-cross-server) | section | 9 keys |
 | [`ARENA_SETTINGS`](#section-arena-settings) | section | 0 keys |
-| [`GUI`](#section-gui) | section | 3 keys |
+| [`GUI`](#section-gui) | section | 5 keys |
+| [`MESSAGES`](#section-messages) | section | 70 keys |
 
 ---
 
@@ -49,6 +50,10 @@ General duel settings
 | `SETTINGS.WINNER_RETURN_DELAY_SECONDS` | `integer` | Any integer | `3` | Delay before returning winner (in seconds) |
 | `SETTINGS.ROLLBACK_PADDING_HORIZONTAL` | `integer` | Any integer | `8` | Extra horizontal padding blocks preserved around duel arena during arena rollback |
 | `SETTINGS.ROLLBACK_PADDING_VERTICAL` | `integer` | Any integer | `6` | Extra vertical padding blocks preserved around duel arena during arena rollback |
+| `SETTINGS.ROLLBACK_CHUNK_WORKERS` | `integer` | Any integer | `4` | Number of chunk workers used when saving/restoring an arena (min 1). Higher = faster reset but more load on the server. |
+| `SETTINGS.ROLLBACK_BLOCKS_PER_TICK` | `integer` | Any integer | `4096` | Max blocks each worker restores per tick (lower = less lag, slower reset) |
+| `SETTINGS.ROLLBACK_TICK_INTERVAL` | `integer` | Any integer | `1` | Ticks between each slice of a chunk reset |
+| `SETTINGS.ROLLBACK_TIMEOUT_SECONDS` | `integer` | Any integer | `120` | Safety: if a reset takes longer than this, the arena is released anyway |
 
 <details>
 <summary>Default <code>SETTINGS</code> block as shipped</summary>
@@ -74,6 +79,15 @@ SETTINGS:
   ROLLBACK_PADDING_HORIZONTAL: 8
   # Extra vertical padding blocks preserved around duel arena during arena rollback
   ROLLBACK_PADDING_VERTICAL: 6
+  # Number of chunk workers used when saving/restoring an arena (min 1).
+  # Higher = faster reset but more load on the server.
+  ROLLBACK_CHUNK_WORKERS: 4
+  # Max blocks each worker restores per tick (lower = less lag, slower reset)
+  ROLLBACK_BLOCKS_PER_TICK: 4096
+  # Ticks between each slice of a chunk reset
+  ROLLBACK_TICK_INTERVAL: 1
+  # Safety: if a reset takes longer than this, the arena is released anyway
+  ROLLBACK_TIMEOUT_SECONDS: 120
 ```
 
 </details>
@@ -519,55 +533,53 @@ ARENA_SETTINGS: {}
 
 GUI Inventory Titles and Sizes
 
-### `GUI.QUEUE`
+### Entry schema (5 entries)
 
-#### Options
+Each entry under `GUI` is keyed by a name you choose, and every entry accepts the same options:
 
-| Option path | Type | Accepted values | Default | What it does |
+### Shipped entries
+
+| Entry key | `TITLE` |
+| :--- | :--- |
+| `QUEUE` | `&8Casual Queue` |
+| `QUEUE_MAP_SELECT` | `&8Select duel map` |
+| `CREATE` | `&8Create Duel -&gt; {player}` |
+| `CLAIMS` | `&8Duel Claims` |
+| `CLAIM_PREVIEW` | `&8duel loot preview` |
+
+| Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.QUEUE.TITLE` | `string` | Any text | `&8Casual Queue` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `GUI.QUEUE.SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `GUI.QUEUE.ITEMS` | `section` | Configuration keys | - | Item titles and lore for queue actions, stats, and map selection. |
+| `ITEMS` | `section` | — | Required | Options for items, listed below. |
+| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SIZE` | `integer` | Any integer | Optional (4/5) | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `ITEMS_PER_PAGE` | `integer` | Any integer | Optional (1/5) | Items per page. |
 
-### `GUI.QUEUE_MAP_SELECT`
+#### `GUI.<entry>.ITEMS`
 
-#### Options
+#### `GUI.<entry>.ITEMS` — one block per key
 
-| Option path | Type | Accepted values | Default | What it does |
+Keys under `GUI.<entry>.ITEMS` are identifiers rather than fixed options; every one of them takes the same block described below. The shipped file defines 27:
+
+`BACK`, `BACK_ARROW`, `BACK_BARRIER`, `CLAIMS`, `CLAIM_ALL`, `CLAIM_ENTRY`, `CLAIM_NOT_FOUND`, `CLICK_TO_SELECT_LORE`, `CLOSE`, `CURRENTLY_SELECTED_LORE`, `DELETE_CLAIM`, `JOIN_QUEUE`, `LEAVE_QUEUE`, `MAP_OPTION`, `NEXT_PAGE`, `NO_CLAIMS`, `NO_MAPS`, `PREVIOUS_PAGE`, `PRIVACY_BUTTON`, `REFRESH`, `SELECTED_PREFIX`, `SELECT_MAP`, `STATS`, `SUMMARY`, `TARGET_HEAD`, `TARGET_OFFLINE`, `UNSELECTED_PREFIX`
+
+| Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `GUI.QUEUE_MAP_SELECT.TITLE` | `string` | Any text | `&8Select duel map` | Title of the queue map selector menu. |
-| `GUI.QUEUE_MAP_SELECT.ITEMS` | `section` | Configuration keys | - | Item titles and lores for selecting duel maps and queue back buttons. |
-
-### `GUI.CREATE`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `GUI.CREATE.TITLE` | `string` | Any text | `&8Create Duel -&gt; {player}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `GUI.CREATE.SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `GUI.CREATE.ITEMS` | `section` | Configuration keys | - | Item titles and lores for challenge maps, targets, and privacy mode toggles. |
-
-### `GUI.CLAIMS`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `GUI.CLAIMS.TITLE` | `string` | Any text | `&8Duel Claims` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `GUI.CLAIMS.SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `GUI.CLAIMS.ITEMS_PER_PAGE` | `integer` | Any integer `1-45` | `45` | Items per page. |
-| `GUI.CLAIMS.ITEMS` | `section` | Configuration keys | - | Item titles and lores for pagination, refresh, and claim entries. |
-
-### `GUI.CLAIM_PREVIEW`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `GUI.CLAIM_PREVIEW.TITLE` | `string` | Any text | `&8duel loot preview` | Title of the single claim package preview menu. |
-| `GUI.CLAIM_PREVIEW.SIZE` | `integer` | `9`, `18`, `27`, `36`, `45`, `54` | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `GUI.CLAIM_PREVIEW.ITEMS` | `section` | Configuration keys | - | Item titles and lores for claiming all items or deleting the package. |
+| `NAME` | `string` | Any text | Required | Display name shown to players. |
+| `LORE` | `list` | A list of values | Optional (16/28) | Tooltip lines under the item name. |
+| `LORE_CLICK` | `string` | Any text | Optional (2/28) | Lore click. |
+| `LORE_SELECTED` | `string` | Any text | Optional (2/28) | Lore selected. |
+| `LORE_DEFAULT_DESC` | `string` | Any text | Optional (1/28) | Lore default desc. |
+| `LORE_DEFAULT_MODE` | `string` | Any text | Optional (1/28) | Lore default mode. |
+| `LORE_ENABLE_VANILLA` | `string` | Any text | Optional (1/28) | Lore enable vanilla. |
+| `LORE_FLAT_DESC` | `string` | Any text | Optional (1/28) | Lore flat desc. |
+| `LORE_FLAT_MODE` | `string` | Any text | Optional (1/28) | Lore flat mode. |
+| `LORE_FRIENDS` | `string` | Any text | Optional (1/28) | Lore friends. |
+| `LORE_INVITE` | `string` | Any text | Optional (1/28) | Lore invite. |
+| `LORE_NONE` | `string` | Any text | Optional (1/28) | Lore none. |
+| `LORE_QUEUED` | `string` | Any text | Optional (1/28) | Lore queued. |
+| `LORE_STATIC_DESC` | `string` | Any text | Optional (1/28) | Lore static desc. |
+| `LORE_STATIC_MAP` | `string` | Any text | Optional (1/28) | Lore static map. |
+| `LORE_VANILLA_DISABLED` | `string` | Any text | Optional (1/28) | Lore vanilla disabled. |
 
 <details>
 <summary>Default <code>GUI</code> block as shipped</summary>
@@ -621,103 +633,7 @@ GUI:
       CLOSE:
         NAME: '&cclose'
   QUEUE_MAP_SELECT:
-    TITLE: '&8Select duel map'
-    ITEMS:
-      SELECTED_PREFIX: '&a'
-      UNSELECTED_PREFIX: '&e'
-      CURRENTLY_SELECTED_LORE: '&aCurrently selected.'
-      CLICK_TO_SELECT_LORE: '&eClick to select.'
-      NO_MAPS:
-        NAME: '&cNo queue maps available'
-        LORE:
-          - '&7Configure queue arenas or enable random biomes.'
-      BACK:
-        NAME: '&eBack'
-        LORE:
-          - '&7Return to queue menu.'
-      CLOSE:
-        NAME: '&cClose'
-  CREATE:
-    TITLE: '&8Create Duel -> {player}'
-    SIZE: 27
-    ITEMS:
-      TARGET_OFFLINE:
-        NAME: '&ctarget offline'
-        LORE:
-          - '&7this player is no longer online.'
-      NO_MAPS:
-        NAME: '&cno duel maps available'
-        LORE:
-          - '&7configure arenas or enable random biomes.'
-      MAP_OPTION:
-        NAME: '&a{map}'
-        LORE:
-          - '&7privacy: &f{privacy}'
-          - '&7target: &f{target}'
-          - '&7{description}'
-          - '&eclick to send challenge.'
-      TARGET_HEAD:
-        NAME: '&etarget: &f{target}'
-        LORE:
-          - '&7choose a map to send a duel request.'
-      PRIVACY_BUTTON:
-        NAME: '&bprivacy: &f{privacy}'
-        LORE_FRIENDS: '&7only same-team members can accept this duel.'
-        LORE_INVITE: '&7direct invite duel.'
-      CLOSE:
-        NAME: '&cclose'
-  CLAIMS:
-    TITLE: '&8Duel Claims'
-    SIZE: 54
-    ITEMS_PER_PAGE: 45
-    ITEMS:
-      PREVIOUS_PAGE:
-        NAME: '&aprevious page'
-      REFRESH:
-        NAME: '&erefresh'
-      NEXT_PAGE:
-        NAME: '&anext page'
-      BACK:
-        NAME: '&cback'
-      NO_CLAIMS:
-        NAME: '&cno pending claims'
-        LORE:
-          - '&7loot from duel wins will show up here.'
-      CLAIM_ENTRY:
-        NAME: '&eloot from &f{player}'
-        LORE:
-          - '&7match: &f#{match_id}'
-          - '&7stored items: &f{count}'
-          - '&7click to preview this loot package.'
-          - '&8delete is available inside the preview.'
-  CLAIM_PREVIEW:
-    TITLE: '&8duel loot preview'
-    SIZE: 54
-    ITEMS:
-      CLAIM_NOT_FOUND:
-        NAME: '&cclaim not found'
-        LORE:
-          - '&7this duel loot package no longer exists.'
-      BACK_ARROW:
-        NAME: '&aback'
-      BACK_BARRIER:
-        NAME: '&cback'
-      SUMMARY:
-        NAME: '&eloot summary'
-        LORE:
-          - '&7defeated player: &f{player}'
-          - '&7match: &f#{match_id}'
-          - '&7stored items: &f{count}'
-      CLAIM_ALL:
-        NAME: '&aclaim all'
-        LORE:
-          - '&7move all fitting items into your inventory.'
-          - '&7if some do not fit, they stay in claims.'
-      DELETE_CLAIM:
-        NAME: '&cdelete claim'
-        LORE:
-          - '&7delete this entire loot package.'
-          - '&7this action cannot be undone.'
+# ... section continues, see the file on disk for the full block
 ```
 
 </details>
@@ -728,14 +644,34 @@ GUI:
 
 Duel system feedback and notification messages
 
-### `MESSAGES`
+### Values (70 entries)
 
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `MESSAGES.PREFIX` | `string` | Any string | `''` | Optional prefix prepended to all duel chat messages. |
-| `MESSAGES.*` | `string` | Any string with color codes and placeholders | Various | Chat feedback strings for queues, requests, matches, claims, and arena validation. |
+| Key | Value | Key | Value | Key | Value |
+| :--- | ---: | :--- | ---: | :--- | ---: |
+| `PREFIX` | `''` | `DISABLED` | `&cduels are currently disabled.` | `NO_PERMISSION_RELOAD` | `&cyou do not have permission to reload …` |
+| `RELOAD_SUCCESS` | `&aduels config reloaded.` | `PLAYER_NOT_ONLINE` | `&cthat player is not online.` | `USAGE_INVITE` | `&cusage: /create invite &lt;player&gt; [map]` |
+| `USAGE_FRIENDS` | `&cusage: /create friends &lt;player&gt; [map]` | `QUEUE_JOINED` | `&ajoined the casual duel queue.` | `QUEUE_LEFT` | `&eyou left the casual duel queue.` |
+| `QUEUE_ALREADY_IN` | `&cyou are already in the queue.` | `QUEUE_ALREADY_IN_CASUAL` | `&eyou are already in the casual duel qu…` | `PREPARING_CANCELLED` | `&eyour preparing duel has been cancelle…` |
+| `PENDING_CLEARED` | `&eyour pending duel request was cleared.` | `OUTGOING_CANCELLED` | `&eyour outgoing duel request was cancel…` | `NOT_IN_DUEL_OR_QUEUE` | `&cyou are not in a duel or queue.` |
+| `DRAW_ONLY_ACTIVE` | `&cyou can only request a draw during an…` | `DRAW_OPPONENT_OFFLINE` | `&cyour opponent is no longer online.` | `DRAW_SENT` | `&edraw request sent to &f{player}&e.` |
+| `DRAW_RECEIVED` | `&e{player} &fhas requested a draw. use …` | `DRAW_ALREADY_REQUESTED` | `&eyou already requested a draw.` | `DRAW_EXPIRED` | `&cyour draw request expired.` |
+| `DEFEATED_PLAYER` | `&ayou defeated &f{player}&a.` | `LOST_DUEL` | `&cyou lost the duel against &f{player}&…` | `MOVED_OUT_OF_ARENA` | `&eyou were moved out of duel arena &f{a…` |
+| `DUEL_STARTED` | `&aduel started against &f{player}&a.` | `LOOT_SENT_TO_CLAIMS` | `&eloot from &f{player} &ehas been sent …` | `PREPARING_BIOME` | `&epreparing duel biome arena...` |
+| `CANCELLED_PLAYER_LEFT` | `&cduel cancelled because one player lef…` | `CANCELLED_PLAYER_UNAVAILABLE` | `&cduel cancelled because one player is …` | `NO_BIOME_ARENA` | `&cno duel biome arena is available righ…` |
+| `UNSAFE_ITEMS` | `&cthe duel could not start because your…` | `COULD_NOT_START` | `&ccould not start the duel right now.` | `DUEL_FOUND` | `&aduel found against &f{player}&a on ar…` |
+| `ALREADY_IN_DUEL` | `&cyou are already in a duel.` | `ARENA_PREPARING` | `&cyour duel arena is preparing.` | `ALREADY_HAVE_REQUEST` | `&cyou already have a pending duel reque…` |
+| `CANNOT_USE_FFA` | `&cyou cannot use duels while inside the…` | `FRIENDS_SAME_TEAM` | `&cfriends-only duels require both playe…` | `FRIENDS_ONLY_TEAM` | `&cfriends-only duels can only target me…` |
+| `CROSS_SERVER_PREPARING` | `&across-server duel found. preparing ma…` | `CROSS_SERVER_TRANSFERRING` | `&across-server duel found. transferring…` | `CROSS_SERVER_NO_ARENA` | `&ccross-server duel could not start bec…` |
+| `REQUEST_EXPIRED_TO` | `&cyour duel request to &f{player} &cexp…` | `REQUEST_EXPIRED_FROM` | `&cyour duel request from &f{player} &ce…` | `REQUEST_CLEARED` | `&cyour duel request was cleared.` |
+| `REQUEST_CANCELLED` | `&cthat duel request was cancelled.` | `REQUEST_SENT` | `&asent a duel request to &f{player}&a.` | `CHALLENGE_RECEIVED` | `&e{player} &fhas challenged you to a du…` |
+| `CHALLENGE_INSTRUCTION` | `&7use &f/duel accept {player} &7or &f/d…` | `NO_PENDING_REQUEST` | `&cyou have no pending duel request.` | `REQUEST_EXPIRED` | `&cthat duel request has expired.` |
+| `REQUEST_PENDING_FROM` | `&cyour pending duel request is from &f{…` | `CHALLENGER_OFFLINE` | `&cthat challenger is no longer online.` | `REQUEST_DENIED_SENDER` | `&edenied duel request from &f{player}&e.` |
+| `REQUEST_DENIED_TARGET` | `&c{player} denied your duel request.` | `CANNOT_DUEL_SELF` | `&cyou cannot duel yourself.` | `TARGET_NOT_ACCEPTING` | `&cthat player is not accepting duel req…` |
+| `NO_ARENA_AVAILABLE` | `&cno duel arena is available right now.` | `NO_MAP_AVAILABLE` | `&cthat duel map is not available.` | `ARENA_NOT_AVAILABLE` | `&cthat arena is not available.` |
+| `NO_READY_ARENAS` | `&cthere are no duel arenas ready yet.` | `REQUEST_COULD_NOT_START` | `&cyour duel request could not start bec…` | `CLAIM_NO_LONGER_EXISTS` | `&cthat duel claim no longer exists.` |
+| `CLAIM_MAKE_ROOM` | `&cmake room in your inventory before cl…` | `CLAIM_PARTIAL` | `&eclaimed some duel loot from &f{player…` | `CLAIM_SUCCESS` | `&aclaimed duel loot from &f{player}&a.` |
+| `CLAIM_DELETE_FAILED` | `&ccould not delete that duel claim righ…` | `CLAIM_DELETED` | `&cdeleted duel loot claim from &f{playe…` | `QUEUE_ARENAS_NOT_READY` | `&cqueue arenas exist but are not ready …` |
+| `QUEUE_NO_READY_ARENAS` | `&cno ready queue arenas are configured …` |  |  |  |  |
 
 <details>
 <summary>Default <code>MESSAGES</code> block as shipped</summary>
@@ -789,30 +725,7 @@ MESSAGES:
   REQUEST_EXPIRED_FROM: '&cyour duel request from &f{player} &cexpired.'
   REQUEST_CLEARED: '&cyour duel request was cleared.'
   REQUEST_CANCELLED: '&cthat duel request was cancelled.'
-  REQUEST_SENT: '&asent a duel request to &f{player}&a.'
-  CHALLENGE_RECEIVED: '&e{player} &fhas challenged you to a duel.'
-  CHALLENGE_INSTRUCTION: '&7use &f/duel accept {player} &7or &f/duel deny {player}&7.'
-  NO_PENDING_REQUEST: '&cyou have no pending duel request.'
-  REQUEST_EXPIRED: '&cthat duel request has expired.'
-  REQUEST_PENDING_FROM: '&cyour pending duel request is from &f{player}&c.'
-  CHALLENGER_OFFLINE: '&cthat challenger is no longer online.'
-  REQUEST_DENIED_SENDER: '&edenied duel request from &f{player}&e.'
-  REQUEST_DENIED_TARGET: '&c{player} denied your duel request.'
-  CANNOT_DUEL_SELF: '&cyou cannot duel yourself.'
-  TARGET_NOT_ACCEPTING: '&cthat player is not accepting duel requests.'
-  NO_ARENA_AVAILABLE: '&cno duel arena is available right now.'
-  NO_MAP_AVAILABLE: '&cthat duel map is not available.'
-  ARENA_NOT_AVAILABLE: '&cthat arena is not available.'
-  NO_READY_ARENAS: '&cthere are no duel arenas ready yet.'
-  REQUEST_COULD_NOT_START: '&cyour duel request could not start because no arena is available.'
-  CLAIM_NO_LONGER_EXISTS: '&cthat duel claim no longer exists.'
-  CLAIM_MAKE_ROOM: '&cmake room in your inventory before claiming that loot.'
-  CLAIM_PARTIAL: '&eclaimed some duel loot from &f{player}&e. &7some items are still waiting in claims.'
-  CLAIM_SUCCESS: '&aclaimed duel loot from &f{player}&a.'
-  CLAIM_DELETE_FAILED: '&ccould not delete that duel claim right now.'
-  CLAIM_DELETED: '&cdeleted duel loot claim from &f{player}&c.'
-  QUEUE_ARENAS_NOT_READY: '&cqueue arenas exist but are not ready yet. &7use &f/arena setpos1 <id> &7and &f/arena setpos2 <id> &7for: &f{arenas}&7.'
-  QUEUE_NO_READY_ARENAS: '&cno ready queue arenas are configured yet. &7enable queue with &f/arena queue <id> true&7, then set &fpos1 &7and &fpos2&7.'
+# ... section continues, see the file on disk for the full block
 ```
 
 </details>

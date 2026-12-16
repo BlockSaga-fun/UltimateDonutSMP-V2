@@ -3,8 +3,8 @@
 Keys and crates, stacked spawners that store drops, timed Amethyst Tools.
 The enchantment picker has **no command** — it opens from Orders.
 
-[crates.yml](Config-crates.yml) · [spawners.yml](Config-spawners.yml) ·
-[amethyst-tools.yml](Config-amethyst-tools.yml) · [enchantments.yml](Config-enchantments.yml) ·
+crates.yml · spawners.yml ·
+amethyst-tools.yml · enchantments.yml ·
 [Commands](Commands-and-Permissions)
 
 ---
@@ -80,11 +80,11 @@ actions re-check `ultimatedonutsmp2.admin.spawner`.
 | `/spawner` or `/spawner panel` | Admin | Open the admin panel |
 | `/spawner give <player> <type> [amount]` | Admin | Give a managed spawner item |
 | `/spawner remove` / `forcebreak` | Admin | Remove the targeted block |
-| `/spawner reload` | Admin | Reload [spawners.yml](Config-spawners.yml) |
+| `/spawner reload` | Admin | Reload spawners.yml |
 
 Breaking a managed spawner puts it in your inventory. Without crouching, that is one spawner.
 Crouching takes a stack of up to 64, and anything past that stays on the block.
-`SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL` (default `true` in [spawners.yml](Config-spawners.yml))
+`SETTINGS.DROP_ON_BREAK_IF_INVENTORY_FULL` (default `true` in spawners.yml)
 drops only what does not fit.
 
 `SETTINGS.REQUIRE_SILK_TOUCH` defaults to `true`. `ultimatedonutsmp2.spawner.bypass` (default
@@ -111,7 +111,7 @@ Timed premium tools sold from the Shard Shop or given with `/amethysttool give <
 | `SHARD-BOOSTER` | Multiplies shard income for its duration |
 | `HASTE-POTION` | Timed haste |
 
-`/amethysttool reload` reloads [amethyst-tools.yml](Config-amethyst-tools.yml). A Shard Shop entry
+`/amethysttool reload` reloads amethyst-tools.yml. A Shard Shop entry
 in [shop.yml](Config-shop.yml) can set `AMETHYST-TOOL` and `AMETHYST-DURATION` instead of giving a
 plain item.
 
@@ -119,6 +119,6 @@ plain item.
 
 ## Enchantment picker
 
-[enchantments.yml](Config-enchantments.yml) backs the picker that opens from **Orders** when a
+enchantments.yml backs the picker that opens from **Orders** when a
 listed item accepts enchantments. There is no standalone command. Each item type (`helmet`,
 `sword`, `pickaxe`, …) is a page of `name;level` entries mapped to slots.

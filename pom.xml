@@ -42,7 +42,6 @@
         <mysql-connector-j.version>26.10.0</mysql-connector-j.version>
         <hikaricp.version>7.1.0</hikaricp.version>
         <mongodb-driver-sync.version>5.16.0</mongodb-driver-sync.version>
-        <jedis.version>8.1.0</jedis.version>
         <placeholderapi.version>2.12.3</placeholderapi.version>
         <server-api.groupId>org.spigotmc</server-api.groupId>
         <server-api.artifactId>spigot-api</server-api.artifactId>
@@ -191,12 +190,6 @@
             <groupId>org.mongodb</groupId>
             <artifactId>mongodb-driver-sync</artifactId>
             <version>${mongodb-driver-sync.version}</version>
-            <scope>provided</scope>
-        </dependency>
-        <dependency>
-            <groupId>redis.clients</groupId>
-            <artifactId>jedis</artifactId>
-            <version>${jedis.version}</version>
             <scope>provided</scope>
         </dependency>
         <dependency>

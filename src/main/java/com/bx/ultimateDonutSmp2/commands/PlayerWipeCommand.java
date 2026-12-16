@@ -98,7 +98,7 @@ public class PlayerWipeCommand implements CommandExecutor, TabCompleter {
                 send(sender, "&8- &7" + PlayerWipeManager.label(key) + ": &f" + count);
             }
         }
-        send(sender, "&7Punishments, IP history and their placed spawners are kept.");
+        send(sender, "&7Punishments and IP history are kept.");
         send(sender, "&7A backup is written first, so &f/playerunwipe " + target.name()
                 + " &7can put this back.");
         send(sender, "&cRun &f/" + label + " " + target.name() + " confirm &cto wipe them.");

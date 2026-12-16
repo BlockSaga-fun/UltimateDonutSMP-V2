@@ -83,7 +83,7 @@ public final class AdminConfigCatalog {
     private static Map<String, FileInfo> described() {
         Map<String, FileInfo> files = new LinkedHashMap<>();
         put(files, "config.yml",
-                "Language, homes, combat, tablist, optimization, and the rest of the main settings.",
+                "Language, homes, teleport, optimization, and the rest of the main settings.",
                 "SETTINGS.HOME-DEFAULT is 3");
         put(files, "death-messages.yml",
                 "Chat lines shown when a player dies.",
@@ -94,18 +94,18 @@ public final class AdminConfigCatalog {
         put(files, "dialog.yml",
                 "Dialog screens, the pause menu, and button labels.",
                 "ENABLED is true");
-        put(files, "scoreboard.yml",
-                "Sidebar scoreboard title and lines.",
-                "SCOREBOARD title text");
         put(files, "shop.yml",
                 "Quick buy prices, icons, and layout.",
                 "QUICK-BUY.TITLE");
         put(files, "sounds.yml",
-                "Sounds played for menus, shop, teleport, and crates.",
+                "Sounds played for menus, shop, and teleport.",
                 "ENTITY_EXPERIENCE_ORB_PICKUP");
         put(files, "rtp.yml",
                 "Random teleport radius, queue, and worlds.",
                 "ENABLED is true");
+        put(files, "worth.yml",
+                "Item sell prices used by /sell and Quick Buy.",
+                "DISPLAY.FORMAT is &#00FC00$ &f{price}");
         put(files, "ender-chest.yml",
                 "Ender chest rows and messages.",
                 "ENDER-CHEST");
@@ -134,7 +134,7 @@ public final class AdminConfigCatalog {
                 "Hide and disguise names, skins, and messages.",
                 "COOLDOWN-SECONDS is 30");
         put(files, "database.yml",
-                "Database and Redis connection settings.",
+                "Database connection settings.",
                 "DATABASE.TYPE is SQLITE");
         put(files, "server-wipe.yml",
                 "Server wipe worlds and the backup folder.",

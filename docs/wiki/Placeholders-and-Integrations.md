@@ -192,7 +192,7 @@ any scoreboard or chat plugin can read the same values. A typical nametag format
 %pvp_rank% | %luckperms_prefix% %player%
 ```
 
-See [Ranked PvP Arena](Ranked-PvP-Arena) for what each value means and [pvp.yml](Config-pvp.yml)
+See [Ranked PvP Arena](Ranked-PvP-Arena) for what each value means and pvp.yml
 for the rank ladder and reset schedule.
 
 ---
@@ -249,7 +249,7 @@ Punishment screens accept both brace and percent forms of the same token, so `%r
 
 ### Scoreboard tokens
 
-[scoreboard.yml](Config-scoreboard.yml) lines accept, in addition to any placeholder:
+scoreboard.yml lines accept, in addition to any placeholder:
 
 | Token | Effect |
 | :--- | :--- |
@@ -261,7 +261,7 @@ Punishment screens accept both brace and percent forms of the same token, so `%r
 
 ### Discord webhook tokens
 
-[discord.yml](Config-discord.yml) templates accept `%player%`, `%uuid%`, `%staff%`, `%reason%`,
+discord.yml templates accept `%player%`, `%uuid%`, `%staff%`, `%reason%`,
 `%duration%`, `%date%`, `%id%`, `%server%`, `%scope%` and `%type%`.
 
 ---
@@ -321,7 +321,7 @@ supply world flags or spawn points to this plugin.
 | Discord webhooks | Punishment and staff notifications over plain HTTPS — no bot, no JDA |
 
 All of these are bundled inside the plugin jar. See [database.yml](Config-database.yml) for
-storage and Redis settings, and [network.yml](Config-network.yml) for the server list and
+storage and Redis settings, and network.yml for the server list and
 maintenance behaviour.
 
 ---

@@ -497,7 +497,7 @@ RTP GUI Menu configuration
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `RTP-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | When true, `/rtp` without arguments opens the RTP menu. When false, it teleports immediately. |
+| `RTP-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | Enable GUI menu when /rtp is run without arguments (true / false) |
 | `RTP-MENU.TITLE` | `string` | Any text | `&8RTP Menu` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `RTP-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `RTP-MENU.PLACEHOLDER` | `boolean` | `true`, `false` | `true` | Enable background glass filler item in GUI (true / false) |

@@ -22,27 +22,6 @@ PAY:
 PRIVATE_MESSAGE:
   # Played for the receiver when a private message arrives. Empty silences it.
   RECEIVED: minecraft:block.note_block.bell|1.0|1.2
-# Configuration section for Amethyst.
-AMETHYST:
-  # The text or value for Expired. Available options: Any valid string text
-  EXPIRED: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Break. Available options: Any valid string text
-  BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-# Configuration section for Booster.
-BOOSTER:
-  # The text or value for Error. Available options: Any valid string text
-  ERROR: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.0
-# Configuration section for Shards.
-SHARDS:
-  # The text or value for Reward. Available options: Any valid string text
-  REWARD: minecraft:entity.experience_orb.pickup|0.85|1.35
-  # The text or value for Reward Boosted. Available options: Any valid string text
-  REWARD-BOOSTED: minecraft:entity.player.levelup|0.85|1.45
-  # The text or value for Cancelled. Available options: Any valid string text
-  CANCELLED: minecraft:entity.villager.no|0.8|1.1
-# Configuration section for Commands.
 COMMANDS:
   # The text or value for Error. Available options: Any valid string text
   ERROR: minecraft:entity.villager.no|1.0|1.0
@@ -76,13 +55,6 @@ TELEPORT:
   COUNTDOWN: minecraft:entity.enderman.teleport|1.0|1.0
   # The text or value for Cancelled. Available options: Any valid string text
   CANCELLED: minecraft:entity.villager.no|1.0|1.0
-# Configuration section for Rtp Zone.
-RTP-ZONE:
-  # The text or value for Countdown. Available options: Any valid string text
-  COUNTDOWN: minecraft:block.note_block.hat|0.9|1.5
-  # The text or value for Cancelled. Available options: Any valid string text
-  CANCELLED: minecraft:entity.villager.no|1.0|1.0
-# Configuration section for Rtp.
 RTP:
   # The text or value for Search Start. Available options: Any valid string text
   SEARCH-START: minecraft:block.note_block.pling|0.9|1.1
@@ -136,23 +108,6 @@ BUY:
 GENERAL:
   # The text or value for Error. Available options: Any valid string text
   ERROR: minecraft:entity.villager.no|1.0|1.0
-# Configuration section for Drill.
-DRILL:
-  # The text or value for Item Break. Available options: Any valid string text
-  ITEM-BREAK: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Amethyst Break. Available options: Any valid string text
-  AMETHYST-BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-# Configuration section for Billford.
-BILLFORD:
-  # The text or value for Open. Available options: Any valid string text
-  OPEN: minecraft:entity.villager.trade|1.0|1.1
-  # The text or value for Rotate. Available options: Any valid string text
-  ROTATE: minecraft:block.beacon.activate|0.8|1.2
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.5
-  # The text or value for Fail. Available options: Any valid string text
-  FAIL: minecraft:entity.villager.no|1.0|1.0
-# Configuration section for Auction House.
 AUCTION_HOUSE:
   # Played when the auction house is opened
   OPEN: minecraft:block.chest.open|0.8|1.15
@@ -248,32 +203,3 @@ DUELS:
   DEFEAT: minecraft:entity.villager.no|1.0|1.0
   # The text or value for Claim. Available options: Any valid string text
   CLAIM: minecraft:entity.item.pickup|1.0|1.0
-# Configuration section for Key All.
-KEY-ALL:
-  # The text or value for Reward. Available options: Any valid string text
-  REWARD: minecraft:entity.player.levelup|1.0|1.1
-# Configuration section for Crates.
-CRATES:
-  # The text or value for Open. Available options: Any valid string text
-  OPEN: minecraft:block.ender_chest.open|1.0|1.05
-  # The text or value for Claim. Available options: Any valid string text
-  CLAIM: minecraft:entity.player.levelup|1.0|1.25
-  # The text or value for No Key. Available options: Any valid string text
-  NO-KEY: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Spin Tick. Available options: Any valid string text
-  SPIN-TICK: minecraft:block.note_block.hat|0.55|1.55
-  # The text or value for Spin End. Available options: Any valid string text
-  SPIN-END: minecraft:entity.experience_orb.pickup|1.0|1.35
-# Configuration section for Spawners.
-SPAWNERS:
-  OPEN-MENU: minecraft:block.chest.open|1.0|1.0
-  COLLECT-LOOT: minecraft:entity.item.pickup|1.0|1.0
-  DROP-LOOT: minecraft:entity.item.pickup|1.0|1.2
-  COLLECT-XP: minecraft:entity.experience_orb.pickup|1.0|1.0
-  SELL-CONFIRM-OPEN: minecraft:ui.button.click|1.0|1.0
-  SELL-SUCCESS: minecraft:entity.villager.yes|1.0|1.0
-  SELL-CANCEL: minecraft:ui.button.click|1.0|0.8
-  FILTER-OPEN: minecraft:ui.button.click|1.0|1.2
-  FILTER-TOGGLE: minecraft:ui.button.click|1.0|1.0
-  STACK: minecraft:block.trial_spawner.place|1.0|1.0
-

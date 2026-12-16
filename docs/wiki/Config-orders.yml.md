@@ -5,7 +5,9 @@ want to buy and at what price, and anyone holding that item can fill the order.
 
 `MATCHING` and `DELIVERY` are the heart of it — how a held item is matched against an open
 order, and how the goods and money change hands afterwards. `CATEGORY_FILTERS` draws its
-category buttons from `filter.yml`. The `*_SIGN` sections configure the sign prompts. Search, amount, and price on the chest are signs for Java (`SEARCH_SIGN`, `AMOUNT_SIGN`, `PRICE_SIGN`). Bedrock players on that chest type all of those in chat, because a sign editor there closes and then no menu will open. `BEDROCK` sends native forms when Floodgate is installed. `NETWORK` syncs orders between servers over
+category buttons from `filter.yml`. The `*_SIGN` sections configure the sign-based text
+prompts used for search, amount and price entry, and `BEDROCK` swaps those for native
+Bedrock forms when Floodgate is installed. `NETWORK` syncs orders between servers over
 Redis.
 
 Comment at the top of the shipped file:
@@ -33,7 +35,6 @@ UltimateDonutSMP2 - Player Item Orders Configuration
 | [`GUI`](#section-gui) | section | 9 keys |
 | [`SORTING`](#section-sorting) | section | 2 keys |
 | [`BEDROCK`](#section-bedrock) | section | 1 keys |
-| [`NETWORK`](#section-network) | section | 2 keys |
 | [`SEARCH_SIGN`](#section-search-sign) | section | 2 keys |
 | [`AMOUNT_SIGN`](#section-amount-sign) | section | 2 keys |
 | [`PRICE_SIGN`](#section-price-sign) | section | 2 keys |
@@ -429,14 +430,14 @@ Each entry under `GUI` is keyed by a name you choose, and every entry accepts th
 
 #### `GUI.<entry>.BUTTONS` — one block per key
 
-Keys under `GUI.<entry>.BUTTONS` are identifiers rather than fixed options; every one of them takes the same block described below. The shipped file defines 15:
+Keys under `GUI.<entry>.BUTTONS` are identifiers rather than fixed options; every one of them takes the same block described below. The shipped file defines 14:
 
-`BACK`, `CANCEL`, `COLLECT`, `CONFIRM`, `DROP`, `FILTER`, `INFO`, `ITEM`, `LOCKED`, `MY_ORDERS`, `NEW`, `NEXT`, `PREV`, `SEARCH`, `SHARD_SHOP`
+`BACK`, `CANCEL`, `COLLECT`, `CONFIRM`, `DROP`, `FILTER`, `INFO`, `ITEM`, `LOCKED`, `MY_ORDERS`, `NEW`, `NEXT`, `PREV`, `SEARCH`
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SLOT` | `integer` | Any integer | Optional (15/16) | Inventory slot, `0` is the top-left cell. |
-| `MATERIAL` | `string` | Any text | Optional (14/16) | Bukkit `Material` name for the icon. |
+| `SLOT` | `integer` | Any integer | Optional (14/15) | Inventory slot, `0` is the top-left cell. |
+| `MATERIAL` | `string` | Any text | Optional (13/15) | Bukkit `Material` name for the icon. |
 
 <details>
 <summary>Default <code>GUI</code> block as shipped</summary>
@@ -455,9 +456,6 @@ GUI:
       FILTER:
         SLOT: 47
         MATERIAL: HOPPER
-      SHARD_SHOP:
-        SLOT: 48
-        MATERIAL: AMETHYST_SHARD
       INFO:
         SLOT: 49
         MATERIAL: BOOK
@@ -490,6 +488,9 @@ GUI:
   SELECT_ITEM:
     TITLE: '&8Orders -> Select Item'
     SIZE: 54
+    ITEMS_PER_PAGE: 45
+  EDIT_ORDER:
+    TITLE: 'Orders -> Edit Order'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -561,34 +562,7 @@ BEDROCK:
 
 ---
 
-## Section: `NETWORK`
-
-Cross-server Redis sync for orders
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `NETWORK.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NETWORK` section on or off. |
-| `NETWORK.REDIS_CHANNEL` | `string` | Any text | `ultimate-donut-smp:orders` | Redis channel. |
-
-<details>
-<summary>Default <code>NETWORK</code> block as shipped</summary>
-
-```yaml
-# Cross-server Redis sync for orders
-NETWORK:
-  ENABLED: true
-  REDIS_CHANNEL: ultimate-donut-smp:orders
-```
-
-</details>
-
----
-
 ## Section: `SEARCH_SIGN`
-
-Sign input prompts for search, quantity, and price
 
 ### Options
 
@@ -614,7 +588,6 @@ lines:
 <summary>Default <code>SEARCH_SIGN</code> block as shipped</summary>
 
 ```yaml
-# Sign input prompts for search, quantity, and price
 SEARCH_SIGN:
   lines:
     - ""

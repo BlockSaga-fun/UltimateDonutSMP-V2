@@ -96,7 +96,6 @@ class PlayerSettingsConfigurationTest {
                 Map.entry("ORDER_NOTIFICATIONS", 13),
                 Map.entry("NOTIFICATION_SOUNDS", 14),
                 Map.entry("FOLLOW_ALERT_SETTINGS", 15),
-                Map.entry("KEY_ALL_NOTIFICATIONS", 16),
                 Map.entry("RTP_COORDINATES", 17),
                 Map.entry("FAST_CRYSTALS", 18),
                 Map.entry("EXPLOSION_PARTICLES", 19),

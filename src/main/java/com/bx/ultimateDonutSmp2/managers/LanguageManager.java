@@ -54,7 +54,7 @@ public class LanguageManager {
             "CUBOID"
     );
     private static final List<String> MENU_EXCLUDED_PATHS = List.of(
-            "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU", "SERVERS-MENU",
+            "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU",
             "SPAWN-MENU.AREAS", "AFK-MENU.AREAS"
     );
 

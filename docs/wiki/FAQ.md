@@ -132,7 +132,7 @@ disabled. See [Cuboids & Portals](Cuboids-and-Portals).
 
 ## Managed spawners drop as pig spawners
 
-`SETTINGS.REQUIRE_SILK_TOUCH` in [spawners.yml](Config-spawners.yml) defaults to `true`. Breaking a
+`SETTINGS.REQUIRE_SILK_TOUCH` in spawners.yml defaults to `true`. Breaking a
 managed spawner without Silk Touch (and without `ultimatedonutsmp2.spawner.bypass`) drops a vanilla
 spawner. Operators are **not** exempt — that node defaults to `false` and must be granted
 explicitly.
@@ -146,7 +146,7 @@ returning the item.
 
 `/shardshop` does not sell spawners until you add them. Each one is an entry under `SHARD-MENU` in
 [shop.yml](Config-shop.yml), and `COMMAND` has to be `spawner give {player} <type> {amount}` with
-`GIVE-ITEM: false`. `<type>` is the key under `TYPES` in [spawners.yml](Config-spawners.yml). The
+`GIVE-ITEM: false`. `<type>` is the key under `TYPES` in spawners.yml. The
 shipped keys, free slots, and a paste-ready block for all nine types are in
 [Adding spawners to the Shard Shop](Economy-and-Marketplaces#adding-spawners-to-the-shard-shop).
 
@@ -274,7 +274,7 @@ CHAT:
 ```
 
 The tab list is also in `config.yml` under `TABLIST`, not in `scoreboard.yml`.
-[scoreboard.yml](Config-scoreboard.yml) is the sidebar only. Set `TABLIST.ENABLED: false` if TAB
+scoreboard.yml is the sidebar only. Set `TABLIST.ENABLED: false` if TAB
 (or another tab plugin) should own the player list.
 
 ---
@@ -327,7 +327,7 @@ is [anvil-moderation.yml](Config-anvil-moderation.yml).
 
 ## The enchantment GUI has no command
 
-Correct. [enchantments.yml](Config-enchantments.yml) is opened from the **Orders** flow when a
+Correct. enchantments.yml is opened from the **Orders** flow when a
 player lists an enchantable item. There is no `/enchant` command.
 
 ---

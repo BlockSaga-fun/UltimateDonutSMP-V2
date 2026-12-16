@@ -961,6 +961,9 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
         optimizationManager.reload();
         warpManager.loadAll();
         spawnManager.load();
+        if (worthManager != null) {
+            worthManager.reload();
+        }
         if (balancedPriceManager != null) {
             balancedPriceManager.reload();
         }
@@ -996,9 +999,6 @@ public final class UltimateDonutSmp2 extends JavaPlugin {
 
         if (playerDataManager != null) {
             playerDataManager.refreshRemovedSettingOptions();
-        }
-
-        for (Player player : getServer().getOnlinePlayers()) {
         }
 
         com.bx.ultimateDonutSmp2.managers.SellStatsExporter.restartEmbeddedHttpServer(this);

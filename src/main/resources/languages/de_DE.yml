@@ -370,10 +370,6 @@ MENUS:
         DISPLAY-NAME: "&#00FC88Money"
         LORE:
         - '&7{value}'
-      SHARDS:
-        DISPLAY-NAME: "&#00FC88Shards"
-        LORE:
-        - '&7{value}'
       KILLS:
         DISPLAY-NAME: "&#00FC88Kills"
         LORE:
@@ -424,11 +420,6 @@ MENUS:
         DISPLAY-NAME: '&#6BF18DTeam chat visibility'
         LORE:
         - '&7Show team chat in main chat'
-        - '&fCurrently: {status}'
-      LUNAR_TEAMMATES:
-        DISPLAY-NAME: '&#6BF18DLunar teammates'
-        LORE:
-        - '&7Show teammates on lunar client'
         - '&fCurrently: {status}'
       TPA_CONFIRM_MENUS:
         DISPLAY-NAME: '&#6BF18DTpa confirm menus'
@@ -545,11 +536,6 @@ MENUS:
         LORE:
         - '&7Notify when items are bought/sold'
         - '&fCurrently: {status}'
-      AMETHYST_BREAK_MESSAGES:
-        DISPLAY-NAME: '&#6BF18DAmethyst break messages'
-        LORE:
-        - '&7Show message when amethyst cluster breaks'
-        - '&fCurrently: {status}'
       DUEL_REQUESTS:
         DISPLAY-NAME: '&#6BF18DDuel requests'
         LORE:
@@ -559,11 +545,6 @@ MENUS:
         DISPLAY-NAME: '&#6BF18DDeath messages'
         LORE:
         - '&7Show death message notifications'
-        - '&fCurrently: {status}'
-      KEY_ALL_NOTIFICATIONS:
-        DISPLAY-NAME: '&#6BF18DKey all notifications'
-        LORE:
-        - '&7Show key-all event notifications'
         - '&fCurrently: {status}'
       QUICK_AUCTION_SELL:
         DISPLAY-NAME: '&#6BF18DQuick auction sell'
@@ -642,10 +623,6 @@ MENUS:
         DISPLAY-NAME: "&#6BF18DMoney leaderboard"
         LORE:
         - "&fClick to view money leaderboard"
-      SHARDS:
-        DISPLAY-NAME: "&#6BF18DShards leaderboard"
-        LORE:
-        - "&fClick to view shards leaderboard"
       KILLS:
         DISPLAY-NAME: "&#6BF18DKills leaderboard"
         LORE:
@@ -1686,23 +1663,6 @@ CONFIG:
     STAFF-MODE:
       VANISH-ACTIONBAR:
         MESSAGE: '&aVanished &7>> &fyou are hidden from regular players'
-    FAKE-PLAYER:
-      MESSAGES:
-        NO-PERMISSION: '&cYou do not have permission.'
-        PLAYER-ONLY: "&cOnly players can use this command."
-        DEPENDENCY-MISSING: "&cProtocollib is required for /fakeplayer. install protocollib
-          and restart the server."
-        DISABLED: "&cFakeplayer is currently disabled."
-        INVALID-LOCATION: "&cUnable to spawn a fakeplayer at your current location."
-        SKIN-LOOKUP: "&7Checking skin data..."
-        SKIN-NOT-READY: "&cSkin data for &f{player}&c is not ready. reapply your skin
-          or rejoin, then try again."
-        SPAWNED: "&aFakeplayer &f{fakeplayer}&a spawned for &f{ttl}s&a."
-        ALERT:
-        - "&8[&cFakeplayer&8] &f{player} &7hat den k?der &f{fakeplayer}&7 durch bl?cke
-          verfolgt."
-        - "&7Ort: &f{world} {x}, {y}, {z} &8| &7erstellt von: &f{creator}"
-        ALERT-HOVER: "&eClick to teleport to &f{player}"
     ITEMS:
       VANISH:
         ENABLED:

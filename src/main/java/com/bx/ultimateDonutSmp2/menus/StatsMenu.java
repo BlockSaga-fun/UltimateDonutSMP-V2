@@ -23,9 +23,9 @@ import java.util.UUID;
 public class StatsMenu extends BaseMenu {
 
     private static final String MENU_PATH = "STATS-MENU";
-    /** The eight icons in Design/Dialog API/Stats/View Full Profile. Extra config keys are ignored. */
+    /** The public stats icons. Extra config keys (including removed features) are ignored. */
     private static final Set<String> REFERENCE_BUTTONS = Set.of(
-"KILLS", "DEATHS", "PLAYTIME", "BLOCKS_PLACED", "BLOCKS_BROKEN", "MOBS_KILLED"
+            "MONEY", "KILLS", "DEATHS", "PLAYTIME", "BLOCKS_PLACED", "BLOCKS_BROKEN", "MOBS_KILLED"
     );
 
     private final UUID targetUuid;

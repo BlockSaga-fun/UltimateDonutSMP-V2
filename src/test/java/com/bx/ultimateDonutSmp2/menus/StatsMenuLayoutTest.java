@@ -34,7 +34,6 @@ class StatsMenuLayoutTest {
 
         Map<String, ExpectedButton> expected = Map.ofEntries(
                 Map.entry("MONEY", new ExpectedButton("EMERALD", 10)),
-                Map.entry("SHARDS", new ExpectedButton("AMETHYST_SHARD", 11)),
                 Map.entry("KILLS", new ExpectedButton("DIAMOND_SWORD", 12)),
                 Map.entry("DEATHS", new ExpectedButton("SKELETON_SKULL", 13)),
                 Map.entry("PLAYTIME", new ExpectedButton("CLOCK", 14)),
@@ -45,7 +44,6 @@ class StatsMenuLayoutTest {
 
         Map<String, String> expectedDisplayNames = Map.of(
                 "MONEY", "&#00FC88Money",
-                "SHARDS", "&#00FC88Shards",
                 "KILLS", "&#00FC88Kills",
                 "DEATHS", "&#00FC88Deaths",
                 "PLAYTIME", "&#00FC88Playtime",
@@ -56,7 +54,7 @@ class StatsMenuLayoutTest {
 
         ConfigurationSection buttons = menus.getConfigurationSection("STATS-MENU.BUTTONS");
         assertNotNull(buttons);
-        assertEquals(8, buttons.getKeys(false).size(), "the public stats chest only shows the eight reference icons");
+        assertEquals(7, buttons.getKeys(false).size(), "the public stats chest only shows the seven retained icons");
         for (Map.Entry<String, ExpectedButton> entry : expected.entrySet()) {
             ConfigurationSection button = buttons.getConfigurationSection(entry.getKey());
             assertNotNull(button, entry.getKey());

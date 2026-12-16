@@ -286,11 +286,8 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
 
             config.set("SETTINGS.SPAWN-MENU", true);
             config.set("SETTINGS.AFK-MENU", true);
-            config.set("LUNAR-CLIENT.RICH-PRESENCE.ENABLED", false);
-
             database.set("DATABASE.TYPE", "SQLITE");
             database.set("DATABASE.SQLITE.FILE", "data/data.db");
-            database.set("REDIS.ENABLED", false);
 
 
 
@@ -447,17 +444,17 @@ public class UltimateDonutSmp2Command implements CommandExecutor, TabCompleter {
                     "spawn", "afk", "home", "homes", "sethome", "delhome", "renamehome",
                     "rtp", "warp", "tpa", "tpahere", "tpaccept", "tpadeny", "tpacancel",
                     "settings", "stats", "ping", "playtime", "social", "discord", "twitter",
-                    "store", "rules", "ranks", "help", "servers"
+                    "store", "rules", "ranks", "help"
             );
             case "economy" -> List.of(
                     "balance", "pay", "addmoney", "removemoney", "setmoney",
-                    "shop", "sell", "sellhand", "sellall", "sellhistory", "worth", "meta"
+                    "shop", "sell", "sellhand", "sellall", "sellhistory"
             );
             case "market" -> List.of(
-                    "auctionhouse", "orders", "bounty", "crate", "crates", "keys", "spawner"
+                    "auctionhouse", "orders", "bounty"
             );
             case "pvp" -> List.of(
-                    "duel", "queue", "leave", "draw", "arena", "ffa", "ffastats", "ffaarena"
+                    "duel", "queue", "leave", "draw"
             );
             case "staff" -> List.of(
                     "staffmode", "stafflist", "staffchat", "helpop", "report", "freeze", "fly", "flyspeed",

@@ -51,7 +51,6 @@ class OrdersMyOrdersMenuLayoutTest {
     void nextPageControlRowMatchesTheDesign() {
         assertEquals(45, orders.getInt("GUI.MAIN.BUTTONS.PREV.SLOT"));
         assertEquals(47, orders.getInt("GUI.MAIN.BUTTONS.FILTER.SLOT"));
-        assertEquals(48, orders.getInt("GUI.MAIN.BUTTONS.SHARD_SHOP.SLOT"));
         assertEquals(49, orders.getInt("GUI.MAIN.BUTTONS.INFO.SLOT"));
         assertEquals(51, orders.getInt("GUI.MAIN.BUTTONS.MY_ORDERS.SLOT"));
         assertEquals(53, orders.getInt("GUI.MAIN.BUTTONS.NEXT.SLOT"));

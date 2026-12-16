@@ -4,15 +4,10 @@ Staff mode and vanish. Entering staff mode stores the player's survival inventor
 the tool bar defined by `ITEMS` and `CUSTOM-ITEMS`, and restores everything on exit — so a
 crash mid-session should not cost anyone their gear.
 
-`FAKE-PLAYER` belongs to a related trick: `/fakeplayer` spawns a convincing decoy to draw
-out players who behave differently when they think no staff are online. Note that the
-fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.fakeplayer`
-— without the `2` — which is easy to miss when setting up permissions.
-
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/staff-mode.yml` |
-| **Commands** | `/staffmode`, `/vanish`, `/stafflist`, `/fakeplayer` |
+| **Commands** | `/staffmode`, `/vanish`, `/stafflist` |
 | **Player-facing text** | Edit `CONFIG.STAFF_MODE` in `languages/<locale>.yml` — not this file |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
@@ -20,12 +15,11 @@ fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`STAFF-MODE`](#section-staff-mode) | section | 20 keys |
-| [`ITEMS`](#section-items) | section | 5 keys |
+| [`STAFF-MODE`](#section-staff-mode) | section | 21 keys |
+| [`ITEMS`](#section-items) | section | 6 keys |
 | [`CUSTOM-ITEMS`](#section-custom-items) | section | 1 keys |
 | [`MENUS`](#section-menus) | section | 2 keys |
-| [`MESSAGES`](#section-messages) | section | 18 keys |
-| [`FAKE-PLAYER`](#section-fake-player) | section | 5 keys |
+| [`MESSAGES`](#section-messages) | section | 20 keys |
 
 ---
 
@@ -300,6 +294,48 @@ LORE:
 
 </details>
 
+### `ITEMS.SPECTATOR`
+
+#### `ITEMS.SPECTATOR.ENABLED`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `ITEMS.SPECTATOR.ENABLED.MATERIAL` | `string` | Any text | `ENDER_EYE` | Bukkit `Material` name for the icon. |
+| `ITEMS.SPECTATOR.ENABLED.NAME` | `string` | Any text | `&aSpectating` | Display name shown to players. |
+| `ITEMS.SPECTATOR.ENABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>ITEMS.SPECTATOR.ENABLED.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Sneak to go back to creative'
+```
+
+</details>
+
+#### `ITEMS.SPECTATOR.DISABLED`
+
+##### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `ITEMS.SPECTATOR.DISABLED.MATERIAL` | `string` | Any text | `ENDER_EYE` | Bukkit `Material` name for the icon. |
+| `ITEMS.SPECTATOR.DISABLED.NAME` | `string` | Any text | `&7Spectator` | Display name shown to players. |
+| `ITEMS.SPECTATOR.DISABLED.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>ITEMS.SPECTATOR.DISABLED.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Click to spectate'
+```
+
+</details>
+
 <details>
 <summary>Default <code>ITEMS</code> block as shipped</summary>
 
@@ -344,6 +380,15 @@ ITEMS:
     NAME: '&eRandom Teleport'
     LORE:
     - '&7Click to teleport to a random player'
+  SPECTATOR:
+    ENABLED:
+      MATERIAL: ENDER_EYE
+      NAME: '&aSpectating'
+      LORE:
+      - '&7Sneak to go back to creative'
+    DISABLED:
+      MATERIAL: ENDER_EYE
+# ... section continues, see the file on disk for the full block
 ```
 
 </details>
@@ -618,6 +663,8 @@ MENUS:
 | `MESSAGES.VANISH-OFF` | `string` | Any text | `&cVanish disabled.` | Vanish off. |
 | `MESSAGES.BETTER-VIEW-ON` | `string` | Any text | `&aBetter View enabled.` | Better view on. |
 | `MESSAGES.BETTER-VIEW-OFF` | `string` | Any text | `&cBetter View disabled.` | Better view off. |
+| `MESSAGES.SPECTATOR-ON` | `string` | Any text | `&aSpectator enabled.` | Spectator on. |
+| `MESSAGES.SPECTATOR-OFF` | `string` | Any text | `&cSpectator disabled.` | Spectator off. |
 | `MESSAGES.RANDOM-TELEPORT-NO-TARGET` | `string` | Any text | `&cNo eligible player found.` | Random teleport no target. |
 | `MESSAGES.RANDOM-TELEPORT-SUCCESS` | `string` | Any text | `&eTeleported to &f{player}&e.` | Random teleport success. |
 | `MESSAGES.RESTORE-FAILED` | `string` | Any text | `&cStaff mode restore failed. Contact an admin.` | Restore failed. |
@@ -653,6 +700,10 @@ MESSAGES:
   BETTER-VIEW-ON: '&aBetter View enabled.'
   # The text or value for Better View Off. Available options: Any valid string text
   BETTER-VIEW-OFF: '&cBetter View disabled.'
+  # The text or value for Spectator On. Available options: Any valid string text
+  SPECTATOR-ON: '&aSpectator enabled.'
+  # The text or value for Spectator Off. Available options: Any valid string text
+  SPECTATOR-OFF: '&cSpectator disabled.'
   # The text or value for Random Teleport No Target. Available options: Any valid string text
   RANDOM-TELEPORT-NO-TARGET: '&cNo eligible player found.'
   # The text or value for Random Teleport Success. Available options: Any valid string text
@@ -668,44 +719,6 @@ MESSAGES:
   CUSTOM-ITEM-NO-TARGET: '&cRight-click a player to use this tool.'
   # The text or value for Reload Success. Available options: Any valid string text
   RELOAD-SUCCESS: '&aStaff mode config reloaded.'
-```
-
-</details>
-
----
-
-## Section: `FAKE-PLAYER`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `FAKE-PLAYER.USE-DEFAULT-SKIN` | `boolean` | `true`, `false` | `false` | When true, /fakeplayer uses Minecraft's default Steve/Alex skin instead of the staff member's. |
-| `FAKE-PLAYER.HIDE-NAMETAG` | `boolean` | `true`, `false` | `true` | When true, /fakeplayer does not copy the staff member's username, so prefix, suffix, and money text stay off the head. |
-| `FAKE-PLAYER.SNEAK` | `boolean` | `true`, `false` | `true` | When true, the bait crouches like DonutSMP. Crouching also hides leftover nametags on most clients. |
-| `FAKE-PLAYER.SPAWN-AT-LOOK-TARGET` | `boolean` | `true`, `false` | `true` | When true, /fakeplayer appears at the block or point you are looking at instead of at your feet. |
-| `FAKE-PLAYER.LOOK-RANGE` | `decimal` | Any decimal number 1.0 or greater | `32.0` | How far, in blocks, to search for the block you are looking at. |
-
-<details>
-<summary>Default <code>FAKE-PLAYER</code> block as shipped</summary>
-
-```yaml
-FAKE-PLAYER:
-  # When true, /fakeplayer uses Minecraft's default Steve/Alex skin instead of the staff member's.
-  # Available options: true, false
-  USE-DEFAULT-SKIN: false
-  # When true, /fakeplayer does not copy the staff member's username, so prefix, suffix, and money text stay off the head.
-  # Available options: true, false
-  HIDE-NAMETAG: true
-  # When true, the bait crouches like DonutSMP. Crouching also hides leftover nametags on most clients.
-  # Available options: true, false
-  SNEAK: true
-  # When true, /fakeplayer appears at the block or point you are looking at instead of at your feet.
-  # Available options: true, false
-  SPAWN-AT-LOOK-TARGET: true
-  # How far, in blocks, to search for the block you are looking at.
-  # Available options: Any decimal number 1.0 or greater
-  LOOK-RANGE: 32.0
 ```
 
 </details>

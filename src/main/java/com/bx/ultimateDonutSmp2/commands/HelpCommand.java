@@ -43,7 +43,6 @@ public class HelpCommand implements CommandExecutor {
         sendHelpLine(player, "tpa", "&b/tpa &7- request teleport to a player");
         sendHelpLine(player, "shop", "&b/shop &7- open the shop");
         sendHelpLine(player, "sell", "&b/sell &7- sell your items");
-        sendHelpLine(player, "crate", "&b/crates &7- open the crates menu");
         player.sendMessage(ColorUtils.toComponent("&b/Balance &7- check your balance"));
         sendHelpLine(player, "bounty", "&b/bounty &7- view bounties");
         sendHelpLine(player, "stats", "&b/stats &7- view your stats");

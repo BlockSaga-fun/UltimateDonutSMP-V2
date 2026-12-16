@@ -3,19 +3,16 @@
 The master price list. Every sell command and every worth tooltip in the plugin resolves
 through this file, which makes it the single biggest lever on your economy.
 
-`TYPE` holds the prices themselves, grouped into the categories the `/worth` browser sorts
-by. `CONTAINER` decides whether a shulker box is valued as the sum of its contents — and
-`MAX-CONTAINER-DEPTH` stops someone nesting containers to inflate a sale. `DISPLAY` and the
-`WORTH-LORE` section of `config.yml` control the tooltip players see while holding an item;
-they can turn that off individually with the `worthdisplay` setting.
-
-`META` drives the rotating farming meta, which temporarily boosts a chosen crop's value;
-its live state is kept separately in `farming-meta-data.yml`.
+`TYPE` holds the prices themselves, grouped by category. `CONTAINER` decides whether a
+shulker box is valued as the sum of its contents — and `MAX-CONTAINER-DEPTH` stops someone
+nesting containers to inflate a sale. `DISPLAY` and the `WORTH-LORE` section of
+`config.yml` control the tooltip players see while holding an item; they can turn that off
+individually with the `worthdisplay` setting.
 
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/worth.yml` |
-| **Commands** | `/worth`, `/sell`, `/sellhand`, `/sellall`, `/meta` |
+| **Commands** | `/sell`, `/sellhand`, `/sellall` |
 | **Player-facing text** | Edit `CONFIG.WORTH` in `languages/<locale>.yml` — not this file |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
@@ -26,7 +23,6 @@ its live state is kept separately in `farming-meta-data.yml`.
 | [`DISPLAY`](#section-display) | section | 1 keys |
 | [`CONTAINER`](#section-container) | section | 4 keys |
 | [`BROWSER`](#section-browser) | section | 6 keys |
-| [`META`](#section-meta) | section | 6 keys |
 | [`TYPE`](#section-type) | section | 9 keys |
 | [`BLOCK-ITEMS`](#section-block-items) | list | 2 entries |
 
@@ -95,7 +91,7 @@ CONTAINER:
 | `BROWSER.TITLE` | `string` | Any text | `&8Item Prices` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `BROWSER.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
 | `BROWSER.ITEMS-PER-PAGE` | `integer` | Any integer | `45` | Items per page. |
-| `BROWSER.DEFAULT-SORT` | `string` | Any text | `CATEGORY` | Default sort. |
+| `BROWSER.DEFAULT-SORT` | `string` | Any valid string text TYPES : -&gt; CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z | `CATEGORY` | Default sort. |
 | `BROWSER.CATEGORY-SORT` | `list` | A list of values | _list of 9 items_ | The category sort list. |
 
 <details>
@@ -150,6 +146,7 @@ BROWSER:
   # The numerical value for Items Per Page. Available options: Any valid integer
   ITEMS-PER-PAGE: 45
   # The text or value for Default Sort. Available options: Any valid string text
+  # TYPES : -> CATEGORY , PRICE_HIGH_TO_LOW , PRICE_LOW_TO_HIGH , NAME_A_TO_Z
   DEFAULT-SORT: CATEGORY
   # Configuration section for Category Sort.
   CATEGORY-SORT:
@@ -173,61 +170,6 @@ BROWSER:
     - '&7Stack x{stack_size}: {stack_price_compact}'
     - ''
     - '&eClick to send the unit price in chat'
-```
-
-</details>
-
----
-
-## Section: `META`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `META.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `META` section on or off. |
-| `META.MULTIPLIER` | `decimal` | Any decimal number | `1.15` | Multiplier. |
-| `META.INTERVAL_DAYS` | `integer` | Any integer | `14` | Interval days. |
-| `META.INTERVAL_HOURS` | `integer` | Any integer | `0` | Interval hours. |
-| `META.ANNOUNCE_ON_ROTATE` | `boolean` | `true`, `false` | `true` | On/off for announce on rotate. |
-| `META.ITEMS` | `list` | Any valid material name | _list of 4 items_ | The items that take turns being the meta, in rotation order. Every entry needs a price under TYPE or it is skipped. |
-
-<details>
-<summary>Default contents of <code>META.ITEMS</code> (4 items)</summary>
-
-```yaml
-ITEMS:
-  - 'KELP'
-  - 'IRON_INGOT'
-  - 'OAK_LOG'
-  - 'COBBLESTONE'
-```
-
-</details>
-
-<details>
-<summary>Default <code>META</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Meta.
-META:
-  # Determines whether Enabled is enabled or disabled. Available options: true, false
-  ENABLED: false
-  # The decimal value for Multiplier. Available options: Any decimal number
-  MULTIPLIER: 1.15
-  # The numerical value for Interval Days. Available options: Any valid integer
-  INTERVAL_DAYS: 14
-  # The numerical value for Interval Hours. Available options: Any valid integer
-  INTERVAL_HOURS: 0
-  # Determines whether Announce On Rotate is enabled or disabled. Available options: true, false
-  ANNOUNCE_ON_ROTATE: true
-  # The items that take turns being the meta, in rotation order. Every entry needs a price
-  # under TYPE or it is skipped. Available options: Any valid material name
-  ITEMS:
-  - KELP
-  - IRON_INGOT
-  - OAK_LOG
-  - COBBLESTONE
 ```
 
 </details>

@@ -1,7 +1,6 @@
 package com.bx.ultimateDonutSmp2.dialogs.screens;
 
 import com.bx.ultimateDonutSmp2.UltimateDonutSmp2;
-import com.bx.ultimateDonutSmp2.admin.AdminConfigStore;
 import com.bx.ultimateDonutSmp2.admin.DonutRankInstaller;
 import com.bx.ultimateDonutSmp2.admin.DonutRankSetup;
 import com.bx.ultimateDonutSmp2.dialogs.DialogFactory;
@@ -17,7 +16,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.logging.Level;
 
 /**
- * Sets up the built-in Donut ranks in LuckPerms, including the prefix the tab and scoreboard show.
+ * Sets up the built-in Donut ranks in LuckPerms, including the prefix the tab shows.
  * PlaceholderAPI and LuckPerms are required; a missing one opens an error popup instead.
  */
 public final class DonutRankDialog {
@@ -25,8 +24,6 @@ public final class DonutRankDialog {
     private static final String OPEN = "uds2a_ranks";
     private static final String INSTALL = "uds2a_rank_install";
     private static final String REMOVE_GROUPS = "uds2a_rank_remove_groups";
-    private static final String SCOREBOARD = "uds2a_rank_board";
-    private static final String REMOVE_BOARD = "uds2a_rank_board_remove";
     private static final String GIVE = "uds2a_rank_give";
     private static final String APPLY = "uds2a_rank_apply_";
     private static final String CLEAR_PLAYER = "uds2a_rank_clear";
@@ -97,14 +94,6 @@ public final class DonutRankDialog {
             runDeleteGroups(player);
             return true;
         }
-        if (SCOREBOARD.equals(action)) {
-            addScoreboardLine(player);
-            return true;
-        }
-        if (REMOVE_BOARD.equals(action)) {
-            removeScoreboardLine(player);
-            return true;
-        }
         if (GIVE.equals(action)) {
             showGive(player);
             return true;
@@ -160,7 +149,7 @@ public final class DonutRankDialog {
             screen.text("&f" + rank.prefix().trim() + " &8— &7" + rank.perks());
         }
         if (!luckPermsExpansion()) {
-            screen.text("&eThe LuckPerms PlaceholderAPI expansion is not installed. The tab still uses the prefix. The scoreboard line needs &f/papi ecloud download LuckPerms&e then &f/papi reload&e.");
+            screen.text("&eThe LuckPerms PlaceholderAPI expansion is not installed. The tab still uses the prefix.");
         }
         if (groupsInstalled()) {
             screen.button("&cRemove groups",
@@ -170,15 +159,6 @@ public final class DonutRankDialog {
             screen.button("&aInstall groups",
                     "&7Creates the three groups and their permissions only. The tab already draws +, ++, and +++.",
                     280, INSTALL);
-        }
-        if (scoreboardLineInstalled()) {
-            screen.button("&cRemove scoreboard line",
-                    "&7Removes the rank line this setup added.",
-                    280, REMOVE_BOARD);
-        } else {
-            screen.button("&bAdd scoreboard line",
-                    "&7Adds a line that shows %luckperms_prefix%.",
-                    280, SCOREBOARD);
         }
         screen.button("&fCustom group",
                         "&7Set or remove the prefix of your own LuckPerms group. Example: admin, &cAdmin. Not for donutplus.",
@@ -194,14 +174,6 @@ public final class DonutRankDialog {
         try {
             return new DonutRankInstaller().groupsInstalled();
         } catch (RuntimeException | LinkageError ignored) {
-            return false;
-        }
-    }
-
-    private boolean scoreboardLineInstalled() {
-        try {
-            return DonutRankSetup.hasScoreboardRankLine(serialize(AdminConfigStore.load(plugin, "scoreboard.yml")));
-        } catch (RuntimeException | java.io.IOException | com.bx.ultimateDonutSmp2.admin.AdminConfigEditException ignored) {
             return false;
         }
     }
@@ -238,7 +210,7 @@ public final class DonutRankDialog {
                 .text(takeError(player))
                 .textInput(GROUP, "&fGroup &8— &7Example: &fadmin", "", 36, false)
                 .textInput(PREFIX, "&fPrefix &8— &7Example: &cAdmin", "", 64, false)
-                .button("&aSet prefix", "&7Writes the prefix onto that group so the tab and scoreboard can show it.", 280, CUSTOM_SET)
+                .button("&aSet prefix", "&7Writes the prefix onto that group so the tab can show it.", 280, CUSTOM_SET)
                 .button("&cRemove prefix", "&7Clears the prefix from that group. The group itself stays.", 280, CUSTOM_CLEAR)
                 .button("&fBack", "&7Return to rank setup.", 200, OPEN);
         return DialogSupport.show(player, screen.build());
@@ -354,43 +326,6 @@ public final class DonutRankDialog {
         });
     }
 
-    private void addScoreboardLine(Player player) {
-        try {
-            var document = AdminConfigStore.load(plugin, "scoreboard.yml");
-            String updated = DonutRankSetup.addScoreboardRankLine(serialize(document));
-            if (updated == null) {
-                showResult(player, "&eDone", "&eThe scoreboard already shows a rank prefix.");
-                return;
-            }
-            AdminConfigStore.save(plugin, "scoreboard.yml", updated);
-            plugin.reloadAllPluginConfigurations();
-            showSuccess(player, "&aAdded the rank line. It shows &f%luckperms_prefix%&a, which is &f+&a, &f++&a, or &f+++&a.");
-            return;
-        } catch (RuntimeException | java.io.IOException | com.bx.ultimateDonutSmp2.admin.AdminConfigEditException exception) {
-            plugin.getLogger().log(Level.SEVERE, "Could not add the rank line to scoreboard.yml", exception);
-            error.put(player.getUniqueId(), "&cCould not edit the scoreboard. Check the console.");
-        }
-        showMenu(player);
-    }
-
-    private void removeScoreboardLine(Player player) {
-        try {
-            var document = AdminConfigStore.load(plugin, "scoreboard.yml");
-            String updated = DonutRankSetup.removeScoreboardRankLine(serialize(document));
-            if (updated == null) {
-                showResult(player, "&eDone", "&eThe rank line is not on the scoreboard.");
-                return;
-            }
-            AdminConfigStore.save(plugin, "scoreboard.yml", updated);
-            plugin.reloadAllPluginConfigurations();
-            showSuccess(player, "&aRemoved the rank line from the scoreboard.");
-        } catch (RuntimeException | java.io.IOException | com.bx.ultimateDonutSmp2.admin.AdminConfigEditException exception) {
-            plugin.getLogger().log(Level.SEVERE, "Could not remove the rank line from scoreboard.yml", exception);
-            error.put(player.getUniqueId(), "&cCould not edit the scoreboard. Check the console.");
-            showMenu(player);
-        }
-    }
-
     private void runDeleteGroups(Player player) {
         plugin.getSpigotScheduler().runAsync(() -> {
             try {
@@ -493,10 +428,6 @@ public final class DonutRankDialog {
     private String takeError(Player player) {
         String pending = error.remove(player.getUniqueId());
         return pending == null ? "" : pending;
-    }
-
-    private static String serialize(com.bx.ultimateDonutSmp2.admin.AdminConfigDocument document) throws com.bx.ultimateDonutSmp2.admin.AdminConfigEditException {
-        return document.apply(List.of());
     }
 
     private static boolean placeholderApi() {

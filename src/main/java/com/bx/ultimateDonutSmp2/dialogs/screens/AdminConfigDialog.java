@@ -270,7 +270,7 @@ public final class AdminConfigDialog extends DialogScreen {
                 .textInput(SEARCH_INPUT, "&fSearch", session.query, 48, false);
 
         screen.button("&bRank setup",
-                "&7Creates +, ++, and +++ in LuckPerms so the rank shows in the tab and scoreboard.",
+                "&7Creates +, ++, and +++ in LuckPerms so the rank shows in the tab.",
                 150,
                 "uds2a_ranks");
 

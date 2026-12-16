@@ -230,7 +230,7 @@ class DialogFileTest {
                 "<item:barrier> Privacy",
                 "<item:paper> General"
         ), labels);
-        assertEquals(List.of(7, 7, 5, 3, 5, 6), buttonCounts);
+        assertEquals(List.of(7, 7, 4, 3, 5, 6), buttonCounts);
 
         assertEquals(List.of(
                 "Public Chat",
@@ -254,8 +254,7 @@ class DialogFileTest {
                 "Fast Crystals",
                 "Totem Particles",
                 "Explosion Particles",
-                "Explosion Sounds",
-                "Combat Timer"
+                "Explosion Sounds"
         ), buttonNames("pvp"));
         assertEquals(List.of(
                 "Display Donut+",

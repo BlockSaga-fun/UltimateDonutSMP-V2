@@ -1,13 +1,8 @@
 # `shop.yml`
 
-The server shop, in two halves. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
+The server shop. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
 flow, which fills orders straight from the Auction House rather than from an infinite admin
-stock. `SHARD-MENU` is the separate premium shop bought with Shards.
-
-Shard shop entries can do more than give an item: `COMMAND` runs a console command,
-`AMETHYST-TOOL` together with `AMETHYST-DURATION` grants one of the timed tools from
-`amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
-Sell prices are not set here — they come from `worth.yml`.
+stock. Sell prices are not set here — they come from `worth.yml`.
 
 Comment at the top of the shipped file:
 
@@ -19,7 +14,7 @@ UltimateDonutSMP2 Shop Configuration
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/shop.yml` |
-| **Commands** | `/shop`, `/shardshop`, `/sell` |
+| **Commands** | `/shop`, `/sell` |
 | **Player-facing text** | Edit `CONFIG.SHOP` in `languages/<locale>.yml` — not this file |
 | **Reload** | `/ultimatedonutsmp2 reload` |
 
@@ -27,9 +22,15 @@ UltimateDonutSMP2 Shop Configuration
 
 | Section | Type | Contents |
 | :--- | :--- | :--- |
-| [`SHARD-MENU`](#section-shard-menu) | section | 25 keys |
+| [`SETTINGS`](#section-settings) | section | 1 keys |
+| [`CATEGORIES`](#section-categories) | section | 7 keys |
+| [`BACK-BUTTON`](#section-back-button) | section | 3 keys |
+| [`END-MENU`](#section-end-menu) | section | 5 keys |
+| [`NETHER-MENU`](#section-nether-menu) | section | 5 keys |
+| [`GEAR-MENU`](#section-gear-menu) | section | 5 keys |
+| [`FOOD-MENU`](#section-food-menu) | section | 5 keys |
 | [`SHOP-GUI`](#section-shop-gui) | section | 4 keys |
-| [`QUICK-BUY`](#section-quick-buy) | section | 10 keys |
+| [`QUICK-BUY`](#section-quick-buy) | section | 11 keys |
 | [`YOUR-ITEMS`](#section-your-items) | section | 11 keys |
 | [`INSERT-ITEM`](#section-insert-item) | section | 4 keys |
 | [`CONFIRM-LISTING`](#section-confirm-listing) | section | 5 keys |
@@ -37,170 +38,622 @@ UltimateDonutSMP2 Shop Configuration
 
 ---
 
-## Section: `SHARD-MENU`
+## Section: `SETTINGS`
 
-Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
+General Shop Settings
 
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.TITLE` | `string` | Any text | `&8Shard Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SHARD-MENU.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SHARD-MENU.CURRENCY` | `string` | Any text | `SHARD` | `MONEY` or `SHARD`. |
+| `SETTINGS.DROP-ITEMS-IF-FULL` | `boolean` | `true`, `false` | `true` | Make sure if you have this setting set to true, that your server has the correct safeguards so if someone spam buys something it doesn't lag your server. |
 
-### `SHARD-MENU.BUTTONS`
+<details>
+<summary>Default <code>SETTINGS</code> block as shipped</summary>
 
-#### `SHARD-MENU.BUTTONS.BALANCE`
+```yaml
+# General Shop Settings
+SETTINGS:
+  # Make sure if you have this setting set to true,
+  # that your server has the correct safeguards so
+  # if someone spam buys something it doesn't lag your server.
+  DROP-ITEMS-IF-FULL: true
+```
 
-##### Options
+</details>
+
+---
+
+## Section: `CATEGORIES`
+
+### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.BUTTONS.BALANCE.SLOT` | `integer` | Any integer | `49` | Inventory slot, `0` is the top-left cell. |
-| `SHARD-MENU.BUTTONS.BALANCE.MATERIAL` | `string` | Any text | `AMETHYST_SHARD` | Bukkit `Material` name for the icon. |
-| `SHARD-MENU.BUTTONS.BALANCE.NAME` | `string` | Any text | `&fShard Shop` | Display name shown to players. |
-| `SHARD-MENU.BUTTONS.BALANCE.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
+| `CATEGORIES.MENU-TITLE` | `string` | Any text | `&8Shop` | Menu title. Supports `&` colours and `&#RRGGBB` hex. |
+| `CATEGORIES.MENU-SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `CATEGORIES.ORDER` | `list` | A list of values | _list of 4 items_ | The order list. |
 
 <details>
-<summary>Default contents of <code>SHARD-MENU.BUTTONS.BALANCE.LORE</code> (3 items)</summary>
+<summary>Default contents of <code>CATEGORIES.ORDER</code> (4 items)</summary>
+
+```yaml
+ORDER:
+  - 'END'
+  - 'NETHER'
+  - 'GEAR'
+  - 'FOOD'
+```
+
+</details>
+
+### `CATEGORIES.END`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CATEGORIES.END.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `END` section on or off. |
+| `CATEGORIES.END.OPEN-MENU` | `string` | Any text | `END-MENU` | Open menu. |
+| `CATEGORIES.END.MATERIAL` | `string` | Any text | `END_STONE` | Bukkit `Material` name for the icon. |
+| `CATEGORIES.END.DISPLAY-NAME` | `string` | Any text | `&#BE29F1&lᴇɴᴅ` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CATEGORIES.END.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `CATEGORIES.END.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CATEGORIES.END.LORE</code> (2 items)</summary>
 
 ```yaml
 LORE:
-  - '&fYou have &#A303F9{shards} Shards'
   - ''
-  - '&fVisit our website to purchase shards'
+  - '&7Click to open'
 ```
 
 </details>
 
-#### `SHARD-MENU.BUTTONS.RANKS`
+### `CATEGORIES.NETHER`
 
-##### Options
+#### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHARD-MENU.BUTTONS.RANKS.SLOT` | `integer` | Any integer | `50` | Inventory slot, `0` is the top-left cell. |
-| `SHARD-MENU.BUTTONS.RANKS.MATERIAL` | `string` | Any text | `PLAYER_HEAD` | Bukkit `Material` name for the icon. |
-| `SHARD-MENU.BUTTONS.RANKS.HEAD-TEXTURE` | `string` | Any text | `''` | Leave HEAD-TEXTURE empty so the icon stays the default Steve head. |
-| `SHARD-MENU.BUTTONS.RANKS.NAME` | `string` | Any text | `&fRanks` | Display name shown to players. |
-| `SHARD-MENU.BUTTONS.RANKS.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+| `CATEGORIES.NETHER.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `NETHER` section on or off. |
+| `CATEGORIES.NETHER.OPEN-MENU` | `string` | Any text | `NETHER-MENU` | Open menu. |
+| `CATEGORIES.NETHER.MATERIAL` | `string` | Any text | `NETHERRACK` | Bukkit `Material` name for the icon. |
+| `CATEGORIES.NETHER.DISPLAY-NAME` | `string` | Any text | `&#F12941&lɴᴇᴛʜᴇʀ` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CATEGORIES.NETHER.SLOT` | `integer` | Any integer | `12` | Inventory slot, `0` is the top-left cell. |
+| `CATEGORIES.NETHER.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SHARD-MENU.BUTTONS.RANKS.LORE</code> (1 item)</summary>
+<summary>Default contents of <code>CATEGORIES.NETHER.LORE</code> (2 items)</summary>
 
 ```yaml
 LORE:
-  - '&fClick to view'
+  - ''
+  - '&7Click to open'
 ```
 
 </details>
 
-### Entry schema (21 entries)
+### `CATEGORIES.GEAR`
 
-Each entry under `SHARD-MENU` is keyed by a name you choose, and every entry accepts the same options:
+#### Options
 
-### Shipped entries
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CATEGORIES.GEAR.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `GEAR` section on or off. |
+| `CATEGORIES.GEAR.OPEN-MENU` | `string` | Any text | `GEAR-MENU` | Open menu. |
+| `CATEGORIES.GEAR.MATERIAL` | `string` | Any text | `TOTEM_OF_UNDYING` | Bukkit `Material` name for the icon. |
+| `CATEGORIES.GEAR.DISPLAY-NAME` | `string` | Any text | `&#29F1B8&lɢᴇᴀʀ` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CATEGORIES.GEAR.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+| `CATEGORIES.GEAR.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CATEGORIES.GEAR.LORE</code> (2 items)</summary>
+
+```yaml
+LORE:
+  - ''
+  - '&7Click to open'
+```
+
+</details>
+
+### `CATEGORIES.FOOD`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CATEGORIES.FOOD.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `FOOD` section on or off. |
+| `CATEGORIES.FOOD.OPEN-MENU` | `string` | Any text | `FOOD-MENU` | Open menu. |
+| `CATEGORIES.FOOD.MATERIAL` | `string` | Any text | `COOKED_BEEF` | Bukkit `Material` name for the icon. |
+| `CATEGORIES.FOOD.DISPLAY-NAME` | `string` | Any text | `&#F1DB29&lꜰᴏᴏᴅ` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `CATEGORIES.FOOD.SLOT` | `integer` | Any integer | `14` | Inventory slot, `0` is the top-left cell. |
+| `CATEGORIES.FOOD.LORE` | `list` | A list of values | _list of 2 items_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CATEGORIES.FOOD.LORE</code> (2 items)</summary>
+
+```yaml
+LORE:
+  - ''
+  - '&7Click to open'
+```
+
+</details>
+
+<details>
+<summary>Default <code>CATEGORIES</code> block as shipped</summary>
+
+```yaml
+CATEGORIES:
+  MENU-TITLE: "&8Shop"
+  MENU-SIZE: 27
+  ORDER: [END, NETHER, GEAR, FOOD]
+  END:
+    ENABLED: true
+    OPEN-MENU: END-MENU
+    MATERIAL: END_STONE
+    DISPLAY-NAME: "&#BE29F1&lᴇɴᴅ"
+    SLOT: 11
+    LORE:
+      - ""
+      - "&7Click to open"
+  NETHER:
+    ENABLED: true
+    OPEN-MENU: NETHER-MENU
+    MATERIAL: NETHERRACK
+    DISPLAY-NAME: "&#F12941&lɴᴇᴛʜᴇʀ"
+    SLOT: 12
+    LORE:
+      - ""
+      - "&7Click to open"
+  GEAR:
+    ENABLED: true
+    OPEN-MENU: GEAR-MENU
+    MATERIAL: TOTEM_OF_UNDYING
+    DISPLAY-NAME: "&#29F1B8&lɢᴇᴀʀ"
+    SLOT: 13
+    LORE:
+      - ""
+      - "&7Click to open"
+  FOOD:
+    ENABLED: true
+    OPEN-MENU: FOOD-MENU
+    MATERIAL: COOKED_BEEF
+    DISPLAY-NAME: "&#F1DB29&lꜰᴏᴏᴅ"
+    SLOT: 14
+    LORE:
+      - ""
+      - "&7Click to open"
+```
+
+</details>
+
+---
+
+## Section: `BACK-BUTTON`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `BACK-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `BACK-BUTTON.DISPLAY-NAME` | `string` | Any text | `&cBack` | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `BACK-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>BACK-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Return to the shop'
+```
+
+</details>
+
+<details>
+<summary>Default <code>BACK-BUTTON</code> block as shipped</summary>
+
+```yaml
+BACK-BUTTON:
+  MATERIAL: RED_STAINED_GLASS_PANE
+  DISPLAY-NAME: "&cBack"
+  LORE:
+    - "&7Return to the shop"
+```
+
+</details>
+
+---
+
+## Section: `END-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `END-MENU.TITLE` | `string` | Any text | `&8End Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `END-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `END-MENU.CURRENCY` | `string` | Any text | `MONEY` | `MONEY` or `SHARD`. |
+| `END-MENU.BACK-BUTTON-SLOT` | `integer` | Any integer | `18` | Inventory slot, `0` is the top-left cell. |
+
+### `END-MENU.ITEMS`
+
+#### Entry schema (9 entries)
+
+Each entry under `END-MENU.ITEMS` is keyed by a name you choose, and every entry accepts the same options:
+
+#### Shipped entries
 
 | Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
 | :--- | :--- | :--- | :--- |
-| `SHARD-PICKAXE-SILK-ITEM` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `0` |
-| `SHARD-PICKAXE-FORTUNE-ITEM` | `&#A303F9Shard Pickaxe` | `NETHERITE_PICKAXE` | `1` |
-| `SHARD-AXE-ITEM` | `&#A303F9Shard Axe` | `NETHERITE_AXE` | `2` |
-| `SHARD-SELL-AXE-ITEM` | `&#A303F9Shard Sell Axe` | `NETHERITE_AXE` | `3` |
-| `SHARD-SHOVEL-SILK-ITEM` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `4` |
-| `SHARD-SHOVEL-FORTUNE-ITEM` | `&#A303F9Shard Shovel` | `NETHERITE_SHOVEL` | `5` |
-| `SHARD-HASTE-POTION-ITEM` | `&#A303F9Shard Potion of Haste` | `POTION` | `6` |
-| `NETHERITE-HELMET-ITEM` | `&fNetherite Helmet` | `NETHERITE_HELMET` | `7` |
-| `NETHERITE-CHESTPLATE-ITEM` | `&fNetherite Chestplate` | `NETHERITE_CHESTPLATE` | `8` |
-| `NETHERITE-LEGGINGS-ITEM` | `&fNetherite Leggings` | `NETHERITE_LEGGINGS` | `9` |
-| `NETHERITE-BOOTS-ITEM` | `&fNetherite Boots` | `NETHERITE_BOOTS` | `10` |
-| `NETHERITE-SWORD-ITEM` | `&fNetherite Sword` | `NETHERITE_SWORD` | `11` |
-| `NETHERITE-PICKAXE-SILK-ITEM` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `12` |
-| `NETHERITE-PICKAXE-FORTUNE-ITEM` | `&fNetherite Pickaxe` | `NETHERITE_PICKAXE` | `13` |
-| `NETHERITE-SHOVEL-ITEM` | `&fNetherite Shovel` | `NETHERITE_SHOVEL` | `14` |
-| `NETHERITE-AXE-ITEM` | `&fNetherite Axe` | `NETHERITE_AXE` | `15` |
-| `MACE-DENSITY-ITEM` | `&fMace` | `MACE` | `16` |
-| `NETHERITE-SPEAR-ITEM` | `&fNetherite Spear` | `NETHERITE_SPEAR` | `17` |
-| `NETHERITE-HOE-ITEM` | `&fNetherite Hoe` | `NETHERITE_HOE` | `18` |
-| `CROSSBOW-PIERCING-ITEM` | `&fCrossbow` | `CROSSBOW` | `19` |
-| `BOW-ITEM` | `&fBow` | `BOW` | `20` |
+| `ENDER_CHEST` | `&fEnder Chest` | `ENDER_CHEST` | `9` |
+| `ENDER_PEARL` | `&fEnder Pearl` | `ENDER_PEARL` | `10` |
+| `END_STONE` | `&fEnd Stone` | `END_STONE` | `11` |
+| `DRAGON_BREATH` | `&fDragon Breath` | `DRAGON_BREATH` | `12` |
+| `END_ROD` | `&fEnd Rod` | `END_ROD` | `13` |
+| `CHORUS_FRUIT` | `&fChorus Fruit` | `CHORUS_FRUIT` | `14` |
+| `POPPED_CHORUS_FRUIT` | `&fPopped Chorus Fruit` | `POPPED_CHORUS_FRUIT` | `15` |
+| `SHULKER_SHELL` | `&fShulker Shell` | `SHULKER_SHELL` | `16` |
+| `SHULKER_BOX` | `&fShulker Box` | `SHULKER_BOX` | `17` |
 
 | Key | Type | Accepted values | Required? | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `CURRENCY` | `string` | Any text | Required | `MONEY` or `SHARD`. |
-| `DEFAULT-QUANTITY` | `integer` | Any integer | Required | Default quantity. |
 | `DISPLAY-NAME` | `string` | Any text | Required | Item name. Supports `&` colours and `&#RRGGBB` hex. |
-| `HIDE-QUANTITY-BUTTONS` | `boolean` | `true`, `false` | Required | On/off for hide quantity buttons. |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `MAX-QUANTITY` | `integer` | Any integer | Required | Max quantity. |
-| `MIN-QUANTITY` | `integer` | Any integer | Required | Min quantity. |
 | `PRICE-PER-UNIT` | `integer` | Any integer | Required | Price for one item. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `ENCHANTMENTS` | `list` | A list of values | Optional (20/21) | The enchantments list. |
-| `VANILLA-NAME` | `boolean` | `true`, `false` | Optional (14/21) | On/off for vanilla name. |
-| `AMETHYST-DURATION` | `integer` | Any integer | Optional (7/21) | Amethyst duration. |
-| `AMETHYST-TOOL` | `string` | Any text | Optional (7/21) | Amethyst tool. |
-| `GIVE-ITEM` | `boolean` | `true`, `false` | Optional (7/21) | On/off for give item. |
-| `HIDE-ENCHANTS` | `boolean` | `true`, `false` | Optional (7/21) | On/off for hide enchants. |
-| `KEEP-DISPLAY` | `boolean` | `true`, `false` | Optional (7/21) | On/off for keep display. |
-| `COMMAND` | `string` | Any text | Optional (6/21) | Console command, without a leading slash. Empty means none. |
-| `POTION-COLOR` | `string` | Any text | Optional (1/21) | Potion color. |
-| `POTION-EFFECTS` | `list` | A list of values | Optional (1/21) | The potion effects list. |
+| `DEFAULT-QUANTITY` | `integer` | Any integer | Optional (1/9) | Default quantity. |
+| `LORE` | `list` | A list of values | Optional (1/9) | Tooltip lines under the item name. |
+| `MAX-QUANTITY` | `integer` | Any integer | Optional (1/9) | Max quantity. |
+| `MIN-QUANTITY` | `integer` | Any integer | Optional (1/9) | Min quantity. |
 
 <details>
-<summary>Default <code>SHARD-MENU</code> block as shipped</summary>
+<summary>Default <code>END-MENU</code> block as shipped</summary>
 
 ```yaml
-# Shard Shop Menu (/shardshop) — layout locked to Design/Shards Shop
-SHARD-MENU:
-  TITLE: "&8Shard Shop"
-  SIZE: 54
-  CURRENCY: SHARD
+END-MENU:
+  TITLE: "&8End Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    ENDER_CHEST:
+      MATERIAL: ENDER_CHEST
+      DISPLAY-NAME: "&fEnder Chest"
+      SLOT: 9
+      PRICE-PER-UNIT: 2500
 
-  BUTTONS:
-    BALANCE:
-      SLOT: 49
-      MATERIAL: AMETHYST_SHARD
-      NAME: "&fShard Shop"
-      LORE:
-        - "&fYou have &#A303F9{shards} Shards"
-        - ""
-        - "&fVisit our website to purchase shards"
-    RANKS:
-      SLOT: 50
-      MATERIAL: PLAYER_HEAD
-      # Leave HEAD-TEXTURE empty so the icon stays the default Steve head.
-      HEAD-TEXTURE: ""
-      NAME: "&fRanks"
-      LORE:
-        - "&fClick to view"
+    ENDER_PEARL:
+      MATERIAL: ENDER_PEARL
+      DISPLAY-NAME: "&fEnder Pearl"
+      SLOT: 10
+      PRICE-PER-UNIT: 75
 
-  SHARD-PICKAXE-SILK-ITEM:
-    CURRENCY: SHARD
-    MATERIAL: "NETHERITE_PICKAXE"
-    HIDE-ENCHANTS: true
-    ENCHANTMENTS:
-      - "EFFICIENCY:5"
-      - "SILK_TOUCH:1"
-      - "UNBREAKING:3"
-      - "MENDING:1"
-    DISPLAY-NAME: "&#A303F9Shard Pickaxe"
-    SLOT: 0
-    PRICE-PER-UNIT: 1500
-    LORE:
-      - "&fBreaks 9 Blocks at Once"
-      - "&7Silk Touch"
-      - "&7Efficiency V"
-      - "&7Unbreaking III"
-      - "&7Mending"
-      - "&cSelf Destruct: 24h"
-      - "&#A303F91.5K Shards"
-    COMMAND: ""
-    AMETHYST-TOOL: DRILL
-    AMETHYST-DURATION: 86400
-    GIVE-ITEM: true
+    END_STONE:
+      MATERIAL: END_STONE
+      DISPLAY-NAME: "&fEnd Stone"
+      SLOT: 11
+      PRICE-PER-UNIT: 8
+      LORE:
+        - "&716x = &a$128"
+      MIN-QUANTITY: 1
+      MAX-QUANTITY: 64
+      DEFAULT-QUANTITY: 16
+
+    DRAGON_BREATH:
+      MATERIAL: DRAGON_BREATH
+      DISPLAY-NAME: "&fDragon Breath"
+      SLOT: 12
+      PRICE-PER-UNIT: 1000
+
+    END_ROD:
+      MATERIAL: END_ROD
+      DISPLAY-NAME: "&fEnd Rod"
+      SLOT: 13
+      PRICE-PER-UNIT: 100
+
+    CHORUS_FRUIT:
+      MATERIAL: CHORUS_FRUIT
+      DISPLAY-NAME: "&fChorus Fruit"
+      SLOT: 14
+      PRICE-PER-UNIT: 108
+
+    POPPED_CHORUS_FRUIT:
+# ... section continues, see the file on disk for the full block
+```
+
+</details>
+
+---
+
+## Section: `NETHER-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `NETHER-MENU.TITLE` | `string` | Any text | `&8Nether Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `NETHER-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `NETHER-MENU.CURRENCY` | `string` | Any text | `MONEY` | `MONEY` or `SHARD`. |
+| `NETHER-MENU.BACK-BUTTON-SLOT` | `integer` | Any integer | `18` | Inventory slot, `0` is the top-left cell. |
+
+### `NETHER-MENU.ITEMS`
+
+#### Entry schema (9 entries)
+
+Each entry under `NETHER-MENU.ITEMS` is keyed by a name you choose, and every entry accepts the same options:
+
+#### Shipped entries
+
+| Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
+| :--- | :--- | :--- | :--- |
+| `BLAZE_ROD` | `&fBlaze Rod` | `BLAZE_ROD` | `9` |
+| `NETHER_WART` | `&fNether Wart` | `NETHER_WART` | `10` |
+| `GLOWSTONE_DUST` | `&fGlowstone Dust` | `GLOWSTONE_DUST` | `11` |
+| `MAGMA_CREAM` | `&fMagma Cream` | `MAGMA_CREAM` | `12` |
+| `GHAST_TEAR` | `&fGhast Tear` | `GHAST_TEAR` | `13` |
+| `NETHER_QUARTZ` | `&fNether Quartz` | `QUARTZ` | `14` |
+| `SOUL_SAND` | `&fSoul Sand` | `SOUL_SAND` | `15` |
+| `MAGMA_BLOCK` | `&fMagma Block` | `MAGMA_BLOCK` | `16` |
+| `CRYING_OBSIDIAN` | `&fCrying Obsidian` | `CRYING_OBSIDIAN` | `17` |
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPLAY-NAME` | `string` | Any text | Required | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
+| `PRICE-PER-UNIT` | `integer` | Any integer | Required | Price for one item. |
+| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+
+<details>
+<summary>Default <code>NETHER-MENU</code> block as shipped</summary>
+
+```yaml
+NETHER-MENU:
+  TITLE: "&8Nether Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    BLAZE_ROD:
+      MATERIAL: BLAZE_ROD
+      DISPLAY-NAME: "&fBlaze Rod"
+      SLOT: 9
+      PRICE-PER-UNIT: 150
+
+    NETHER_WART:
+      MATERIAL: NETHER_WART
+      DISPLAY-NAME: "&fNether Wart"
+      SLOT: 10
+      PRICE-PER-UNIT: 96
+
+    GLOWSTONE_DUST:
+      MATERIAL: GLOWSTONE_DUST
+      DISPLAY-NAME: "&fGlowstone Dust"
+      SLOT: 11
+      PRICE-PER-UNIT: 15
+
+    MAGMA_CREAM:
+      MATERIAL: MAGMA_CREAM
+      DISPLAY-NAME: "&fMagma Cream"
+      SLOT: 12
+      PRICE-PER-UNIT: 96
+
+    GHAST_TEAR:
+      MATERIAL: GHAST_TEAR
+      DISPLAY-NAME: "&fGhast Tear"
+      SLOT: 13
+      PRICE-PER-UNIT: 350
+
+    NETHER_QUARTZ:
+      MATERIAL: QUARTZ
+      DISPLAY-NAME: "&fNether Quartz"
+      SLOT: 14
+      PRICE-PER-UNIT: 30
+
+    SOUL_SAND:
+      MATERIAL: SOUL_SAND
+      DISPLAY-NAME: "&fSoul Sand"
+      SLOT: 15
+      PRICE-PER-UNIT: 50
+
+# ... section continues, see the file on disk for the full block
+```
+
+</details>
+
+---
+
+## Section: `GEAR-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `GEAR-MENU.TITLE` | `string` | Any text | `&8Gear Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `GEAR-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `GEAR-MENU.CURRENCY` | `string` | Any text | `MONEY` | `MONEY` or `SHARD`. |
+| `GEAR-MENU.BACK-BUTTON-SLOT` | `integer` | Any integer | `18` | Inventory slot, `0` is the top-left cell. |
+
+### `GEAR-MENU.ITEMS`
+
+#### Entry schema (9 entries)
+
+Each entry under `GEAR-MENU.ITEMS` is keyed by a name you choose, and every entry accepts the same options:
+
+#### Shipped entries
+
+| Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
+| :--- | :--- | :--- | :--- |
+| `OBSIDIAN` | `&fObsidian` | `OBSIDIAN` | `9` |
+| `END_CRYSTAL` | `&fEnd Crystal` | `END_CRYSTAL` | `10` |
+| `RESPAWN_ANCHOR` | `&fRespawn Anchor` | `RESPAWN_ANCHOR` | `11` |
+| `GLOWSTONE` | `&fGlowstone` | `GLOWSTONE` | `12` |
+| `TOTEM_OF_UNDYING` | `&fTotem of Undying` | `TOTEM_OF_UNDYING` | `13` |
+| `ENDER_PEARL` | `&fEnder Pearl` | `ENDER_PEARL` | `14` |
+| `GOLDEN_APPLE` | `&fGolden Apple` | `GOLDEN_APPLE` | `15` |
+| `EXPERIENCE_BOTTLE` | `&fExperience Bottle` | `EXPERIENCE_BOTTLE` | `16` |
+| `ARROW_SLOW_FALLING` | `&fArrow of Slow Falling (0:30)` | `TIPPED_ARROW` | `17` |
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPLAY-NAME` | `string` | Any text | Required | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
+| `PRICE-PER-UNIT` | `integer` | Any integer | Required | Price for one item. |
+| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+| `POTION-EFFECTS` | `list` | A list of values | Optional (1/9) | The potion effects list. |
+
+<details>
+<summary>Default <code>GEAR-MENU</code> block as shipped</summary>
+
+```yaml
+GEAR-MENU:
+  TITLE: "&8Gear Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    OBSIDIAN:
+      MATERIAL: OBSIDIAN
+      DISPLAY-NAME: "&fObsidian"
+      SLOT: 9
+      PRICE-PER-UNIT: 100
+
+    END_CRYSTAL:
+      MATERIAL: END_CRYSTAL
+      DISPLAY-NAME: "&fEnd Crystal"
+      SLOT: 10
+      PRICE-PER-UNIT: 350
+
+    RESPAWN_ANCHOR:
+      MATERIAL: RESPAWN_ANCHOR
+      DISPLAY-NAME: "&fRespawn Anchor"
+      SLOT: 11
+      PRICE-PER-UNIT: 1000
+
+    GLOWSTONE:
+      MATERIAL: GLOWSTONE
+      DISPLAY-NAME: "&fGlowstone"
+      SLOT: 12
+      PRICE-PER-UNIT: 100
+
+    TOTEM_OF_UNDYING:
+      MATERIAL: TOTEM_OF_UNDYING
+      DISPLAY-NAME: "&fTotem of Undying"
+      SLOT: 13
+      PRICE-PER-UNIT: 1500
+
+    ENDER_PEARL:
+      MATERIAL: ENDER_PEARL
+      DISPLAY-NAME: "&fEnder Pearl"
+      SLOT: 14
+      PRICE-PER-UNIT: 75
+
+    GOLDEN_APPLE:
+      MATERIAL: GOLDEN_APPLE
+      DISPLAY-NAME: "&fGolden Apple"
+      SLOT: 15
+      PRICE-PER-UNIT: 250
+
+# ... section continues, see the file on disk for the full block
+```
+
+</details>
+
+---
+
+## Section: `FOOD-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `FOOD-MENU.TITLE` | `string` | Any text | `&8Food Shop` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `FOOD-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `FOOD-MENU.CURRENCY` | `string` | Any text | `MONEY` | `MONEY` or `SHARD`. |
+| `FOOD-MENU.BACK-BUTTON-SLOT` | `integer` | Any integer | `18` | Inventory slot, `0` is the top-left cell. |
+
+### `FOOD-MENU.ITEMS`
+
+#### Entry schema (9 entries)
+
+Each entry under `FOOD-MENU.ITEMS` is keyed by a name you choose, and every entry accepts the same options:
+
+#### Shipped entries
+
+| Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
+| :--- | :--- | :--- | :--- |
+| `POTATO` | `&fPotato` | `POTATO` | `9` |
+| `SWEET_BERRIES` | `&fSweet Berries` | `SWEET_BERRIES` | `10` |
+| `MELON_SLICE` | `&fMelon Slice` | `MELON_SLICE` | `11` |
+| `CARROT` | `&fCarrot` | `CARROT` | `12` |
+| `APPLE` | `&fApple` | `APPLE` | `13` |
+| `COOKED_CHICKEN` | `&fCooked Chicken` | `COOKED_CHICKEN` | `14` |
+| `COOKED_BEEF` | `&fSteak` | `COOKED_BEEF` | `15` |
+| `GOLDEN_CARROT` | `&fGolden Carrot` | `GOLDEN_CARROT` | `16` |
+| `GOLDEN_APPLE` | `&fGolden Apple` | `GOLDEN_APPLE` | `17` |
+
+| Key | Type | Accepted values | Required? | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `DISPLAY-NAME` | `string` | Any text | Required | Item name. Supports `&` colours and `&#RRGGBB` hex. |
+| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
+| `PRICE-PER-UNIT` | `integer` | Any integer | Required | Price for one item. |
+| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
+
+<details>
+<summary>Default <code>FOOD-MENU</code> block as shipped</summary>
+
+```yaml
+FOOD-MENU:
+  TITLE: "&8Food Shop"
+  SIZE: 27
+  CURRENCY: MONEY
+  BACK-BUTTON-SLOT: 18
+  ITEMS:
+    POTATO:
+      MATERIAL: POTATO
+      DISPLAY-NAME: "&fPotato"
+      SLOT: 9
+      PRICE-PER-UNIT: 96
+
+    SWEET_BERRIES:
+      MATERIAL: SWEET_BERRIES
+      DISPLAY-NAME: "&fSweet Berries"
+      SLOT: 10
+      PRICE-PER-UNIT: 50
+
+    MELON_SLICE:
+      MATERIAL: MELON_SLICE
+      DISPLAY-NAME: "&fMelon Slice"
+      SLOT: 11
+      PRICE-PER-UNIT: 36
+
+    CARROT:
+      MATERIAL: CARROT
+      DISPLAY-NAME: "&fCarrot"
+      SLOT: 12
+      PRICE-PER-UNIT: 96
+
+    APPLE:
+      MATERIAL: APPLE
+      DISPLAY-NAME: "&fApple"
+      SLOT: 13
+      PRICE-PER-UNIT: 25
+
+    COOKED_CHICKEN:
+      MATERIAL: COOKED_CHICKEN
+      DISPLAY-NAME: "&fCooked Chicken"
+      SLOT: 14
+      PRICE-PER-UNIT: 30
+
+    COOKED_BEEF:
+      MATERIAL: COOKED_BEEF
+      DISPLAY-NAME: "&fSteak"
+      SLOT: 15
+      PRICE-PER-UNIT: 30
+
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -210,13 +663,11 @@ SHARD-MENU:
 
 ## Section: `SHOP-GUI`
 
-Configuration section for Shop Web Analytics Server
-
 ### Options
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `true` | On/off for show auction price. |
+| `SHOP-GUI.SHOW-AUCTION-PRICE` | `boolean` | `true`, `false` | `false` | On/off for show auction price. |
 
 ### `SHOP-GUI.ITEM`
 
@@ -224,20 +675,16 @@ Configuration section for Shop Web Analytics Server
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.ITEM.LORE` | `list` | A list of values | _list of 7 items_ | Tooltip lines under the item name. |
+| `SHOP-GUI.ITEM.LORE` | `list` | A list of values | _list of 3 items_ | Tooltip lines under the item name. |
 
 <details>
-<summary>Default contents of <code>SHOP-GUI.ITEM.LORE</code> (7 items)</summary>
+<summary>Default contents of <code>SHOP-GUI.ITEM.LORE</code> (3 items)</summary>
 
 ```yaml
 LORE:
-  - '&7Shop price: {shop_price}'
-  - '{auction_line}'
+  - '&7Price: {shop_price}'
   - ''
-  - '{favorite_line}'
-  - '&eLeft-click to buy from the shop'
-  - '{auction_action}'
-  - '{favorite_action}'
+  - '&eClick to buy'
 ```
 
 </details>
@@ -248,7 +695,7 @@ LORE:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `SHOP-GUI.FAVORITES.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `FAVORITES` section on or off. |
+| `SHOP-GUI.FAVORITES.ENABLED` | `boolean` | `true`, `false` | `false` | Turns the `FAVORITES` section on or off. |
 
 ### `SHOP-GUI.WEB-SERVER`
 
@@ -264,22 +711,17 @@ LORE:
 <summary>Default <code>SHOP-GUI</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Shop Web Analytics Server
 SHOP-GUI:
-  SHOW-AUCTION-PRICE: true
+  SHOW-AUCTION-PRICE: false
   # Configuration section for Item.
   ITEM:
     # Configuration section for Lore.
     LORE:
-    - '&7Shop price: {shop_price}'
-    - '{auction_line}'
+    - '&7Price: {shop_price}'
     - ''
-    - '{favorite_line}'
-    - '&eLeft-click to buy from the shop'
-    - '{auction_action}'
-    - '{favorite_action}'
+    - '&eClick to buy'
   FAVORITES:
-    ENABLED: true
+    ENABLED: false
   WEB-SERVER:
     # Set to true to enable the embedded Shop Analytics web server
     ENABLED: false
@@ -302,7 +744,7 @@ Quick Buy configuration (/shop overhaul)
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `true` | Master toggle for Quick Buy system |
+| `QUICK-BUY.ENABLED` | `boolean` | `true`, `false` | `false` | Master toggle for Quick Buy system (false =&gt; /shop opens the category menu) |
 | `QUICK-BUY.ACTION-BAR` | `string` | Any text | `&fYou bought {amount} {item} for &a$ &f{price}` | Action bar message displayed above the hotbar when purchasing an item Placeholders: {amount}, {item}, {price}, {price_formatted} |
 | `QUICK-BUY.PURCHASE-SOUND` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Optional override for the purchase sound. Leave blank to use sounds.yml QUICK_BUY.BUY-SUCCESS. |
 | `QUICK-BUY.TITLE` | `string` | Any text | `&8Quick Buy` | Main GUI title and inventory size |
@@ -320,8 +762,7 @@ Dynamic pricing settings for Quick Buy and market price estimation
 | `QUICK-BUY.PRICING.WORTH-MULTIPLIER` | `decimal` | Any decimal number | `1.0` | Multiplier applied when using baseline price from worth.yml (default: 1.0) |
 | `QUICK-BUY.PRICING.AUTO-BALANCE-MISSING` | `boolean` | `true`, `false` | `true` | Automatically calculate a fair balanced price for items missing from worth.yml |
 | `QUICK-BUY.PRICING.AUTO-BALANCE-MULTIPLIER` | `decimal` | Any decimal number | `1.0` | Multiplier applied to automatically balanced prices (default: 1.0) |
-| `QUICK-BUY.PRICING.UNLISTED` | `string` | `WORTH`, `AUCTION-ONLY` | `WORTH` | WORTH (default) still prices items that are not listed under FIXED-ITEMS from worth.yml. AUCTION-ONLY leaves those items out of stock until a matching auction listing exists. |
-| `QUICK-BUY.PRICING.FIXED-ITEMS` | `map` | Bukkit material, or `ENCHANTED_BOOK:<ENCHANT>:<LEVEL>`, to a price per item | _commented out_ | A material under FIXED-ITEMS sells at that price per item even when the auction house is empty. A cheaper auction listing still wins. A more expensive listing is ignored. Enchantment worth from worth.yml is added on top of a sword or tool. `ENCHANTED_BOOK: 23332` covers every enchanted book at that price. A line such as `ENCHANTED_BOOK:SHARPNESS:3` overrides just that book. |
+| `QUICK-BUY.PRICING.UNLISTED` | `string` | Any text | `WORTH` | Unlisted. |
 
 ### `QUICK-BUY.CHOOSE-ITEM`
 
@@ -374,6 +815,17 @@ BLACKLIST:
 
 </details>
 
+### `QUICK-BUY.BEDROCK`
+
+Bedrock freezes on the Choose Item dialog, which is one button per material. Floodgate players get a paged form with search. Submitting search stays on that form. Without Floodgate, search asks in chat. false uses the chest catalogue for pinning.
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `QUICK-BUY.BEDROCK.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `BEDROCK` section on or off. |
+| `QUICK-BUY.BEDROCK.PAGE-SIZE` | `integer` | Any integer | `20` | Page size. |
+
 ### `QUICK-BUY.EMPTY-SLOT`
 
 Configuration for empty grid slots (slots 0-44)
@@ -405,7 +857,7 @@ Item display and pricing lore formats for pinned quick buy items
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `QUICK-BUY.ITEM.PRICE-FORMAT` | `string` | Any text | `&a$ &f{price}` | Lore for the pinned item. `{price}` is the cost of the whole pin, unit price times the amount. |
+| `QUICK-BUY.ITEM.PRICE-FORMAT` | `string` | Any text | `&a$ &f{price}` | Price format. |
 | `QUICK-BUY.ITEM.OUT-OF-STOCK` | `string` | Any text | `&cOut of stock` | Out of stock. |
 | `QUICK-BUY.ITEM.EDIT-REMOVE-LORE` | `string` | Any text | `&o&7Click to remove` | Edit remove lore. |
 | `QUICK-BUY.ITEM.EDIT-RESTORE-LORE` | `string` | Any text | `&o&7Click to add back` | Edit restore lore. |
@@ -445,8 +897,8 @@ Each entry under `QUICK-BUY.BUTTONS` is keyed by a name you choose, and every en
 ```yaml
 # Quick Buy configuration (/shop overhaul)
 QUICK-BUY:
-  # Master toggle for Quick Buy system
-  ENABLED: true
+  # Master toggle for Quick Buy system (false => /shop opens the category menu)
+  ENABLED: false
 
   # Action bar message displayed above the hotbar when purchasing an item
   # Placeholders: {amount}, {item}, {price}, {price_formatted}
@@ -491,22 +943,6 @@ QUICK-BUY:
     # VANILLA: all items/blocks/armor/swords directly from vanilla Minecraft matching the server version (default)
     # CUSTOM: items configured in worth.yml
     MODE: VANILLA
-    # Maximum number of items to display in the selection list (default: 2000)
-    MAX-ITEMS: 2000
-    # Extra materials hidden from Quick Buy's Choose Item screen. Does not affect /orders.
-    # Wildcards such as *_SPAWN_EGG are allowed.
-    # Command-block variants, infested blocks, and spawn eggs are always hidden even if omitted here.
-    BLACKLIST:
-      - BEDROCK
-      - BARRIER
-      - COMMAND_BLOCK
-      - CHAIN_COMMAND_BLOCK
-      - REPEATING_COMMAND_BLOCK
-      - COMMAND_BLOCK_MINECART
-      - STRUCTURE_BLOCK
-      - STRUCTURE_VOID
-      - JIGSAW
-      - LIGHT
 # ... section continues, see the file on disk for the full block
 ```
 

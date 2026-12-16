@@ -514,6 +514,12 @@ public class ShopManager {
         }
         if (fixedUnit > 0) {
             double extraEnchants = 0;
+            if (!exactEnchantedBook && sampleItem != null && plugin.getWorthManager() != null) {
+                extraEnchants = plugin.getWorthManager().getExtraEnchantmentWorth(sampleItem);
+                if (!Double.isFinite(extraEnchants) || extraEnchants < 0) {
+                    extraEnchants = 0;
+                }
+            }
             double ceiling = floorQuickBuyUnitPrice(buyer, sampleItem, fixedUnit + extraEnchants);
             if (useAh) {
                 AuctionListing cheaper = cheapestQuickBuyListing(buyer, material, requiredEnchants, true, ceiling);
@@ -884,7 +890,9 @@ public class ShopManager {
             if (autoPrice > 0) {
                 double autoMultiplier = plugin.getConfigManager().getShop().getDouble("QUICK-BUY.PRICING.AUTO-BALANCE-MULTIPLIER", 1.0);
                 double basePrice = Math.max(autoPrice, autoPrice * autoMultiplier);
-                double extraEnchants = 0;
+                double extraEnchants = plugin.getWorthManager() != null
+                        ? plugin.getWorthManager().getExtraEnchantmentWorth(item)
+                        : 0;
                 return basePrice + extraEnchants;
             }
         }

@@ -124,6 +124,13 @@ public class BalancedPriceManager {
             return curated;
         }
 
+        // 2. Check if worth.yml already has a direct worth for this material
+        if (plugin != null && plugin.getWorthManager() != null) {
+            double existingWorth = plugin.getWorthManager().getBaseWorth(material);
+            if (existingWorth > 0) {
+                return existingWorth;
+            }
+        }
 
         // Prevent deep cycles in recipe trees
         if (depth >= 4 || !visited.add(material)) {
@@ -420,6 +427,13 @@ public class BalancedPriceManager {
             return -1.0;
         }
 
+        Material baseMat = Material.matchMaterial(baseName);
+        if (baseMat != null && plugin != null && plugin.getWorthManager() != null) {
+            double w = plugin.getWorthManager().getBaseWorth(baseMat);
+            if (w > 0) {
+                return w;
+            }
+        }
 
         return -1.0;
     }

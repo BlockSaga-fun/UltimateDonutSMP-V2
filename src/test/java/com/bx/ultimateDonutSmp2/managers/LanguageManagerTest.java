@@ -200,7 +200,7 @@ class LanguageManagerTest {
         int added = 0;
         added += mergeAll(target, "DEATH_MESSAGES", "death-messages.yml");
         added += mergeText(target, "MENUS", "menus.yml", true, List.of(
-                "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU", "SERVERS-MENU",
+                "MEDIA-MENU", "RULES-MENU", "SERVER-INFO-MENU",
                 "SPAWN-MENU.AREAS", "AFK-MENU.AREAS"
         ));
         added += mergeText(target, "CONFIG.RTP", "rtp.yml", false,

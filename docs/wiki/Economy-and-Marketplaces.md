@@ -80,7 +80,7 @@ you want players trading shards between themselves.
 
 ### Bedrock and Geyser
 
-Dialog-based economy UIs (`/pay`, `/ah` browser, `/worth` pickers, and most hub menus) are
+Dialog-based economy UIs (`/pay`, `/ah` browser, and most hub menus) are
 **Java Edition only**. Bedrock cannot render them through Geyser.
 
 **`/shop` (Quick Buy)** is partly chest-based: the pinned grid works on Bedrock. Pinning a new
@@ -174,23 +174,12 @@ analytics HTTP server. `/shop reload` reloads `shop.yml`, `menus.yml` and `sound
 `/shop legacy` opens the older category-based shop menu, which reads a `CATEGORIES` section from
 `shop.yml`. That section is not shipped, so the legacy menu is empty until you add one.
 
-### `/shardshop` — the premium shop
-
-`/shardshop` is a separate menu with its own layout under `SHARD-MENU` in `shop.yml`, and everything
-in it is paid for in shards (`CURRENCY: SHARD`). Each entry sets its own `SLOT`, `PRICE-PER-UNIT`,
-`MATERIAL`, `ENCHANTMENTS`, `DISPLAY-NAME` and `LORE`, and quantity limits through `MIN-QUANTITY`,
-`MAX-QUANTITY`, `DEFAULT-QUANTITY` and `HIDE-QUANTITY-BUTTONS`. An entry can hand out an ordinary item
-(`GIVE-ITEM`), run a console command (`COMMAND`), or grant a timed amethyst tool through
-`AMETHYST-TOOL` and `AMETHYST-DURATION` — the bundled shard pickaxes and axes use the last of those,
-which is why their lore mentions a self-destruct timer.
-
 ---
 
 ## Selling and prices
 
 Sell prices come from [worth.yml](Config-worth.yml), never from `shop.yml`. Prices are grouped by
-category under `TYPE.<CATEGORY>.<MATERIAL>`, and `SETTINGS.WORTH-DEFAULT-VALUE` in `config.yml` covers
-anything unpriced.
+category under `TYPE.<CATEGORY>.<MATERIAL>`; anything unpriced has no sell value.
 
 | Command | Purpose |
 | :--- | :--- |
@@ -200,9 +189,7 @@ anything unpriced.
 | `/sellmulti [category]`, `/sellmultiplier [category]` | Open the sell multiplier menu |
 | `/sellprogress [category]` | Open the multiplier progress menu |
 | `/sellhistory` | Review recent sales |
-| `/worth [hand]` (`/prices`) | Open the price browser, or price the held item |
 | `/topsell [gui\|items\|volume\|sellers\|export]` (`/sellstats`) | Admin sell analytics (`ultimatedonutsmp2.admin.sellstats`) |
-| `/meta` (`/farmingmeta`) | Show the current farming meta item |
 
 Selling is not a flat rate. Each sale accumulates progress in that item's sell category, and the
 category's current multiplier is applied to the payout, which is what `/sellprogress` and
@@ -214,20 +201,8 @@ system is off.
 
 `CONTAINER` in `worth.yml` decides how shulker boxes and other containers are priced:
 `INCLUDE-CONTAINER-BASE-PRICE` adds the container itself on top of its contents, and
-`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. The
-`BROWSER` section controls the `/worth` menu — its title, size, page length, default sort and the
-`CATEGORY-SORT` order. `DISPLAY.FORMAT` and `WORTH-LORE` in `config.yml` control the worth line the
+`ALLOW-NESTED-CONTAINERS` with `MAX-CONTAINER-DEPTH` limits how far the plugin looks inside. `DISPLAY.FORMAT` and `WORTH-LORE` in `config.yml` control the worth line the
 plugin draws on items.
-
-### Farming meta rotation
-
-`META` in `worth.yml` makes one item at a time worth more than its listed price. The item is taken in
-turn from `META.ITEMS`, its price is multiplied by `META.MULTIPLIER`, and the rotation advances every
-`META.INTERVAL_DAYS` plus `META.INTERVAL_HOURS`. `META.ENABLED` ships as `false`, so updating the
-plugin never moves prices on its own. The boost applies wherever a price is shown or paid — `/worth`,
-the item worth line, the sell menus and spawner loot sales — and the countdown is persisted to
-`farming-meta-data.yml` so a restart does not reset it. `META.ANNOUNCE_ON_ROTATE` broadcasts each
-change.
 
 ---
 
@@ -326,7 +301,7 @@ bots, posting synthetic buy orders from `BOT_NAMES` and `BOTS.ITEMS`; it also sh
 
 ### The enchantment picker
 
-[enchantments.yml](Config-enchantments.yml) defines a paged GUI that lets a player specify which
+enchantments.yml defines a paged GUI that lets a player specify which
 enchantments an item must have. It has **no command of its own**. It opens from the Orders flow: when a
 player selects an enchantable material for a new order, the picker appears so they can say which
 enchantments and levels they want delivered, and then the normal order menu follows. The file's `gui`
@@ -339,13 +314,12 @@ each per-material section maps an enchantment and level to a slot and page.
 
 | File | What it drives |
 | :--- | :--- |
-| [config.yml](Config-config.yml) | `SETTINGS` economy defaults, `SHARDS`, `WORTH-LORE`, `MONEY-NAMETAGS`, feature toggles |
-| [shop.yml](Config-shop.yml) | `QUICK-BUY`, `SHARD-MENU`, `SHOP-GUI`, the listing and transaction menus |
-| [worth.yml](Config-worth.yml) | Sell prices, the `/worth` browser, container pricing, farming meta |
+| [config.yml](Config-config.yml) | `SETTINGS` economy defaults, `WORTH-LORE`, `MONEY-NAMETAGS`, feature toggles |
+| [shop.yml](Config-shop.yml) | `QUICK-BUY`, `SHOP-GUI`, the listing and transaction menus |
+| [worth.yml](Config-worth.yml) | Sell prices and container pricing |
 | [auction-house.yml](Config-auction-house.yml) | Listing limits, pricing and tax, restrictions, sorting, bots |
-| [orders.yml](Config-orders.yml) | Order limits, pricing, delivery mode, Bedrock forms, Redis sync, bots |
+| [orders.yml](Config-orders.yml) | Order limits, pricing, delivery mode, Bedrock forms, bots |
 | [filter.yml](Config-filter.yml) | The item categories the Orders catalogue is built from |
-| [enchantments.yml](Config-enchantments.yml) | The enchantment picker opened from Orders |
 | [menus.yml](Config-menus.yml) | Shared menu titles and lore for economy menus |
 | [sounds.yml](Config-sounds.yml) | Shop, auction and order sound effects |
 | [database.yml](Config-database.yml) | Where balances, listings, orders and sell history are stored |

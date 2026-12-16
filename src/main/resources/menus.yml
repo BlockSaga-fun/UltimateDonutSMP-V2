@@ -258,12 +258,6 @@ STATS-MENU:
       SLOT: 10
       LORE:
       - '&7{value}'
-    SHARDS:
-      DISPLAY-NAME: '&#00FC88Shards'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 11
-      LORE:
-      - '&7{value}'
     KILLS:
       DISPLAY-NAME: '&#00FC88Kills'
       MATERIAL: DIAMOND_SWORD
@@ -443,13 +437,6 @@ SETTINGS-MENU:
       SLOT: 15
       LORE:
       - '&7Notify when players follow you'
-      - '&fCurrently: {status}'
-    KEY_ALL_NOTIFICATIONS:
-      DISPLAY-NAME: '&#6BF18DKey All Notifications'
-      MATERIAL: TRIPWIRE_HOOK
-      SLOT: 16
-      LORE:
-      - '&7Show key-all event notifications'
       - '&fCurrently: {status}'
     RTP_COORDINATES:
       DISPLAY-NAME: '&#6BF18DRTP Coordinates'
@@ -666,7 +653,6 @@ LEADERBOARDS-MENU:
     mobsKilled: Mobs Killed
     killStreak: Kill Streak
     highestKillStreak: Highest Kill Streak
-    shards: Shards
     bounties: Bounties
   BUTTONS:
     MONEY:
@@ -676,13 +662,6 @@ LEADERBOARDS-MENU:
       SLOT: 10
       LORE:
       - '&fClick to view MONEY leaderboard'
-    SHARDS:
-      TYPE: shards
-      DISPLAY-NAME: '&#6BF18DShards Leaderboard'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 11
-      LORE:
-      - '&fClick to view SHARDS leaderboard'
     KILLS:
       TYPE: kills
       DISPLAY-NAME: '&#6BF18DKills Leaderboard'
@@ -1014,7 +993,6 @@ PURCHASE-SHOP-MENU:
       SLOT: 13
       LORE:
         MONEY: '&fBUY PRICE: &a${price}'
-        SHARD: '&fBUY PRICE: &#A303F9{price_formatted}'
         DEFAULT: '&fBUY PRICE: &a${price}'
     CANCEL:
       SLOT: 11
@@ -1069,10 +1047,8 @@ PURCHASE-SHOP-MENU:
   MESSAGES:
     SUCCESS:
       MONEY: '&7You bought &e{Quantity} {item-name}&7 for &a${amount}'
-      SHARDS: '&7You bought {item-name}&7 for &5{amount} shards'
     ERROR:
       NO_MONEY: '&cYOU DON''T HAVE ENOUGH MONEY.'
-      NO_SHARDS: '&cYOU DON''T HAVE ENOUGH SHARDS.'
       FULL_INVENTORY: '&cYOUR INVENTORY IS FULL.'
   SOUNDS:
     SUCCESS: ENTITY_EXPERIENCE_ORB_PICKUP
@@ -1161,15 +1137,6 @@ SERVER-INFO-MENU:
       - '&fcompete for the top spots.'
       - ''
       - '&#00A4FCCommand: &f/leaderboards'
-    SHARDS:
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 14
-      NAME: '&#00A4FCAFK Shards'
-      LORE:
-      - '&fYou can earn shards by sitting idle, then'
-      - '&fbuy things like spawners, keys, and more.'
-      - ''
-      - '&#00A4FCCommand: &f/afk'
     SETTINGS:
       MATERIAL: GRAY_DYE
       SLOT: 15
@@ -1243,16 +1210,6 @@ SERVER-INFO-MENU:
           - ''
           - '&#00A4FCCommand: &f/leaderboards'
           COMMAND: leaderboards
-        SHARDS:
-          MATERIAL: AMETHYST_SHARD
-          SLOT: 14
-          NAME: '&#00A4FCAFK Shards'
-          LORE:
-          - '&fYou can earn shards by sitting idle, then'
-          - '&fbuy things like spawners, keys, and more.'
-          - ''
-          - '&#00A4FCCommand: &f/afk'
-          COMMAND: afk
         SETTINGS:
           MATERIAL: GRAY_DYE
           SLOT: 15
@@ -1809,13 +1766,6 @@ STATS-WIPE-MENU:
       - '&7Players with custom balances: &f{count}'
       - '&cReset all player balances to'
       - '&cthe default starting money.'
-    SHARDS:
-      SLOT: 16
-      MATERIAL: PRISMARINE_SHARD
-      DISPLAY-NAME: '&#6BF18DPlayer Shards'
-      LORE:
-      - '&7Players with shards: &f{count}'
-      - '&cReset all player shards to 0.'
     REFRESH:
       SLOT: 22
       MATERIAL: CLOCK
@@ -1855,122 +1805,6 @@ STATS-WIPE-CONFIRM-MENU:
       LORE:
       - '&7Run wipe for &f{target}&7.'
       - '&7Affected records: &f{count}'
-SERVERS-MENU:
-  TITLE: '&8Ongoing Servers'
-  SIZE: 27
-  REFRESH-TICKS: 40
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
-  SERVER_STATUS:
-    TITLE: '&8Ongoing Servers'
-    SERVER_NAME: '&b%server%'
-    LORE:
-    - '&8&m---------------------'
-    - '&bStatus: %status%'
-    - '&aPlayers: &a%players% online'
-    - '&eSoftware: &a%software%'
-    - '&6Performance: %performance%'
-    - '&8&m---------------------'
-    MATERIALS:
-      ONLINE: LIME_CONCRETE
-      OFFLINE: RED_CONCRETE
-  SERVERS:
-    crystal:
-      SLOT: 13
-
-SPAWNER-MENUS:
-  MAIN-MENU:
-    TITLE: '{type} Spawners'
-    SIZE: 54
-    FILLER-MATERIAL: AIR
-  STORAGE-MENU:
-    TITLE: '{type} Spawners'
-    SIZE: 54
-    ITEMS-PER-PAGE: 45
-    ITEM-META:
-      TITLE: '&f{material}'
-      LORE:
-      - '&a$ &f{price}'
-    SELL-ALL-BUTTON:
-      SLOT: 48
-      MATERIAL: GOLD_INGOT
-      TITLE: '&fSell All'
-      LORE:
-      - '&7&oClick to sell all loot'
-    MOB-HEAD-BUTTON:
-      SLOT: 49
-      TITLE: '&a{amount} {type} Spawner'
-    DROP-LOOT-BUTTON:
-      SLOT: 50
-      MATERIAL: DROPPER
-      TITLE: '&fDrop Loot'
-      LORE:
-      - '&7&oClick to drop all loot on the page'
-    NEXT-PAGE-BUTTON:
-      SLOT: 53
-      MATERIAL: ARROW
-      TITLE: '&fNext page'
-      LORE:
-      - '&7&oClick to view next page'
-    PREVIOUS-PAGE-BUTTON:
-      SLOT: 45
-      MATERIAL: ARROW
-      TITLE: '&fPrevious page'
-      LORE:
-      - '&7&oClick to view previous page'
-  FILTER-MENU:
-    TITLE: '&8{mob} Filter Settings'
-    SIZE: 27
-    ITEM-META:
-      TITLE: '&b{material}'
-      LORE:
-      - '&7Filter Status: {filter_status}'
-      - '&7Drop Chance: &e{chance}%'
-      - ''
-      - '&eClick &7to toggle filter'
-      FILTER-ENABLED: '&aEnabled &7(Storing)'
-      FILTER-DISABLED: '&cDisabled &7(Not Storing)'
-    BACK-BUTTON:
-      SLOT: 18
-      MATERIAL: BARRIER
-      TITLE: '&cBACK'
-      LORE:
-      - '&7Return to storage menu.'
-    ENABLE-ALL-BUTTON:
-      SLOT: 25
-      MATERIAL: LIME_DYE
-      TITLE: '&aENABLE ALL'
-      LORE:
-      - '&7Enable storing all drops.'
-    DISABLE-ALL-BUTTON:
-      SLOT: 26
-      MATERIAL: RED_DYE
-      TITLE: '&cDISABLE ALL'
-      LORE:
-      - '&7Disable storing all drops.'
-  SELL-CONFIRM-MENU:
-    TITLE: 'Confirm Sell'
-    SIZE: 27
-    CANCEL-BUTTON:
-      SLOT: 11
-      MATERIAL: RED_STAINED_GLASS_PANE
-      TITLE: '&cCancel'
-      LORE:
-      - '&7Click to cancel'
-    INFO-ICON:
-      SLOT: 13
-    CONFIRM-BUTTON:
-      SLOT: 15
-      MATERIAL: LIME_STAINED_GLASS_PANE
-      TITLE: '&a$ &f{price}'
-      LORE:
-      - '&7Click to sell items'
-  PANEL-MENU:
-    TITLE: '&8Spawners'
-    SIZE: 54
-  WORLD-LIST-MENU:
-    TITLE: '&8Spawners Panel'
-    SIZE: 27
-
 VOICE-CHAT-CONSENT-MENU:
   TITLE: '&8Confirm Voice Chat'
   SIZE: 27

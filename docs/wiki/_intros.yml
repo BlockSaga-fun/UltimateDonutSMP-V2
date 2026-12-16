@@ -10,25 +10,6 @@
 # Everything else on the generated pages (paths, types, defaults, entry lists) comes
 # straight out of src/main/resources and must not be hand-edited.
 
-amethyst-tools.yml:
-  manager: '`AmethystToolsManager`, `AmethystToolsListener`, `AmethystToolsTask`'
-  commands: '`/amethysttool give <player> <type> [duration]`, `/amethysttool reload`'
-  localized: CONFIG.AMETHYST_TOOLS
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Amethyst Tools are the timed premium tools sold in the Shard Shop: a drill that breaks a
-    3x3 face at once, a chopper that fells a whole tree, and the other variants defined here.
-    Looking down stays that flat square unless `AMETHYST-TOOLS.DRILL.DOWN` is `COLUMN`, which
-    breaks a vertical line of `RADIUS * 2 + 1` blocks (3 at the default radius). Sideways
-    strikes stay a square, and the shovel ignores `DOWN`.
-    Each tool is handed out with a lifetime attached, and `AmethystToolsTask` removes it from
-    the player's inventory when that timer runs out — which is why every tool has a `DURATION`
-    as well as the usual enchantment and behaviour settings.
-
-    `AMETHYST-TOOLS` defines the tools themselves; `AMETHYST-MESSAGES` holds the chat and
-    action-bar strings the feature sends. Tools are granted by `/amethysttool` or by a Shard
-    Shop entry in `shop.yml` that sets `AMETHYST-TOOL` and `AMETHYST-DURATION`.
-
 anvil-moderation.yml:
   manager: '`AnvilModerationManager`, `AnvilModerationListener`'
   commands: '`/amod`'
@@ -67,8 +48,8 @@ config.yml:
   intro: |
     The main configuration file, and the one you will spend the most time in. It carries the
     server-wide settings that do not deserve a file of their own: language selection, stored
-    locations, the feature toggle table, chat, combat and crystal behaviour, teleport
-    cooldowns, currency formatting, the tab list, performance tuning, and much more.
+    locations, the feature toggle table, chat, crystal behaviour, teleport
+    cooldowns, currency formatting, performance tuning, and much more.
 
     Two sections deserve attention before you change anything else:
 
@@ -83,36 +64,17 @@ config.yml:
     On reload the plugin merges any keys that are new in the jar into your file rather than
     overwriting it, and drops a copy of the previous version into `config-backups/<timestamp>/`.
 
-crates.yml:
-  manager: '`CrateManager`, `CrateVisualManager`, `CrateChestListener`'
-  commands: '`/crate` (including `/crate keyall`), `/crates`, `/keys`'
-  localized: CONFIG.CRATES
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Defines every crate on the server: the key that opens it, the animation played, the reward
-    pool and the odds attached to each reward. Crates work both virtually (through `/crate`)
-    and physically, by binding a crate to a chest in the world.
-
-    Rewards are weighted rather than percentage-based — a reward's chance is its weight divided
-    by the total weight of the pool — so adding a new reward dilutes everything else in that
-    crate unless you rebalance. The `CRATES` subtree is treated as yours: config merging on
-    startup will add missing top-level defaults but will never rewrite crates you have defined.
-
 database.yml:
-  manager: '`DatabaseManager`, `RedisManager`'
+  manager: '`DatabaseManager`'
   commands: '`/ultimatedonutsmp2 reload`'
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
-    Chooses where player data is stored, and optionally connects the server to Redis.
+    Chooses where player data is stored.
 
     `DATABASE.TYPE` picks one of three backends. `SQLITE` is the default and needs no setup —
     everything lands in a single file under the plugin folder. `MYSQL` is the right choice when
     several servers must share one set of balances, homes and punishments. `MONGODB` is
     supported as well, backed by a local cache file so the server survives a brief outage.
-
-    `REDIS` is separate from your database choice and purely for cross-server messaging:
-    staff chat, network alerts, maintenance state, cross-server duels and order syncing all
-    ride on it. Leave `REDIS.ENABLED` off on a single server; nothing else depends on it.
   keys:
     DATABASE.TYPE: 'Storage backend. `SQLITE` (default, zero setup), `MYSQL` (shared across a network), or `MONGODB`.'
     DATABASE.SQLITE.FILE: 'Path to the SQLite file, relative to the plugin folder.'
@@ -120,9 +82,6 @@ database.yml:
     DATABASE.MYSQL.PARAMETERS: 'JDBC query string appended to the connection URL.'
     DATABASE.MONGODB.CACHE-FILE: 'Local cache used to keep serving reads while MongoDB is unreachable.'
     DATABASE.MONGODB.SYNC-ON-AUTOSAVE: 'Flush the local cache to MongoDB on every autosave rather than only on shutdown.'
-    REDIS.ENABLED: 'Enable Redis. Required for cross-server staff chat, alerts, maintenance sync, cross-server duels and order syncing.'
-    REDIS.DATABASE: 'Redis logical database index. Use a different index per network if several plugins share the server.'
-    REDIS.RECONNECT-DELAY-MS: 'Delay before retrying a dropped Redis connection, in milliseconds.'
 
 death-messages.yml:
   manager: '`PlayerDeathListener`'
@@ -160,50 +119,22 @@ dialog.yml:
     `PAUSE-SCREEN` is written out as a datapack during `onLoad()`, before worlds load, so
     changes there need a full server restart rather than a reload.
 
-discord.yml:
-  manager: '`DiscordWebhookManager`'
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Sends punishment and staff events to Discord through incoming webhooks. There is no bot
-    and no JDA dependency — the plugin posts JSON over HTTPS, so all you need is a webhook URL
-    from a channel's integration settings.
-
-    Message templates accept `%player%`, `%uuid%`, `%staff%`, `%reason%`, `%duration%`,
-    `%date%`, `%id%`, `%server%`, `%scope%` and `%type%`. Leaving a webhook URL empty disables
-    that notification silently.
-
 duels.yml:
   manager: '`DuelManager`, `DuelWorldManager`, `DuelListener`, `DuelMatchTask`'
   commands: '`/duel`, `/queue`, `/arena`, `/create`, `/draw`, `/leave`'
   localized: CONFIG.DUELS
   reload: '`/ultimatedonutsmp2 reload`'
+  keys:
+    GUI.CREATE.ITEMS: 'Item titles and lores for challenge maps, targets, and privacy mode toggles.'
   intro: |
     Runs the 1v1 duel system: the queue players join, the arenas matches are played in, the
     countdown and result titles, and the rollback that restores an arena afterwards.
 
-    `MAP_SOURCES` is the piece that decides how arenas are produced — duels run in managed
-    worlds so that damage from one match never leaks into the next. `CROSS_SERVER` lets a
-    queue span several backend servers, which requires Redis to be enabled in `database.yml`.
-    `COMMAND_BLOCK` is the list of commands players may not run mid-match, and is your main
-    defence against someone escaping a losing duel.
-
-enchantments.yml:
-  manager: '`EnchantmentsManager`, `EnchantSelectMenu`'
-  commands: 'Opened from the Orders flow when a listed item accepts enchantments'
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Backs the enchantment picker GUI. When a player creates an order for an enchantable item,
-    this file decides which enchantments they may ask for, and where each one sits in the menu.
-
-    The layout is one section per item type (`helmet`, `sword`, `pickaxe`, and so on), and one
-    entry per selectable enchantment level. Each entry maps an `enchantment` string in
-    `name;level` form to a `slot` and a `page`, so a full set of five Protection levels is five
-    separate entries. There is no standalone command for this GUI — it is reached through
-    Orders, not from a `/enchant`-style command.
-
-    Note that although the language files carry a `CONFIG.ENCHANTMENTS` block, this file is
-    read raw and is **not** overlaid per locale, so translate the `messages` section here
-    rather than in `languages/`.
+    `GUI.CREATE.ITEMS` holds the item titles and lores for challenge maps, targets, and
+    privacy mode toggles. `MAP_SOURCES` is the piece that decides how arenas are produced —
+    duels run in managed worlds so that damage from one match never leaks into the next. `COMMAND_BLOCK` is the list
+    of commands players may not run mid-match, and is your main defence against someone escaping
+    a losing duel.
 
 ender-chest.yml:
   manager: '`EnderChestManager`, `EnderChestListener`'
@@ -218,20 +149,6 @@ ender-chest.yml:
     default size configured here, so donor ranks can be given a larger chest without a separate
     feature. Editing another player's chest through `/ecsee` additionally requires
     `ultimatedonutsmp2.admin.ecsee.edit`.
-
-ffa.yml:
-  manager: '`FfaManager`, `FfaListener`, `FfaMatchTask`'
-  commands: '`/ffa`, `/ffaarena`, `/ffastats`'
-  localized: CONFIG.FFA
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Instanced free-for-all arenas. Unlike the ranked arena in `pvp.yml`, FFA arenas are
-    disposable: players drop into an instance, fight, and the arena is rolled back afterwards.
-
-    `ROLLBACK` controls that restoration, `PLAYER_STATE` decides what players arrive with and
-    what they get back on leaving, and `RULES` holds the in-arena restrictions. Keep
-    `PLAYER_STATE` in mind when changing anything else here — it is what guarantees a player's
-    survival inventory is not affected by what happens inside the arena.
 
 filter.yml:
   manager: '`FilterManager`, consumed by `OrdersManager` and the marketplace menus'
@@ -274,7 +191,7 @@ hide.yml:
     Access is split across several permissions rather than one: `ultimatedonutsmp2.hide.scramble`,
     `.disguise`, `.admin` and `.bypass` (the last letting staff see through other players'
     disguises). The `hide` PlaceholderAPI expansion exposes the current alias and mode for use
-    in chat and tab list formats.
+    in chat formats.
 
 invsee.yml:
   manager: '`InvseeManager`, `InvseeListener`'
@@ -308,21 +225,6 @@ menus.yml:
     menus inherit, so a change there is felt everywhere. Note also that the plugin will reset a
     menu layout it recognises as a stale pre-update version, so keep a copy of heavy
     customisations.
-
-network.yml:
-  manager: '`NetworkStatusManager`, `NetworkStaffChatManager`, `NetworkStaffAlertManager`, `MaintenanceManager`'
-  commands: '`/servers`, `/staffchat`, `/helpop`, `/report`, `/maintenance`'
-  localized: CONFIG.NETWORK
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Ties several backend servers together. `NETWORK` identifies this server and lists its
-    siblings, `NETWORK-STATUS` drives the `/servers` menu and its player counts, and
-    `MAINTENANCE` configures the lock-down mode that keeps everyone but staff out.
-
-    Almost everything here depends on Redis being enabled in `database.yml`; without it the
-    plugin still runs, but staff chat, alerts and maintenance stay local to this server.
-    Player transfers use BungeeCord plugin messaging, so the names configured here must match
-    the server names in your proxy configuration exactly.
 
 offenses.yml:
   manager: '`OffenseManager`'
@@ -364,25 +266,6 @@ orders.yml:
     Bedrock forms when Floodgate is installed. `NETWORK` syncs orders between servers over
     Redis.
 
-pvp.yml:
-  manager: '`PvpManager`, `PvpMatchManager`, `PvpListener`, `PvpArenaTask`'
-  commands: '`/pvp`'
-  localized: CONFIG.PVP
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    The persistent ranked arena — the one players queue into repeatedly to climb a ladder,
-    as opposed to the throwaway instances in `ffa.yml`.
-
-    It is the largest PvP file because it carries several systems at once: `ELO` for rating,
-    `RANKS` for the LT/HT ladder those ratings map onto, `LEVELS` for the parallel progression
-    track, `KITS` for the editable loadouts, `ANTI_KILL_FARMING` to stop two accounts trading
-    kills, and its own `SCOREBOARD` shown only inside the arena.
-
-    `RESET` schedules arena regeneration by pasting a schematic through WorldEdit or FAWE via
-    console commands — if neither is installed the reset is skipped, so verify one is present
-    before relying on it. `ARENA` and `KITS` are treated as your data and are never overwritten
-    by config merging on update.
-
 rtp.yml:
   manager: '`RTPManager`, `RTPQueueManager`, `RTPZoneManager`, `RespawnRtpManager`, `RTPCacheTask`'
   commands: '`/rtp`, `/rtpq`'
@@ -397,24 +280,6 @@ rtp.yml:
     and `QUEUE` handles the case where several players ask at once. Two permission families
     modify behaviour per rank: `ultimatedonutsmp2.rtp.cooldown.<seconds>` shortens the wait and
     `ultimatedonutsmp2.rtp.priority.<N>` moves a player up the queue.
-
-scoreboard.yml:
-  manager: '`ScoreboardManager`, `ScoreboardTask`'
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    The sidebar scoreboard. Two layouts ship side by side — `MODERN`, which labels each
-    statistic, and `LEGACY`, which shows icons and values only — and players pick between them
-    in `/settings`, with the choice saved per player. Cycling past `LEGACY` hides the sidebar
-    entirely.
-
-    Lines accept `%economy_*%` placeholders (see [Placeholders & Integrations](Placeholders-and-Integrations))
-    plus a few tokens specific to this file: `{team}`, `{shard_booster}` and `{shard_cuboid}`
-    expand to their line or vanish when not applicable, and `{money_icon}`, `{shards_icon}` and
-    `{sb_icon:<glyph>}` handle the aligned icon column.
-
-    Leave `TITLE-UPDATE-TICKS` at `20` unless the title itself is an animation. Statistics such
-    as ping and playtime do not need to refresh ten times a second, and this task runs for
-    every online player.
 
 server-wipe.yml:
   manager: '`ServerWipeManager`'
@@ -434,18 +299,13 @@ server-wipe.yml:
 
 shop.yml:
   manager: '`ShopManager`, `PurchaseShopMenu`, `SellMenu`, `QuickBuyItemDialog`'
-  commands: '`/shop`, `/shardshop`, `/sell`'
+  commands: '`/shop`, `/sell`'
   localized: CONFIG.SHOP
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
-    The server shop, in two halves. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
+    The server shop. `SHOP-GUI` and `QUICK-BUY` are the DonutSMP-style quick buy
     flow, which fills orders straight from the Auction House rather than from an infinite admin
-    stock. `SHARD-MENU` is the separate premium shop bought with Shards.
-
-    Shard shop entries can do more than give an item: `COMMAND` runs a console command,
-    `AMETHYST-TOOL` together with `AMETHYST-DURATION` grants one of the timed tools from
-    `amethyst-tools.yml`, and the quantity keys control how many a player may buy in one go.
-    Sell prices are not set here — they come from `worth.yml`.
+    stock. Sell prices are not set here — they come from `worth.yml`.
 
 sounds.yml:
   manager: '`ConfigManager.getSound()`, called throughout the menus and managers'
@@ -457,41 +317,9 @@ sounds.yml:
 
     Players can mute the lot for themselves with the `serversounds` toggle in `/settings`.
 
-    One caveat: the `BILLFORD` group is left over from a feature that is not implemented in
-    this build, and nothing reads it. See [FAQ](FAQ) for the details.
-
-spawn-stash.yml:
-  manager: '`SpawnStashManager`, `SpawnStashListener`'
-  commands: '`/spawnstash`'
-  localized: CONFIG.SPAWN_STASH
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    Bait for catching players who steal from containers they should not touch. Staff place a
-    stash of tempting items, and taking from it raises a staff alert naming the player.
-
-    `TYPES` defines the different stashes and what each one contains. Alerts go to holders of
-    `ultimatedonutsmp2.staff.spawnstash.alert`, staff who should not trip their own trap need
-    `ultimatedonutsmp2.staff.spawnstash.bypass`, and placing or removing stashes needs
-    `ultimatedonutsmp2.staff.spawnstash`.
-
-spawners.yml:
-  manager: '`SpawnerManager`, `SpawnerBlockListener`, `SpawnerInteractListener`, `SpawnerGenerationTask`'
-  commands: '`/spawner`'
-  localized: CONFIG.SPAWNERS
-  reload: '`/ultimatedonutsmp2 reload`'
-  intro: |
-    DonutSMP-style stacked spawners. Instead of a vanilla spawner spitting out mobs, a managed
-    spawner accumulates its drops over time and hands them over when the player collects, which
-    is far cheaper than keeping hundreds of entities alive.
-
-    `TYPES` defines one entry per mob: what it produces, how fast, and what stacking it allows.
-    `SETTINGS` holds the global limits and `GUI` the management panel opened by right-clicking
-    a placed spawner. Placed spawners are stored in the database and survive restarts; note
-    that they are deliberately preserved by the offence `wipe` flag when a player is banned.
-
 staff-mode.yml:
-  manager: '`StaffModeManager`, `StaffModeListener`, `FakePlayerManager`'
-  commands: '`/staffmode`, `/vanish`, `/stafflist`, `/fakeplayer`'
+  manager: '`StaffModeManager`, `StaffModeListener`'
+  commands: '`/staffmode`, `/vanish`, `/stafflist`'
   localized: CONFIG.STAFF_MODE
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
@@ -499,25 +327,17 @@ staff-mode.yml:
     the tool bar defined by `ITEMS` and `CUSTOM-ITEMS`, and restores everything on exit — so a
     crash mid-session should not cost anyone their gear.
 
-    `FAKE-PLAYER` belongs to a related trick: `/fakeplayer` spawns a convincing decoy to draw
-    out players who behave differently when they think no staff are online. Note that the
-    fake player feature checks the legacy permission prefix `ultimatedonutsmp.staff.fakeplayer`
-    — without the `2` — which is easy to miss when setting up permissions.
-
 worth.yml:
-  manager: '`WorthManager`, `BalancedPriceManager`, `FarmingMetaManager`'
-  commands: '`/worth`, `/sell`, `/sellhand`, `/sellall`, `/meta`'
+  manager: '`WorthManager`, `BalancedPriceManager`'
+  commands: '`/sell`, `/sellhand`, `/sellall`'
   localized: CONFIG.WORTH
   reload: '`/ultimatedonutsmp2 reload`'
   intro: |
     The master price list. Every sell command and every worth tooltip in the plugin resolves
     through this file, which makes it the single biggest lever on your economy.
 
-    `TYPE` holds the prices themselves, grouped into the categories the `/worth` browser sorts
-    by. `CONTAINER` decides whether a shulker box is valued as the sum of its contents — and
-    `MAX-CONTAINER-DEPTH` stops someone nesting containers to inflate a sale. `DISPLAY` and the
-    `WORTH-LORE` section of `config.yml` control the tooltip players see while holding an item;
-    they can turn that off individually with the `worthdisplay` setting.
-
-    `META` drives the rotating farming meta, which temporarily boosts a chosen crop's value;
-    its live state is kept separately in `farming-meta-data.yml`.
+    `TYPE` holds the prices themselves, grouped by category. `CONTAINER` decides whether a
+    shulker box is valued as the sum of its contents — and `MAX-CONTAINER-DEPTH` stops someone
+    nesting containers to inflate a sale. `DISPLAY` and the `WORTH-LORE` section of
+    `config.yml` control the tooltip players see while holding an item; they can turn that off
+    individually with the `worthdisplay` setting.

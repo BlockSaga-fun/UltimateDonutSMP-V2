@@ -117,9 +117,6 @@ GUI:
       FILTER:
         SLOT: 47
         MATERIAL: HOPPER
-      SHARD_SHOP:
-        SLOT: 48
-        MATERIAL: AMETHYST_SHARD
       INFO:
         SLOT: 49
         MATERIAL: BOOK
@@ -204,12 +201,6 @@ SORTING:
 BEDROCK:
   ENABLED: true
 
-# Cross-server Redis sync for orders
-NETWORK:
-  ENABLED: true
-  REDIS_CHANNEL: ultimate-donut-smp:orders
-
-# Sign input prompts for search, quantity, and price
 SEARCH_SIGN:
   lines:
     - ""

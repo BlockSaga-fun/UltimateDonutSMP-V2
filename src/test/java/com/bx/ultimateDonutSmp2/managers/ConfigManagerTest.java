@@ -126,25 +126,6 @@ class ConfigManagerTest {
 
     @Test
     void mergeBundledDefaultsSkipsRuntimeManagedTrees() throws Exception {
-        List<String> crateLines = lines(
-                "CRATES:",
-                "  custom:",
-                "    DISPLAY-NAME: \"Custom\"",
-                "OTHER: true"
-        );
-        List<String> crateDefaults = lines(
-                "CRATES:",
-                "  starter:",
-                "    DISPLAY-NAME: \"Starter\"",
-                "OTHER: true"
-        );
-
-        int crateChanges = mergeBundledDefaults("crates.yml", crateLines, crateDefaults);
-
-        assertEquals(0, crateChanges);
-        assertFalse(crateLines.contains("  starter:"));
-        assertTrue(crateLines.contains("  custom:"));
-
         List<String> arenaLines = lines(
                 "ARENA_SETTINGS:",
                 "  arena1:",
@@ -290,34 +271,7 @@ class ConfigManagerTest {
     }
 
     @Test
-    void mergeBundledDefaultsKeepsServersMenuEntriesAdminsRenamed() throws Exception {
-        List<String> currentLines = lines(
-                "SERVERS-MENU:",
-                "  TITLE: '&8Ongoing Servers'",
-                "  SIZE: 27",
-                "  SERVERS:",
-                "    survival:",
-                "      SLOT: 13"
-        );
-        List<String> bundledLines = lines(
-                "SERVERS-MENU:",
-                "  TITLE: '&8Ongoing Servers'",
-                "  SIZE: 27",
-                "  SERVERS:",
-                "    crystal:",
-                "      SLOT: 13"
-        );
-
-        int changes = mergeBundledDefaults("menus.yml", currentLines, bundledLines);
-
-        assertEquals(0, changes);
-        assertFalse(currentLines.contains("    crystal:"),
-                "a renamed network id must not come back and render as a permanently offline server");
-        assertTrue(currentLines.contains("    survival:"));
-    }
-
-    @Test
-    void mergeBundledDefaultsStillInstallsTheRulesAndServersMenusOnConfigsThatPredateThem() throws Exception {
+    void mergeBundledDefaultsStillInstallsTheRulesMenuOnConfigsThatPredateIt() throws Exception {
         List<String> currentLines = lines(
                 "GLOBAL:",
                 "  ENABLED: true"
@@ -328,11 +282,7 @@ class ConfigManagerTest {
                 "RULES-MENU:",
                 "  BUTTONS:",
                 "    RULE_1:",
-                "      SLOT: 12",
-                "SERVERS-MENU:",
-                "  SERVERS:",
-                "    crystal:",
-                "      SLOT: 13"
+                "      SLOT: 12"
         );
 
         int changes = mergeBundledDefaults("menus.yml", currentLines, bundledLines);
@@ -340,8 +290,6 @@ class ConfigManagerTest {
         assertTrue(changes > 0);
         assertTrue(currentLines.contains("    RULE_1:"),
                 "the first install of the rules menu still needs its bundled pages");
-        assertTrue(currentLines.contains("    crystal:"),
-                "the first install of the servers menu still needs its bundled example");
     }
 
     @Test
@@ -399,7 +347,7 @@ class ConfigManagerTest {
     @Test
     void mergeBundledDefaultsWithSameLevelLists() throws Exception {
         List<String> currentLines = lines(
-                "KEY-ALL:",
+                "EXAMPLE:",
                 "  ENABLED: true",
                 "  EVERY: 60",
                 "  COMMANDS:",
@@ -407,7 +355,7 @@ class ConfigManagerTest {
                 "  TYPE: \"RANDOM\""
         );
         List<String> bundledLines = lines(
-                "KEY-ALL:",
+                "EXAMPLE:",
                 "  ENABLED: true",
                 "  EVERY: 60",
                 "  COMMANDS:",
@@ -430,8 +378,8 @@ class ConfigManagerTest {
         assertTrue(randomCmdsIndex < typeIndex);
 
         YamlConfiguration parsed = yaml(currentLines);
-        assertFalse(parsed.getBoolean("KEY-ALL.RANDOM-COMMANDS"));
-        assertEquals("RANDOM", parsed.getString("KEY-ALL.TYPE"));
+        assertFalse(parsed.getBoolean("EXAMPLE.RANDOM-COMMANDS"));
+        assertEquals("RANDOM", parsed.getString("EXAMPLE.TYPE"));
     }
 
     @Test
@@ -488,115 +436,6 @@ class ConfigManagerTest {
                 configuration.load(path.toFile());
             }
         }
-    }
-
-    @Test
-    void mergeBundledDefaultsKeepsDeletedKeyAllCratesDeleted() throws Exception {
-        List<String> currentLines = lines(
-                "KEY-ALL:",
-                "  ENABLED: true",
-                "  RANDOM:",
-                "    KEYS:",
-                "      # The numerical value for Common. Available options: Any valid integer",
-                "      common: 90",
-                "      gold: 10"
-        );
-        List<String> bundledLines = lines(
-                "KEY-ALL:",
-                "  ENABLED: true",
-                "  RANDOM:",
-                "    KEYS:",
-                "      # The numerical value for Common. Available options: Any valid integer",
-                "      common: 60",
-                "      # The numerical value for Rare. Available options: Any valid integer",
-                "      rare: 30",
-                "      # The numerical value for Epic. Available options: Any valid integer",
-                "      epic: 10"
-        );
-
-        int changes = mergeBundledDefaults("config.yml", currentLines, bundledLines);
-
-        assertEquals(0, changes);
-        assertFalse(currentLines.contains("      rare: 30"));
-        assertFalse(currentLines.contains("      epic: 10"));
-        assertTrue(currentLines.contains("      common: 90"));
-        assertTrue(currentLines.contains("      gold: 10"));
-    }
-
-    @Test
-    void mergeBundledDefaultsStillAddsMissingKeyAllRandomSection() throws Exception {
-        List<String> currentLines = lines(
-                "KEY-ALL:",
-                "  ENABLED: true"
-        );
-        List<String> bundledLines = lines(
-                "KEY-ALL:",
-                "  ENABLED: true",
-                "  RANDOM:",
-                "    KEYS:",
-                "      common: 60",
-                "      rare: 30",
-                "      epic: 10"
-        );
-
-        int changes = mergeBundledDefaults("config.yml", currentLines, bundledLines);
-
-        assertTrue(changes > 0);
-        assertTrue(currentLines.contains("      common: 60"));
-        assertTrue(currentLines.contains("      rare: 30"));
-        assertTrue(currentLines.contains("      epic: 10"));
-    }
-
-    @Test
-    void mergeBundledDefaultsKeepsDeletedJoinRankWordingDeleted() throws Exception {
-        List<String> currentLines = lines(
-                "SERVER-NOTIFICATIONS:",
-                "  JOIN:",
-                "    ENABLED: true",
-                "    MESSAGE: '{player} joined'",
-                "    BY-PERMISSION:",
-                "      \"ultimatedonutsmp2.notifications.join.owner\": '&4{player} joined'"
-        );
-        List<String> bundledLines = lines(
-                "SERVER-NOTIFICATIONS:",
-                "  JOIN:",
-                "    ENABLED: false",
-                "    MESSAGE: '{player} joined the server'",
-                "    BY-PERMISSION:",
-                "      \"ultimatedonutsmp2.notifications.join.vip++\": '&6{player} joined'",
-                "      \"ultimatedonutsmp2.notifications.join.vip\": '&e{player} joined'"
-        );
-
-        int changes = mergeBundledDefaults("config.yml", currentLines, bundledLines);
-
-        assertEquals(0, changes);
-        assertFalse(currentLines.stream().anyMatch(line -> line.contains("vip++")));
-        assertFalse(currentLines.stream().anyMatch(line -> line.contains("vip\"")));
-        assertTrue(currentLines.stream().anyMatch(line -> line.contains("join.owner")));
-    }
-
-    @Test
-    void mergeBundledDefaultsStillAddsPerRankWordingToConfigsThatPredateIt() throws Exception {
-        List<String> currentLines = lines(
-                "SERVER-NOTIFICATIONS:",
-                "  JOIN:",
-                "    ENABLED: true",
-                "    MESSAGE: '{player} joined'"
-        );
-        List<String> bundledLines = lines(
-                "SERVER-NOTIFICATIONS:",
-                "  JOIN:",
-                "    ENABLED: false",
-                "    MESSAGE: '{player} joined the server'",
-                "    BY-PERMISSION:",
-                "      \"ultimatedonutsmp2.notifications.join.vip\": '&e{player} joined'"
-        );
-
-        int changes = mergeBundledDefaults("config.yml", currentLines, bundledLines);
-
-        assertTrue(changes > 0);
-        assertTrue(currentLines.stream().anyMatch(line -> line.contains("BY-PERMISSION")));
-        assertTrue(currentLines.contains("    MESSAGE: '{player} joined'"));
     }
 
     @Test
@@ -786,6 +625,40 @@ class ConfigManagerTest {
         assertFalse(currentLines.stream().anyMatch(line -> line.contains("DIAMOND")));
         assertFalse(ConfigManager.isUserManagedBundledPath("shop.yml", "QUICK-BUY.PRICING.UNLISTED"));
         assertTrue(ConfigManager.isUserManagedBundledPath("shop.yml", "QUICK-BUY.PRICING.FIXED-ITEMS.STICK"));
+    }
+
+    @Test
+    void bundledConfigsDoNotShipRemovedFeatureSections() throws Exception {
+        assertTrue(ConfigManager.bundledConfigurationNames().contains("worth.yml"),
+                "worth.yml must stay bundled: /sell and QuickBuy pricing read it");
+        for (String name : ConfigManager.obsoleteConfigurationNames()) {
+            assertFalse(ConfigManager.bundledConfigurationNames().contains(name),
+                    name + " is obsolete and must not be bundled");
+        }
+
+        assertRemoved("config.yml",
+                "PORTAL-SYSTEM", "SERVER-NOTIFICATIONS", "LUNAR-CLIENT", "SHARDS", "KEY-ALL",
+                "TABLIST", "SERVER-LIST", "RTP-ZONE", "COMBAT-MANAGER",
+                "SETTINGS.SHARDS-PER-KILL", "SETTINGS.WORTH-DEFAULT-VALUE",
+                "COMMANDS.SHARDS", "COMMANDS.SHARDPAY", "COMMANDS.CRATE", "COMMANDS.SERVERS");
+        assertRemoved("sounds.yml",
+                "AMETHYST", "BOOSTER", "SHARDS", "RTP-ZONE", "DRILL", "BILLFORD",
+                "KEY-ALL", "CRATES", "SPAWNERS");
+        assertRemoved("menus.yml", "SERVERS-MENU", "SPAWNER-MENUS", "STATS-MENU.BUTTONS.SHARDS");
+        assertRemoved("shop.yml", "SHARD-MENU", "SHARD-SHOP-MENU", "CATEGORIES.SHARD");
+        assertRemoved("database.yml", "REDIS");
+        assertRemoved("orders.yml", "NETWORK", "GUI.MAIN.BUTTONS.SHARD_SHOP");
+        assertRemoved("staff-mode.yml", "FAKE-PLAYER");
+        assertRemoved("worth.yml", "META");
+    }
+
+    private static void assertRemoved(String fileName, String... paths) throws Exception {
+        YamlConfiguration configuration = new YamlConfiguration();
+        configuration.load(Path.of("src/main/resources", fileName).toFile());
+        for (String path : paths) {
+            assertFalse(configuration.contains(path),
+                    fileName + " must not ship removed section " + path);
+        }
     }
 
     @Test

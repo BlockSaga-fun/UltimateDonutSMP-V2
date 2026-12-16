@@ -903,30 +903,6 @@ public class RTPManager {
         );
     }
 
-    public SearchSettings getZoneSearchSettings() {
-        int minRadius = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.MIN-RADIUS", 500);
-        int maxRadius = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.MAX-RADIUS", 2000);
-        int centerX = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.CENTER-X", 0);
-        int centerZ = plugin.getConfigManager().getConfig().getInt("RTP-ZONE.WORLD.CENTER-Z", 0);
-        int maxAttempts = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-ATTEMPTS", DEFAULT_MAX_ATTEMPTS);
-        int maxChunkSamples = plugin.getConfigManager().getRtp().getInt("SETTINGS.MAX-CHUNK-SAMPLES", DEFAULT_MAX_CHUNK_SAMPLES);
-        int attemptIntervalTicks = plugin.getConfigManager().getRtp().getInt("SETTINGS.ATTEMPT-INTERVAL-TICKS", DEFAULT_ATTEMPT_INTERVAL_TICKS);
-        String worldName = normalizeConfiguredWorldName(
-                plugin.getConfigManager().getConfig().getString("RTP-ZONE.WORLD.NAME", "world")
-        );
-
-        return new SearchSettings(
-                worldName,
-                minRadius,
-                Math.max(minRadius, maxRadius),
-                centerX,
-                centerZ,
-                normalizeSearchLimit(maxAttempts),
-                normalizeChunkSampleLimit(maxChunkSamples),
-                normalizeAttemptInterval(attemptIntervalTicks)
-        );
-    }
-
     public SearchSettings getFirstJoinSearchSettings(String fallbackWorldName) {
         int minRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.MIN-RADIUS", 500);
         int maxRadius = plugin.getConfigManager().getConfig().getInt("FIRST-JOIN-RTP.WORLD.MAX-RADIUS", 5000);

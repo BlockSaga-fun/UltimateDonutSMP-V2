@@ -7,6 +7,7 @@ import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 class OrdersConfigurationTest {
@@ -29,9 +30,9 @@ class OrdersConfigurationTest {
         assertEquals("MOST_PAID", orders.getString("SORTING.DEFAULT"));
         assertEquals(List.of("MOST_MONEY_PER_ITEM", "MOST_PAID", "RECENTLY_LISTED"), orders.getStringList("SORTING.ALLOWED"));
         assertTrue(orders.getBoolean("BEDROCK.ENABLED"));
-        assertTrue(orders.getBoolean("NETWORK.ENABLED"));
+        assertFalse(orders.contains("NETWORK"), "orders must not ship the removed Redis NETWORK section");
+        assertFalse(orders.contains("GUI.MAIN.BUTTONS.SHARD_SHOP"), "orders must not ship the removed shard-shop button");
         assertTrue(orders.getBoolean("SETTINGS.EXTRA_ENCHANTMENT_LORE"));
-        assertEquals("ultimate-donut-smp:orders", orders.getString("NETWORK.REDIS_CHANNEL"));
         assertTrue(orders.isConfigurationSection("SEARCH_SIGN"));
         assertTrue(orders.isConfigurationSection("AMOUNT_SIGN"));
         assertTrue(orders.isConfigurationSection("PRICE_SIGN"));

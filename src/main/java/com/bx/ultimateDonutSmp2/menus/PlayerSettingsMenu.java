@@ -37,7 +37,7 @@ public final class PlayerSettingsMenu extends BaseMenu {
             "CLEAR_ENTITIES_MESSAGES",
             "TPA_REQUESTS", "TPA_HERE_REQUESTS", "PAYMENTS", "WORTH_DISPLAY", "MONEY_NAMETAGS",
             "JOIN_LEAVE_MESSAGES", "PAY_ALERTS", "ADVANCEMENT_MESSAGES", "AUCTION_NOTIFICATIONS",
-            "DUEL_REQUESTS", "DEATH_MESSAGES", "KEY_ALL_NOTIFICATIONS",
+            "DUEL_REQUESTS", "DEATH_MESSAGES",
             "QUICK_AUCTION_SELL", "ORDER_NOTIFICATIONS", "DISABLE_MOB_SPAWN", "DISABLE_PHANTOM_SPAWN",
             "NIGHT_VISION", "BOUNTY_ALERTS"
     );
@@ -222,8 +222,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
                     !data.isQuietSpawnEnabled(), data::setQuietSpawnEnabled);
             case "CLEAR_ENTITIES_MESSAGES" -> toggle(player, "Clear Entities Messages",
                     !data.isClearEntitiesMessagesEnabled(), data::setClearEntitiesMessagesEnabled);
-            case "KEY_ALL_NOTIFICATIONS" -> toggle(player, "Key-All Notifications",
-                    !data.isKeyAllNotificationsEnabled(), data::setKeyAllNotificationsEnabled);
             case "TPA_CONFIRM_MENUS" -> toggle(player, "TPA Confirmation Menus",
                     !data.isTpaConfirmMenuEnabled(), data::setTpaConfirmMenuEnabled);
             case "TPA_HERE_REQUESTS" -> {
@@ -394,7 +392,6 @@ public final class PlayerSettingsMenu extends BaseMenu {
             case "DUEL_MUSIC" -> state(data.isDuelMusicEnabled());
             case "QUIET_SPAWN" -> state(data.isQuietSpawnEnabled());
             case "CLEAR_ENTITIES_MESSAGES" -> state(data.isClearEntitiesMessagesEnabled());
-            case "KEY_ALL_NOTIFICATIONS" -> state(data.isKeyAllNotificationsEnabled());
             case "TPA_CONFIRM_MENUS" -> state(data.isTpaConfirmMenuEnabled());
             case "TPA_HERE_REQUESTS" -> new ButtonState(formatThreeChoice(data.getTpaHereRequestsChoice()), true);
             case "DISABLE_PHANTOM_SPAWN" -> {

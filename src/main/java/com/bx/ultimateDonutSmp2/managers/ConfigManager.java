@@ -53,9 +53,27 @@ public class ConfigManager {
             "anvil-moderation.yml"
     );
 
+    private static final List<String> OBSOLETE_CONFIGURATION_RESOURCES = List.of(
+            "ffa.yml",
+            "pvp.yml",
+            "crates.yml",
+            "spawners.yml",
+            "network.yml",
+            "discord.yml",
+            "enchantments.yml",
+            "scoreboard.yml",
+            "spawn-stash.yml",
+            "amethyst-tools.yml"
+    );
+
     /** Yaml files synced into the data folder. Language files are not in this list. */
     public static List<String> bundledConfigurationNames() {
         return CONFIGURATION_RESOURCES;
+    }
+
+    /** Config files left behind by earlier versions for features that are no longer shipped. */
+    public static List<String> obsoleteConfigurationNames() {
+        return OBSOLETE_CONFIGURATION_RESOURCES;
     }
 
     private static final DateTimeFormatter BACKUP_TIMESTAMP_FORMAT =
@@ -92,13 +110,36 @@ public class ConfigManager {
     }
 
     public void loadAll() {
+        removeObsoleteConfigurations();
         syncBundledConfigurations();
         reloadLoadedConfigurations();
     }
 
     public void reload() {
+        removeObsoleteConfigurations();
         syncBundledConfigurations();
         reloadLoadedConfigurations();
+    }
+
+    private void removeObsoleteConfigurations() {
+        File dataFolder = plugin.getDataFolder();
+        if (dataFolder == null || !dataFolder.isDirectory()) {
+            return;
+        }
+        List<String> removed = new ArrayList<>();
+        for (String name : OBSOLETE_CONFIGURATION_RESOURCES) {
+            Path path = new File(dataFolder, name).toPath();
+            try {
+                if (Files.deleteIfExists(path)) {
+                    removed.add(name);
+                }
+            } catch (IOException e) {
+                plugin.getLogger().log(Level.WARNING, "Could not remove obsolete configuration file " + name, e);
+            }
+        }
+        if (!removed.isEmpty()) {
+            plugin.getLogger().info("Removed obsolete configuration files: " + String.join(", ", removed));
+        }
     }
 
     private void reloadLoadedConfigurations() {
@@ -714,34 +755,9 @@ public class ConfigManager {
 
 
     static boolean isUserManagedBundledPath(String resourceName, String path) {
-        // Crate definitions are live server content. The bundled CRATES tree is only
-        // an initial example and must not be merged back after admins edit/delete it.
-        if ("crates.yml".equals(resourceName)
-                && (path.equals("CRATES") || path.startsWith("CRATES."))) {
-            return true;
-        }
-
-        // Key-all random weights are keyed by live crate ids, so the bundled common/rare/epic
-        // examples must not be merged back after admins delete or replace them. The KEYS section
-        // itself stays mergeable so configs that predate the feature still receive it once.
-        if ("config.yml".equals(resourceName)
-                && path.startsWith("KEY-ALL.RANDOM.KEYS.")) {
-            return true;
-        }
-
-        // Arena sections are written by admin commands and store live map/region data.
-        if (("duels.yml".equals(resourceName) || "ffa.yml".equals(resourceName))
+        // Duel arena sections are written by admin commands and store live map/region data.
+        if ("duels.yml".equals(resourceName)
                 && (path.equals("ARENA_SETTINGS") || path.startsWith("ARENA_SETTINGS."))) {
-            return true;
-        }
-
-        // The ranked arena writes its geometry and its kits from /pvp, so both trees are live
-        // server content and must survive a config update that would otherwise restore the
-        // bundled empty arena and kit list.
-        if ("pvp.yml".equals(resourceName)
-                && (path.equals("ARENA") || path.startsWith("ARENA.")
-                || path.equals("KITS") || path.startsWith("KITS.")
-                || path.equals("RANKS") || path.startsWith("RANKS."))) {
             return true;
         }
 
@@ -790,35 +806,17 @@ public class ConfigManager {
             return true;
         }
 
-        // Per-rank join, leave and first-join wording is keyed by a server's own ranks too, so the
-        // bundled vip examples must not come back once admins delete or replace them. Each
-        // BY-PERMISSION section itself stays mergeable so configs that predate the feature still
-        // receive it once.
-        if ("config.yml".equals(resourceName)
-                && (path.startsWith("SERVER-NOTIFICATIONS.JOIN.BY-PERMISSION.")
-                || path.startsWith("SERVER-NOTIFICATIONS.LEAVE.BY-PERMISSION.")
-                || path.startsWith("SERVER-NOTIFICATIONS.FIRST-JOIN.BY-PERMISSION."))) {
-            return true;
-        }
-
-        // Ranks menu buttons, rules pages, servers menu entries, and spawn/afk teleport areas
+        // Ranks menu buttons, rules pages, and spawn/afk teleport areas
         // are each keyed by something the server owns rather than the plugin: a rank it sells,
-        // a rules page it wrote, a network id, or an area configured in-game. A renamed, modified
+        // a rules page it wrote, or an area configured in-game. A renamed, modified
         // or deleted entry must not come back on its old slot and collide with whatever replaced
         // it. The sections themselves stay mergeable so configs that predate any of these menus
         // still receive them once.
         if ("menus.yml".equals(resourceName)
                 && (path.startsWith("RANKS-MENU.BUTTONS.")
                 || path.startsWith("RULES-MENU.BUTTONS.")
-                || path.startsWith("SERVERS-MENU.SERVERS.")
                 || path.startsWith("SPAWN-MENU.AREAS.")
                 || path.startsWith("AFK-MENU.AREAS."))) {
-            return true;
-        }
-
-        // Network server entries can be expanded per deployment.
-        if ("network.yml".equals(resourceName)
-                && path.startsWith("NETWORK-STATUS.SERVERS.")) {
             return true;
         }
 

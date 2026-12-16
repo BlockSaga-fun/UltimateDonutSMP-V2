@@ -6,7 +6,7 @@ Not the persistent ranked map — that is [Ranked PvP Arena](Ranked-PvP-Arena).
 Crystal speed is `FAST-CRYSTALS` in [config.yml](Config-config.yml), and the `duels` world
 is excluded by default.
 
-[duels.yml](Config-duels.yml) · [ffa.yml](Config-ffa.yml) · [Commands](Commands-and-Permissions)
+[duels.yml](Config-duels.yml) · ffa.yml · [Commands](Commands-and-Permissions)
 
 ---
 
@@ -90,7 +90,7 @@ the blocks and `PLAYER_STATE` restores inventory, health and effects on the way 
 | `/ffaarena settings <name> …` | Hunger, weather, always-morning, no-fall |
 | `/ffaarena enable` / `disable <name>` | Open or close the arena |
 | `/ffaarena list` | List arenas |
-| `/ffaarena reload` | Reload [ffa.yml](Config-ffa.yml) |
+| `/ffaarena reload` | Reload ffa.yml |
 
 ### Player commands
 

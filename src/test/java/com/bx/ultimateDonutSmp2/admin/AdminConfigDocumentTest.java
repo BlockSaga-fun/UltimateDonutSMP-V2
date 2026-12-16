@@ -25,54 +25,53 @@ class AdminConfigDocumentTest {
         AdminConfigDocument document = AdminConfigDocument.parse("shop.yml", original);
         AdminConfigDocument.ScalarNode title = assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class,
-                document.resolve(List.of("SHARD-MENU", "TITLE"))
+                document.resolve(List.of("END-MENU", "TITLE"))
         );
-        assertEquals("&8Shard Shop", title.raw());
+        assertEquals("&8End Shop", title.raw());
 
         String updated = document.apply(List.of(
-                AdminConfigDocument.Edit.scalar(List.of("SHARD-MENU", "TITLE"), "&8New Shop")
+                AdminConfigDocument.Edit.scalar(List.of("END-MENU", "TITLE"), "&8New Shop")
         ));
         assertTrue(updated.contains(banner));
         assertTrue(updated.contains("TITLE: \"&8New Shop\""));
-        // SHARD-SHOP-MENU (the /shop category) keeps its own "&8Shard Shop" title, so exactly one must remain.
-        assertEquals(1, updated.split("TITLE: \"&8Shard Shop\"", -1).length - 1);
+        assertFalse(updated.contains("TITLE: \"&8End Shop\""));
 
         AdminConfigDocument again = AdminConfigDocument.parse("shop.yml", updated);
         assertEquals("&8New Shop", assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class,
-                again.resolve(List.of("SHARD-MENU", "TITLE"))
+                again.resolve(List.of("END-MENU", "TITLE"))
         ).raw());
-        assertEquals("54", assertInstanceOf(
+        assertEquals("27", assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class,
-                again.resolve(List.of("SHARD-MENU", "SIZE"))
+                again.resolve(List.of("END-MENU", "SIZE"))
         ).raw());
     }
 
     @Test
-    void editsLoreListAndNestedSpawnerMaterial() throws Exception {
+    void editsLoreListAndNestedShopMaterial() throws Exception {
         String shop = Files.readString(Path.of("src/main/resources/shop.yml"));
         AdminConfigDocument document = AdminConfigDocument.parse("shop.yml", shop);
         AdminConfigDocument.ListNode lore = assertInstanceOf(
                 AdminConfigDocument.ListNode.class,
-                document.resolve(List.of("SHARD-MENU", "SHARD-PICKAXE-SILK-ITEM", "LORE"))
+                document.resolve(List.of("END-MENU", "ITEMS", "END_STONE", "LORE"))
         );
         assertTrue(lore.scalarElements());
-        assertEquals("&fBreaks 9 Blocks at Once", assertInstanceOf(
+        assertEquals("&716x = &a$128", assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class, lore.elements().get(0)).raw());
 
         String updated = document.apply(List.of(AdminConfigDocument.Edit.list(
-                List.of("SHARD-MENU", "SHARD-PICKAXE-SILK-ITEM", "LORE"),
-                List.of("&fBreaks 9 Blocks at Once", "&7New line")
+                List.of("END-MENU", "ITEMS", "END_STONE", "LORE"),
+                List.of("&716x = &a$128", "&7New line")
         )));
         AdminConfigDocument again = AdminConfigDocument.parse("shop.yml", updated);
         AdminConfigDocument.ListNode edited = assertInstanceOf(
                 AdminConfigDocument.ListNode.class,
-                again.resolve(List.of("SHARD-MENU", "SHARD-PICKAXE-SILK-ITEM", "LORE"))
+                again.resolve(List.of("END-MENU", "ITEMS", "END_STONE", "LORE"))
         );
         assertEquals(2, edited.elements().size());
         assertEquals("&7New line", assertInstanceOf(
                 AdminConfigDocument.ScalarNode.class, edited.elements().get(1)).raw());
-        assertTrue(updated.contains("# Shard Shop Menu"));
+        assertTrue(updated.contains("# UltimateDonutSMP2 Shop Configuration"));
 
 
     }
@@ -82,7 +81,7 @@ class AdminConfigDocumentTest {
         String original = Files.readString(Path.of("src/main/resources/shop.yml"));
         AdminConfigDocument document = AdminConfigDocument.parse("shop.yml", original);
         AdminConfigEditException error = assertThrows(AdminConfigEditException.class, () -> document.apply(List.of(
-                AdminConfigDocument.Edit.scalar(List.of("SHARD-MENU", "SIZE"), "big")
+                AdminConfigDocument.Edit.scalar(List.of("END-MENU", "SIZE"), "big")
         )));
         assertTrue(error.getMessage().contains("Example:"));
         assertTrue(error.getMessage().contains("whole number") || error.getMessage().contains("Size"));

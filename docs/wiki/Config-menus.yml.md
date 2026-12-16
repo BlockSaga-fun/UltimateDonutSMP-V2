@@ -27,23 +27,23 @@ customisations.
 | :--- | :--- | :--- |
 | [`GLOBAL`](#section-global) | section | 2 keys |
 | [`TEAM-MENUS`](#section-team-menus) | section | 5 keys |
-| [`MEDIA-MENU`](#section-media-menu) | section | 3 keys |
+| [`MEDIA-MENU`](#section-media-menu) | section | 4 keys |
 | [`RANKS-MENU`](#section-ranks-menu) | section | 3 keys |
 | [`STATS-MENU`](#section-stats-menu) | section | 4 keys |
 | [`SETTINGS-MENU`](#section-settings-menu) | section | 3 keys |
 | [`LEADERBOARDS-MENU`](#section-leaderboards-menu) | section | 5 keys |
-| [`PROGRESS-MENU`](#section-progress-menu) | section | 6 keys |
-| [`SELL-MENU`](#section-sell-menu) | section | 2 keys |
-| [`WORTH-MENU`](#section-worth-menu) | section | 3 keys |
-| [`TPA-CONFIRM-MENU`](#section-tpa-confirm-menu) | section | 3 keys |
+| [`PROGRESS-MENU`](#section-progress-menu) | section | 7 keys |
+| [`SELL-MENU`](#section-sell-menu) | section | 3 keys |
+| [`WORTH-MENU`](#section-worth-menu) | section | 4 keys |
+| [`TPA-CONFIRM-MENU`](#section-tpa-confirm-menu) | section | 4 keys |
 | [`BOUNTIES-MENU`](#section-bounties-menu) | section | 9 keys |
-| [`BOUNTY-CONFIRM-MENU`](#section-bounty-confirm-menu) | section | 5 keys |
-| [`SELL-HISTORY-MENU`](#section-sell-history-menu) | section | 4 keys |
-| [`PURCHASE-SHOP-MENU`](#section-purchase-shop-menu) | section | 6 keys |
-| [`PAY-CONFIRM-MENU`](#section-pay-confirm-menu) | section | 5 keys |
-| [`SELLALL-CONFIRM-MENU`](#section-sellall-confirm-menu) | section | 5 keys |
-| [`SERVER-INFO-MENU`](#section-server-info-menu) | section | 5 keys |
-| [`RULES-MENU`](#section-rules-menu) | section | 3 keys |
+| [`BOUNTY-CONFIRM-MENU`](#section-bounty-confirm-menu) | section | 6 keys |
+| [`SELL-HISTORY-MENU`](#section-sell-history-menu) | section | 5 keys |
+| [`PURCHASE-SHOP-MENU`](#section-purchase-shop-menu) | section | 7 keys |
+| [`PAY-CONFIRM-MENU`](#section-pay-confirm-menu) | section | 6 keys |
+| [`SELLALL-CONFIRM-MENU`](#section-sellall-confirm-menu) | section | 6 keys |
+| [`SERVER-INFO-MENU`](#section-server-info-menu) | section | 6 keys |
+| [`RULES-MENU`](#section-rules-menu) | section | 4 keys |
 | [`AFK-MENU`](#section-afk-menu) | section | 4 keys |
 | [`SPAWN-MENU`](#section-spawn-menu) | section | 4 keys |
 | [`PROFILE-VIEWER-MENU`](#section-profile-viewer-menu) | section | 3 keys |
@@ -52,9 +52,8 @@ customisations.
 | [`PUNISHMENTS-LIST-MENU`](#section-punishments-list-menu) | section | 8 keys |
 | [`STATS-WIPE-MENU`](#section-stats-wipe-menu) | section | 6 keys |
 | [`STATS-WIPE-CONFIRM-MENU`](#section-stats-wipe-confirm-menu) | section | 5 keys |
-| [`SERVERS-MENU`](#section-servers-menu) | section | 6 keys |
-| [`SPAWNER-MENUS`](#section-spawner-menus) | section | 6 keys |
 | [`VOICE-CHAT-CONSENT-MENU`](#section-voice-chat-consent-menu) | section | 5 keys |
+| [`CONFIRM-KILL-MENU`](#section-confirm-kill-menu) | section | 6 keys |
 
 ---
 
@@ -421,9 +420,9 @@ TEAM-MENUS:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `MEDIA-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Placeholder material. |
 | `MEDIA-MENU.TITLE` | `string` | Any text | `&8Media Rank` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `MEDIA-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `MEDIA-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `MEDIA-MENU.MEDIA-BUTTON`
 
@@ -462,6 +461,7 @@ LORE:
 
 ```yaml
 MEDIA-MENU:
+  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
   TITLE: '&8Media Rank'
   SIZE: 27
   MEDIA-BUTTON:
@@ -666,7 +666,7 @@ RANKS-MENU:
 
 Eight icons only — Design/Dialog API/Stats/View Full Profile. Extra keys are ignored.
 
-#### Entry schema (8 entries)
+#### Entry schema (7 entries)
 
 Each entry under `STATS-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -675,7 +675,6 @@ Each entry under `STATS-MENU.BUTTONS` is keyed by a name you choose, and every e
 | Entry key | `DISPLAY-NAME` | `MATERIAL` | `SLOT` |
 | :--- | :--- | :--- | :--- |
 | `MONEY` | `&#00FC88Money` | `EMERALD` | `10` |
-| `SHARDS` | `&#00FC88Shards` | `AMETHYST_SHARD` | `11` |
 | `KILLS` | `&#00FC88Kills` | `DIAMOND_SWORD` | `12` |
 | `DEATHS` | `&#00FC88Deaths` | `SKELETON_SKULL` | `13` |
 | `PLAYTIME` | `&#00FC88Playtime` | `CLOCK` | `14` |
@@ -726,12 +725,6 @@ STATS-MENU:
       SLOT: 10
       LORE:
       - '&7{value}'
-    SHARDS:
-      DISPLAY-NAME: '&#00FC88Shards'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 11
-      LORE:
-      - '&7{value}'
     KILLS:
       DISPLAY-NAME: '&#00FC88Kills'
       MATERIAL: DIAMOND_SWORD
@@ -763,6 +756,12 @@ STATS-MENU:
       LORE:
       - '&7{value}'
     MOBS_KILLED:
+      DISPLAY-NAME: '&#00FC88Mobs Killed'
+      MATERIAL: ZOMBIE_HEAD
+      SLOT: 19
+      LORE:
+      - '&7{value}'
+  CLOSE-BUTTON:
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -781,7 +780,7 @@ STATS-MENU:
 
 ### `SETTINGS-MENU.BUTTONS`
 
-#### Entry schema (51 entries)
+#### Entry schema (42 entries)
 
 Each entry under `SETTINGS-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -797,7 +796,6 @@ Each entry under `SETTINGS-MENU.BUTTONS` is keyed by a name you choose, and ever
 | `ADVANCEMENT_MESSAGES` | `&#6BF18DAdvancement Messages` | `BIRCH_SIGN` | `5` |
 | `JOIN_LEAVE_MESSAGES` | `&#6BF18DJoin/Leave Messages` | `JUNGLE_SIGN` | `6` |
 | `TEAM_CHAT_VISIBILITY` | `&#6BF18DTeam Chat Visibility` | `MANGROVE_SIGN` | `7` |
-| `AMETHYST_BREAK_MESSAGES` | `&#6BF18DAmethyst Break Messages` | `CHERRY_SIGN` | `8` |
 | `PAY_ALERTS` | `&#6BF18DPay Alerts` | `GOLD_NUGGET` | `9` |
 | `TELEPORT_ALERTS` | `&#6BF18DTeleport Alerts` | `ENDER_PEARL` | `10` |
 | `BOUNTY_ALERTS` | `&#6BF18DBounty Alerts` | `BAMBOO_SIGN` | `11` |
@@ -805,12 +803,10 @@ Each entry under `SETTINGS-MENU.BUTTONS` is keyed by a name you choose, and ever
 | `ORDER_NOTIFICATIONS` | `&#6BF18DOrder Alerts` | `MAP` | `13` |
 | `NOTIFICATION_SOUNDS` | `&#6BF18DNotification Sounds` | `NOTE_BLOCK` | `14` |
 | `FOLLOW_ALERT_SETTINGS` | `&#6BF18DFollow Alerts` | `PLAYER_HEAD` | `15` |
-| `KEY_ALL_NOTIFICATIONS` | `&#6BF18DKey All Notifications` | `TRIPWIRE_HOOK` | `16` |
 | `RTP_COORDINATES` | `&#6BF18DRTP Coordinates` | `COMPASS` | `17` |
 | `FAST_CRYSTALS` | `&#6BF18DFast Crystals` | `END_CRYSTAL` | `18` |
 | `EXPLOSION_PARTICLES` | `&#6BF18DExplosion Particles` | `TNT` | `19` |
 | `EXPLOSION_SOUNDS` | `&#6BF18DExplosion Sounds` | `GOAT_HORN` | `20` |
-| `COMBAT_TIMER` | `&#6BF18DCombat Timer` | `DIAMOND_SWORD` | `21` |
 | `DISPLAY_DONUT_PLUS` | `&#6BF18DDisplay Donut+` | `FEATHER` | `22` |
 | `MONEY_NAMETAGS` | `&#6BF18DMoney Nametags` | `NAME_TAG` | `23` |
 | `WORTH_DISPLAY` | `&#6BF18DWorth Display` | `DIAMOND` | `24` |
@@ -824,14 +820,7 @@ Each entry under `SETTINGS-MENU.BUTTONS` is keyed by a name you choose, and ever
 | `AUTO_CONFIRM_TPAS` | `&#6BF18DAuto-Confirm Tpas` | `CLOCK` | `33` |
 | `TEAM_INVITES` | `&#6BF18DTeam Invites` | `SHIELD` | `34` |
 | `DUEL_MUSIC` | `&#6BF18DDuel Music` | `JUKEBOX` | `35` |
-| `SCOREBOARD_VISIBILITY` | `&#6BF18DShow Scoreboard` | `LECTERN` | `36` |
-| `SHOW_MONEY` | `&#6BF18DShow Money` | `GOLD_INGOT` | `37` |
-| `SHOW_SHARDS` | `&#6BF18DShow Shards` | `AMETHYST_SHARD` | `38` |
-| `SHOW_KILLS` | `&#6BF18DShow Kills` | `IRON_SWORD` | `39` |
-| `SHOW_DEATHS` | `&#6BF18DShow Deaths` | `SKELETON_SKULL` | `40` |
-| `SHOW_PLAYTIME` | `&#6BF18DShow Playtime` | `CLOCK` | `41` |
 | `CLEAR_ENTITIES_MESSAGES` | `&#6BF18DClear Entities Messages` | `HOPPER` | `42` |
-| `SCOREBOARD_STYLE` | `&#6BF18DScoreboard Style` | `PAINTING` | `43` |
 | `QUICK_AUCTION_PURCHASE` | `&#6BF18DQuick Auction Purchase` | `GOLD_INGOT` | `45` |
 | `QUICK_AUCTION_SELL` | `&#6BF18DQuick Auction Sell` | `GOLD_BLOCK` | `46` |
 | `DISABLE_MOB_SPAWN` | `&#6BF18DDisable Mob Spawns` | `ZOMBIE_HEAD` | `47` |
@@ -953,12 +942,11 @@ SETTINGS-MENU:
 | `LEADERBOARDS-MENU.TYPE-NAMES.mobsKilled` | `string` | Any text | `Mobs Killed` | Mobskilled. |
 | `LEADERBOARDS-MENU.TYPE-NAMES.killStreak` | `string` | Any text | `Kill Streak` | Killstreak. |
 | `LEADERBOARDS-MENU.TYPE-NAMES.highestKillStreak` | `string` | Any text | `Highest Kill Streak` | Highestkillstreak. |
-| `LEADERBOARDS-MENU.TYPE-NAMES.shards` | `string` | Any text | `Shards` | Shards. |
 | `LEADERBOARDS-MENU.TYPE-NAMES.bounties` | `string` | Any text | `Bounties` | Bounties. |
 
 ### `LEADERBOARDS-MENU.BUTTONS`
 
-#### Entry schema (13 entries)
+#### Entry schema (12 entries)
 
 Each entry under `LEADERBOARDS-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -967,7 +955,6 @@ Each entry under `LEADERBOARDS-MENU.BUTTONS` is keyed by a name you choose, and 
 | Entry key | `DISPLAY-NAME` | `TYPE` | `MATERIAL` |
 | :--- | :--- | :--- | :--- |
 | `MONEY` | `&#6BF18DMoney Leaderboard` | `money` | `EMERALD` |
-| `SHARDS` | `&#6BF18DShards Leaderboard` | `shards` | `AMETHYST_SHARD` |
 | `KILLS` | `&#6BF18DKills Leaderboard` | `kills` | `DIAMOND_SWORD` |
 | `DEATHS` | `&#6BF18DDeaths Leaderboard` | `deaths` | `SKELETON_SKULL` |
 | `PLAYTIME` | `&#6BF18DPlaytime Leaderboard` | `playtime` | `CLOCK` |
@@ -1014,7 +1001,6 @@ LEADERBOARDS-MENU:
     mobsKilled: Mobs Killed
     killStreak: Kill Streak
     highestKillStreak: Highest Kill Streak
-    shards: Shards
     bounties: Bounties
   BUTTONS:
     MONEY:
@@ -1024,13 +1010,6 @@ LEADERBOARDS-MENU:
       SLOT: 10
       LORE:
       - '&fClick to view MONEY leaderboard'
-    SHARDS:
-      TYPE: shards
-      DISPLAY-NAME: '&#6BF18DShards Leaderboard'
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 11
-      LORE:
-      - '&fClick to view SHARDS leaderboard'
     KILLS:
       TYPE: kills
       DISPLAY-NAME: '&#6BF18DKills Leaderboard'
@@ -1040,6 +1019,14 @@ LEADERBOARDS-MENU:
       - '&fClick to view KILLS leaderboard'
     DEATHS:
       TYPE: deaths
+      DISPLAY-NAME: '&#6BF18DDeaths Leaderboard'
+      MATERIAL: SKELETON_SKULL
+      SLOT: 13
+      LORE:
+      - '&fClick to view DEATHS leaderboard'
+    PLAYTIME:
+      TYPE: playtime
+      DISPLAY-NAME: '&#6BF18DPlaytime Leaderboard'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -1053,7 +1040,7 @@ LEADERBOARDS-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
-| `PROGRESS-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | When `true`, sell category multipliers scale payouts from progress milestones. When `false`, all sell and spawner payouts use base worth (`1.0x`), milestone progress is paused, and `/sellmulti` commands report multipliers disabled. |
+| `PROGRESS-MENU.ENABLED` | `boolean` | `true`, `false` | `true` | Turns the `PROGRESS-MENU` section on or off. |
 | `PROGRESS-MENU.PROGRESS-BAR` | `string` | Any text | `■` | Progress bar. |
 | `PROGRESS-MENU.LEVEL` | `list` | A list of values | _list of 20 items_ | The level list. |
 
@@ -1363,7 +1350,6 @@ PROGRESS-MENU:
     LORE:
       CROPS:
       - '&7Sell crops and farming materials to'
-      - '&7upgrade your sell multiplier!'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -1378,10 +1364,9 @@ PROGRESS-MENU:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `SELL-MENU.TITLE` | `string` | Any text | `&8Place Items In Here To Sell` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `SELL-MENU.SELL-ON-CLOSE` | `boolean` | `true`, `false` | `false` | On/off for sell on close. |
 
 ### `SELL-MENU.SELL-BUTTON`
-
-Selling is always confirmed. Items sit in the grid until the player clicks the sell button, and closing the menu hands them straight back. Everything before SLOT is the sellable grid, so lowering SLOT shrinks the menu.
 
 #### Options
 
@@ -1408,9 +1393,12 @@ LORE:
 ```yaml
 SELL-MENU:
   TITLE: '&8Place Items In Here To Sell'
-  # Selling is always confirmed. Items sit in the grid until the player clicks the sell button,
-  # and closing the menu hands them straight back. Everything before SLOT is the sellable grid,
-  # so lowering SLOT shrinks the menu.
+  # By default selling is confirmed: items sit in the grid until the player clicks the sell
+  # button, and closing the menu hands them straight back. Everything before SLOT is the
+  # sellable grid, so lowering SLOT shrinks the menu.
+  # Set SELL-ON-CLOSE to true to also sell the grid when the menu is closed; items that can't
+  # be sold are still returned. Available options: true, false
+  SELL-ON-CLOSE: false
   SELL-BUTTON:
     MATERIAL: 'LIME_STAINED_GLASS_PANE'
     SLOT: 53
@@ -1429,6 +1417,7 @@ SELL-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `WORTH-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `WORTH-MENU.TITLE` | `string` | Any text | `&8Item Prices` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `WORTH-MENU.FORMAT` | `string` | Any text | `&7Worth: &a${price}` | How the value is printed. Placeholders are listed on the feature page. |
 
@@ -1446,6 +1435,7 @@ SELL-MENU:
 
 ```yaml
 WORTH-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Item Prices'
   FORMAT: '&7Worth: &a${price}'
   SORT-BUTTON:
@@ -1463,9 +1453,9 @@ WORTH-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `TPA-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `TPA-CONFIRM-MENU.TITLE` | `string` | Any text | `&8Confirm TPA {here}` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `TPA-CONFIRM-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `TPA-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `TPA-CONFIRM-MENU.BUTTONS`
 
@@ -1494,6 +1484,7 @@ Each entry under `TPA-CONFIRM-MENU.BUTTONS` is keyed by a name you choose, and e
 
 ```yaml
 TPA-CONFIRM-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Confirm TPA {here}'
   SIZE: 27
   BUTTONS:
@@ -1622,6 +1613,7 @@ BOUNTIES-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `BOUNTY-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `BOUNTY-CONFIRM-MENU.TITLE` | `string` | Any text | `&8Confirm Bounty` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `BOUNTY-CONFIRM-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
@@ -1690,6 +1682,7 @@ LORE:
 
 ```yaml
 BOUNTY-CONFIRM-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Confirm Bounty'
   SIZE: 27
   CANCEL-BUTTON:
@@ -1719,9 +1712,9 @@ BOUNTY-CONFIRM-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `SELL-HISTORY-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `SELL-HISTORY-MENU.TITLE` | `string` | Any text | `&8Sell History` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `SELL-HISTORY-MENU.SIZE` | `integer` | Any integer | `54` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SELL-HISTORY-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 | `SELL-HISTORY-MENU.MAX-ITEMS-PER-PAGE` | `integer` | Any integer | `45` | Max items per page. |
 
 ### `SELL-HISTORY-MENU.BUTTONS`
@@ -1773,6 +1766,7 @@ LORE:
 
 ```yaml
 SELL-HISTORY-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Sell History'
   SIZE: 54
   MAX-ITEMS-PER-PAGE: 45
@@ -1801,9 +1795,9 @@ SELL-HISTORY-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `PURCHASE-SHOP-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `AIR` | Placeholder material. |
 | `PURCHASE-SHOP-MENU.TITLE` | `string` | Any text | `&8Confirmation Menu` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PURCHASE-SHOP-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `PURCHASE-SHOP-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `AIR` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `PURCHASE-SHOP-MENU.BUTTONS`
 
@@ -1822,7 +1816,6 @@ SELL-HISTORY-MENU:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.MONEY` | `string` | Any text | `&fBUY PRICE: &a${price}` | Money. |
-| `PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.SHARD` | `string` | Any text | `&fBUY PRICE: &#A303F9{price_formatted}` | Shard. |
 | `PURCHASE-SHOP-MENU.BUTTONS.MAIN.LORE.DEFAULT` | `string` | Any text | `&fBUY PRICE: &a${price}` | Default. |
 
 #### `PURCHASE-SHOP-MENU.BUTTONS.CANCEL`
@@ -1964,7 +1957,6 @@ SELL-HISTORY-MENU:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.MONEY` | `string` | Any text | `&7You bought &e{Quantity} {item-name}&7 for &a${amount}` | Money. |
-| `PURCHASE-SHOP-MENU.MESSAGES.SUCCESS.SHARDS` | `string` | Any text | `&7You bought {item-name}&7 for &5{amount} shards` | Shards. |
 
 #### `PURCHASE-SHOP-MENU.MESSAGES.ERROR`
 
@@ -1973,7 +1965,6 @@ SELL-HISTORY-MENU:
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
 | `PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_MONEY` | `string` | Any text | `&cYOU DON'T HAVE ENOUGH MONEY.` | No money. |
-| `PURCHASE-SHOP-MENU.MESSAGES.ERROR.NO_SHARDS` | `string` | Any text | `&cYOU DON'T HAVE ENOUGH SHARDS.` | No shards. |
 | `PURCHASE-SHOP-MENU.MESSAGES.ERROR.FULL_INVENTORY` | `string` | Any text | `&cYOUR INVENTORY IS FULL.` | Full inventory. |
 
 ### `PURCHASE-SHOP-MENU.SOUNDS`
@@ -1990,6 +1981,7 @@ SELL-HISTORY-MENU:
 
 ```yaml
 PURCHASE-SHOP-MENU:
+  PLACEHOLDER-MATERIAL: AIR
   TITLE: '&8Confirmation Menu'
   SIZE: 27
   BUTTONS:
@@ -1997,7 +1989,6 @@ PURCHASE-SHOP-MENU:
       SLOT: 13
       LORE:
         MONEY: '&fBUY PRICE: &a${price}'
-        SHARD: '&fBUY PRICE: &#A303F9{price_formatted}'
         DEFAULT: '&fBUY PRICE: &a${price}'
     CANCEL:
       SLOT: 11
@@ -2050,6 +2041,7 @@ PURCHASE-SHOP-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `PAY-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `PAY-CONFIRM-MENU.TITLE` | `string` | Any text | `&8Confirm Payment` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `PAY-CONFIRM-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
 
@@ -2107,6 +2099,7 @@ LORE:
 
 ```yaml
 PAY-CONFIRM-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Confirm Payment'
   SIZE: 27
   CONFIRM-BUTTON:
@@ -2134,9 +2127,9 @@ PAY-CONFIRM-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `SELLALL-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
 | `SELLALL-CONFIRM-MENU.TITLE` | `string` | Any text | `&8Confirm Sell All` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `SELLALL-CONFIRM-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SELLALL-CONFIRM-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `SELLALL-CONFIRM-MENU.CONFIRM-BUTTON`
 
@@ -2208,6 +2201,7 @@ LORE:
 
 ```yaml
 SELLALL-CONFIRM-MENU:
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
   TITLE: '&8Confirm Sell All'
   SIZE: 27
   CONFIRM-BUTTON:
@@ -2242,13 +2236,13 @@ SELLALL-CONFIRM-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `SERVER-INFO-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Placeholder material. |
 | `SERVER-INFO-MENU.TITLE` | `string` | Any text | `&8Server Info` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `SERVER-INFO-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SERVER-INFO-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `SERVER-INFO-MENU.BUTTONS`
 
-#### Entry schema (7 entries)
+#### Entry schema (6 entries)
 
 Each entry under `SERVER-INFO-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -2260,7 +2254,6 @@ Each entry under `SERVER-INFO-MENU.BUTTONS` is keyed by a name you choose, and e
 | `ECONOMY` | `&#00A4FCEconomy` | `GOLD_INGOT` | `11` |
 | `RULES` | `&#00A4FCRules` | `KNOWLEDGE_BOOK` | `12` |
 | `LEADERBOARDS` | `&#00A4FCLeaderboards` | `CLOCK` | `13` |
-| `SHARDS` | `&#00A4FCAFK Shards` | `AMETHYST_SHARD` | `14` |
 | `SETTINGS` | `&#00A4FCSettings` | `GRAY_DYE` | `15` |
 | `RTP` | `&#00A4FCRandom Teleport` | `OAK_SAPLING` | `16` |
 
@@ -2296,7 +2289,7 @@ Each entry under `SERVER-INFO-MENU.BUTTONS` is keyed by a name you choose, and e
 
 ##### `SERVER-INFO-MENU.PAGES.1.BUTTONS`
 
-###### Entry schema (7 entries)
+###### Entry schema (6 entries)
 
 Each entry under `SERVER-INFO-MENU.PAGES.1.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -2308,7 +2301,6 @@ Each entry under `SERVER-INFO-MENU.PAGES.1.BUTTONS` is keyed by a name you choos
 | `ECONOMY` | `&#00A4FCEconomy` | `GOLD_INGOT` | `11` |
 | `RULES` | `&#00A4FCRules` | `KNOWLEDGE_BOOK` | `12` |
 | `LEADERBOARDS` | `&#00A4FCLeaderboards` | `CLOCK` | `13` |
-| `SHARDS` | `&#00A4FCAFK Shards` | `AMETHYST_SHARD` | `14` |
 | `SETTINGS` | `&#00A4FCSettings` | `GRAY_DYE` | `15` |
 | `RTP` | `&#00A4FCRandom Teleport` | `OAK_SAPLING` | `16` |
 
@@ -2318,7 +2310,7 @@ Each entry under `SERVER-INFO-MENU.PAGES.1.BUTTONS` is keyed by a name you choos
 | `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
 | `NAME` | `string` | Any text | Required | Display name shown to players. |
 | `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `COMMAND` | `string` | Any text | Optional (5/7) | Console command, without a leading slash. Empty means none. |
+| `COMMAND` | `string` | Any text | Optional (4/6) | Console command, without a leading slash. Empty means none. |
 
 #### `SERVER-INFO-MENU.PAGES.2`
 
@@ -2397,6 +2389,7 @@ Each entry under `SERVER-INFO-MENU.PAGES.3.BUTTONS` is keyed by a name you choos
 
 ```yaml
 SERVER-INFO-MENU:
+  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
   TITLE: '&8Server Info'
   SIZE: 27
   BUTTONS:
@@ -2438,12 +2431,11 @@ SERVER-INFO-MENU:
       - '&fcompete for the top spots.'
       - ''
       - '&#00A4FCCommand: &f/leaderboards'
-    SHARDS:
-      MATERIAL: AMETHYST_SHARD
-      SLOT: 14
-      NAME: '&#00A4FCAFK Shards'
+    SETTINGS:
+      MATERIAL: GRAY_DYE
+      SLOT: 15
+      NAME: '&#00A4FCSettings'
       LORE:
-      - '&fYou can earn shards by sitting idle, then'
 # ... section continues, see the file on disk for the full block
 ```
 
@@ -2457,9 +2449,9 @@ SERVER-INFO-MENU:
 
 | Option path | Type | Accepted values | Default | What it does |
 | :--- | :--- | :--- | :--- | :--- |
+| `RULES-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Placeholder material. |
 | `RULES-MENU.TITLE` | `string` | Any text | `&8Rules` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
 | `RULES-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `RULES-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Bukkit `Material` name for background filler panes. Set to `AIR` to leave slots empty. |
 
 ### `RULES-MENU.BUTTONS`
 
@@ -2541,6 +2533,7 @@ LORE:
 
 ```yaml
 RULES-MENU:
+  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
   TITLE: '&8Rules'
   SIZE: 27
   BUTTONS:
@@ -3447,7 +3440,7 @@ LORE:
 
 ### `STATS-WIPE-MENU.BUTTONS`
 
-#### Entry schema (9 entries)
+#### Entry schema (8 entries)
 
 Each entry under `STATS-WIPE-MENU.BUTTONS` is keyed by a name you choose, and every entry accepts the same options:
 
@@ -3461,7 +3454,6 @@ Each entry under `STATS-WIPE-MENU.BUTTONS` is keyed by a name you choose, and ev
 | `BOUNTIES` | `&#6BF18DBounties` | `PLAYER_HEAD` | `14` |
 | `SELL_DOCUMENTS` | `&#6BF18DSell Documents` | `CHEST` | `15` |
 | `MONEY` | `&#6BF18DPlayer Money` | `GOLD_INGOT` | `9` |
-| `SHARDS` | `&#6BF18DPlayer Shards` | `PRISMARINE_SHARD` | `16` |
 | `REFRESH` | `&#6BF18DRefresh` | `CLOCK` | `22` |
 | `CLOSE` | `&cClose` | `BARRIER` | `26` |
 
@@ -3647,290 +3639,6 @@ STATS-WIPE-CONFIRM-MENU:
 
 ---
 
-## Section: `SERVERS-MENU`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SERVERS-MENU.TITLE` | `string` | Any text | `&8Ongoing Servers` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SERVERS-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `SERVERS-MENU.REFRESH-TICKS` | `integer` | Any integer | `40` | Refresh ticks. Ticks (20 = 1 second). |
-| `SERVERS-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `BLACK_STAINED_GLASS_PANE` | Placeholder material. |
-
-### `SERVERS-MENU.SERVER_STATUS`
-
-#### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SERVERS-MENU.SERVER_STATUS.TITLE` | `string` | Any text | `&8Ongoing Servers` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `SERVERS-MENU.SERVER_STATUS.SERVER_NAME` | `string` | Any text | `&b%server%` | Server name. |
-| `SERVERS-MENU.SERVER_STATUS.LORE` | `list` | A list of values | _list of 6 items_ | Tooltip lines under the item name. |
-
-<details>
-<summary>Default contents of <code>SERVERS-MENU.SERVER_STATUS.LORE</code> (6 items)</summary>
-
-```yaml
-LORE:
-  - '&8&m---------------------'
-  - '&bStatus: %status%'
-  - '&aPlayers: &a%players% online'
-  - '&eSoftware: &a%software%'
-  - '&6Performance: %performance%'
-  - '&8&m---------------------'
-```
-
-</details>
-
-#### `SERVERS-MENU.SERVER_STATUS.MATERIALS`
-
-##### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SERVERS-MENU.SERVER_STATUS.MATERIALS.ONLINE` | `string` | Any text | `LIME_CONCRETE` | Online. |
-| `SERVERS-MENU.SERVER_STATUS.MATERIALS.OFFLINE` | `string` | Any text | `RED_CONCRETE` | Offline. |
-
-### `SERVERS-MENU.SERVERS`
-
-#### `SERVERS-MENU.SERVERS.crystal`
-
-##### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SERVERS-MENU.SERVERS.crystal.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
-
-<details>
-<summary>Default <code>SERVERS-MENU</code> block as shipped</summary>
-
-```yaml
-SERVERS-MENU:
-  TITLE: '&8Ongoing Servers'
-  SIZE: 27
-  REFRESH-TICKS: 40
-  PLACEHOLDER-MATERIAL: BLACK_STAINED_GLASS_PANE
-  SERVER_STATUS:
-    TITLE: '&8Ongoing Servers'
-    SERVER_NAME: '&b%server%'
-    LORE:
-    - '&8&m---------------------'
-    - '&bStatus: %status%'
-    - '&aPlayers: &a%players% online'
-    - '&eSoftware: &a%software%'
-    - '&6Performance: %performance%'
-    - '&8&m---------------------'
-    MATERIALS:
-      ONLINE: LIME_CONCRETE
-      OFFLINE: RED_CONCRETE
-  SERVERS:
-    crystal:
-      SLOT: 13
-```
-
-</details>
-
----
-
-## Section: `SPAWNER-MENUS`
-
-### Entry schema (6 entries)
-
-Each entry under `SPAWNER-MENUS` is keyed by a name you choose, and every entry accepts the same options:
-
-### Shipped entries
-
-| Entry key | `TITLE` |
-| :--- | :--- |
-| `MAIN-MENU` | `{type} Spawners` |
-| `STORAGE-MENU` | `{type} Spawners` |
-| `FILTER-MENU` | `&8{mob} Filter Settings` |
-| `SELL-CONFIRM-MENU` | `Confirm Sell` |
-| `PANEL-MENU` | `&8Spawners` |
-| `WORLD-LIST-MENU` | `&8Spawners Panel` |
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SIZE` | `integer` | Any integer | Required | Chest size. Must be a multiple of 9 between 9 and 54. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `ITEM-META` | `section` | — | Optional (2/6) | Options for item meta, listed below. |
-| `BACK-BUTTON` | `section` | — | Optional (1/6) | Options for back button, listed below. |
-| `CANCEL-BUTTON` | `section` | — | Optional (1/6) | Options for cancel button, listed below. |
-| `CONFIRM-BUTTON` | `section` | — | Optional (1/6) | Options for confirm button, listed below. |
-| `DISABLE-ALL-BUTTON` | `section` | — | Optional (1/6) | Options for disable all button, listed below. |
-| `DROP-LOOT-BUTTON` | `section` | — | Optional (1/6) | Options for drop loot button, listed below. |
-| `ENABLE-ALL-BUTTON` | `section` | — | Optional (1/6) | Options for enable all button, listed below. |
-| `FILLER-MATERIAL` | `string` | Any text | Optional (1/6) | Filler material. |
-| `INFO-ICON` | `section` | — | Optional (1/6) | Options for info icon, listed below. |
-| `ITEMS-PER-PAGE` | `integer` | Any integer | Optional (1/6) | Items per page. |
-| `MOB-HEAD-BUTTON` | `section` | — | Optional (1/6) | Options for mob head button, listed below. |
-| `NEXT-PAGE-BUTTON` | `section` | — | Optional (1/6) | Options for next page button, listed below. |
-| `PREVIOUS-PAGE-BUTTON` | `section` | — | Optional (1/6) | Options for previous page button, listed below. |
-| `SELL-ALL-BUTTON` | `section` | — | Optional (1/6) | Options for sell all button, listed below. |
-
-#### `SPAWNER-MENUS.<entry>.ITEM-META`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-| `FILTER-DISABLED` | `string` | Any text | Optional (1/2) | Filter disabled. |
-| `FILTER-ENABLED` | `string` | Any text | Optional (1/2) | Filter enabled. |
-
-#### `SPAWNER-MENUS.<entry>.BACK-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.CANCEL-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.CONFIRM-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.DISABLE-ALL-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.DROP-LOOT-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.ENABLE-ALL-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.INFO-ICON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-
-#### `SPAWNER-MENUS.<entry>.MOB-HEAD-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.NEXT-PAGE-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.PREVIOUS-PAGE-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-#### `SPAWNER-MENUS.<entry>.SELL-ALL-BUTTON`
-
-| Key | Type | Accepted values | Required? | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `LORE` | `list` | A list of values | Required | Tooltip lines under the item name. |
-| `MATERIAL` | `string` | Any text | Required | Bukkit `Material` name for the icon. |
-| `SLOT` | `integer` | Any integer | Required | Inventory slot, `0` is the top-left cell. |
-| `TITLE` | `string` | Any text | Required | Title text. Supports `&` colours and `&#RRGGBB` hex. |
-
-<details>
-<summary>Default <code>SPAWNER-MENUS</code> block as shipped</summary>
-
-```yaml
-SPAWNER-MENUS:
-  MAIN-MENU:
-    TITLE: '{type} Spawners'
-    SIZE: 54
-    FILLER-MATERIAL: AIR
-  STORAGE-MENU:
-    TITLE: '{type} Spawners'
-    SIZE: 54
-    ITEMS-PER-PAGE: 45
-    ITEM-META:
-      TITLE: '&f{material}'
-      LORE:
-      - '&a$ &f{price}'
-    SELL-ALL-BUTTON:
-      SLOT: 48
-      MATERIAL: GOLD_INGOT
-      TITLE: '&fSell All'
-      LORE:
-      - '&7&oClick to sell all loot'
-    MOB-HEAD-BUTTON:
-      SLOT: 49
-      TITLE: '&a{amount} {type} Spawner'
-    DROP-LOOT-BUTTON:
-      SLOT: 50
-      MATERIAL: DROPPER
-      TITLE: '&fDrop Loot'
-      LORE:
-      - '&7&oClick to drop all loot on the page'
-    NEXT-PAGE-BUTTON:
-      SLOT: 53
-      MATERIAL: ARROW
-      TITLE: '&fNext page'
-      LORE:
-      - '&7&oClick to view next page'
-    PREVIOUS-PAGE-BUTTON:
-      SLOT: 45
-      MATERIAL: ARROW
-      TITLE: '&fPrevious page'
-      LORE:
-      - '&7&oClick to view previous page'
-  FILTER-MENU:
-    TITLE: '&8{mob} Filter Settings'
-    SIZE: 27
-    ITEM-META:
-      TITLE: '&b{material}'
-      LORE:
-      - '&7Filter Status: {filter_status}'
-      - '&7Drop Chance: &e{chance}%'
-# ... section continues, see the file on disk for the full block
-```
-
-</details>
-
----
-
 ## Section: `VOICE-CHAT-CONSENT-MENU`
 
 ### Options
@@ -4050,6 +3758,111 @@ VOICE-CHAT-CONSENT-MENU:
     SLOT: 15
     LORE:
     - '&fVoice chat will stay disabled'
+```
+
+</details>
+
+---
+
+## Section: `CONFIRM-KILL-MENU`
+
+### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.TITLE` | `string` | Any text | `&8Confirm kill` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.SIZE` | `integer` | Any integer | `27` | Chest size. Must be a multiple of 9 between 9 and 54. |
+| `CONFIRM-KILL-MENU.PLACEHOLDER-MATERIAL` | `string` | Any text | `GRAY_STAINED_GLASS_PANE` | Placeholder material. |
+
+### `CONFIRM-KILL-MENU.CANCEL-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.CANCEL-BUTTON.TITLE` | `string` | Any text | `&cCancel` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.CANCEL-BUTTON.MATERIAL` | `string` | Any text | `RED_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.CANCEL-BUTTON.SLOT` | `integer` | Any integer | `11` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.CANCEL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.CANCEL-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Click to cancel and live.'
+```
+
+</details>
+
+### `CONFIRM-KILL-MENU.CONFIRM-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.CONFIRM-BUTTON.TITLE` | `string` | Any text | `&aConfirm` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.CONFIRM-BUTTON.MATERIAL` | `string` | Any text | `LIME_STAINED_GLASS_PANE` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.CONFIRM-BUTTON.SLOT` | `integer` | Any integer | `15` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.CONFIRM-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.CONFIRM-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7Click to confirm kill.'
+```
+
+</details>
+
+### `CONFIRM-KILL-MENU.SKULL-BUTTON`
+
+#### Options
+
+| Option path | Type | Accepted values | Default | What it does |
+| :--- | :--- | :--- | :--- | :--- |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.TITLE` | `string` | Any text | `&cKill yourself` | Title text. Supports `&` colours and `&#RRGGBB` hex. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.MATERIAL` | `string` | Any text | `SKELETON_SKULL` | Bukkit `Material` name for the icon. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.SLOT` | `integer` | Any integer | `13` | Inventory slot, `0` is the top-left cell. |
+| `CONFIRM-KILL-MENU.SKULL-BUTTON.LORE` | `list` | A list of values | _list of 1 item_ | Tooltip lines under the item name. |
+
+<details>
+<summary>Default contents of <code>CONFIRM-KILL-MENU.SKULL-BUTTON.LORE</code> (1 item)</summary>
+
+```yaml
+LORE:
+  - '&7This will kill your character.'
+```
+
+</details>
+
+<details>
+<summary>Default <code>CONFIRM-KILL-MENU</code> block as shipped</summary>
+
+```yaml
+CONFIRM-KILL-MENU:
+  TITLE: '&8Confirm kill'
+  SIZE: 27
+  PLACEHOLDER-MATERIAL: GRAY_STAINED_GLASS_PANE
+  CANCEL-BUTTON:
+    TITLE: '&cCancel'
+    MATERIAL: RED_STAINED_GLASS_PANE
+    SLOT: 11
+    LORE:
+    - '&7Click to cancel and live.'
+  CONFIRM-BUTTON:
+    TITLE: '&aConfirm'
+    MATERIAL: LIME_STAINED_GLASS_PANE
+    SLOT: 15
+    LORE:
+    - '&7Click to confirm kill.'
+  SKULL-BUTTON:
+    TITLE: '&cKill yourself'
+    MATERIAL: SKELETON_SKULL
+    SLOT: 13
+    LORE:
+    - '&7This will kill your character.'
 ```
 
 </details>

@@ -4,8 +4,8 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The three built-in Donut ranks and the LuckPerms prefix that makes them show in the tab
- * and on the scoreboard. The tab reads {@code %prefix%}; the scoreboard line reads
+ * The three built-in Donut ranks and the LuckPerms prefix that makes them show in the tab.
+ * The tab reads {@code %prefix%};
  * {@code %luckperms_prefix%}, which only resolves when PlaceholderAPI and LuckPerms are installed.
  */
 public final class DonutRankSetup {

@@ -6,9 +6,6 @@ particular cue without affecting the rest.
 
 Players can mute the lot for themselves with the `serversounds` toggle in `/settings`.
 
-One caveat: the `BILLFORD` group is left over from a feature that is not implemented in
-this build, and nothing reads it. See [FAQ](FAQ) for the details.
-
 | | |
 | :--- | :--- |
 | **On disk** | `plugins/UltimateDonutSmp2/sounds.yml` |
@@ -24,28 +21,19 @@ this build, and nothing reads it. See [FAQ](FAQ) for the details.
 | [`SELL`](#section-sell) | section | 2 keys |
 | [`PAY`](#section-pay) | section | 1 keys |
 | [`PRIVATE_MESSAGE`](#section-private-message) | section | 1 keys |
-| [`AMETHYST`](#section-amethyst) | section | 2 keys |
-| [`BOOSTER`](#section-booster) | section | 2 keys |
-| [`SHARDS`](#section-shards) | section | 3 keys |
 | [`COMMANDS`](#section-commands) | section | 1 keys |
 | [`BUCKET`](#section-bucket) | section | 1 keys |
 | [`TPAUTO`](#section-tpauto) | section | 2 keys |
 | [`TPA`](#section-tpa) | section | 5 keys |
 | [`TELEPORT`](#section-teleport) | section | 3 keys |
-| [`RTP-ZONE`](#section-rtp-zone) | section | 2 keys |
 | [`RTP`](#section-rtp) | section | 4 keys |
 | [`SHOP`](#section-shop) | section | 2 keys |
 | [`QUICK_BUY`](#section-quick-buy) | section | 14 keys |
 | [`BUY`](#section-buy) | section | 1 keys |
 | [`GENERAL`](#section-general) | section | 1 keys |
-| [`DRILL`](#section-drill) | section | 2 keys |
-| [`BILLFORD`](#section-billford) | section | 4 keys |
 | [`AUCTION_HOUSE`](#section-auction-house) | section | 14 keys |
 | [`ORDERS`](#section-orders) | section | 14 keys |
 | [`DUELS`](#section-duels) | section | 10 keys |
-| [`KEY-ALL`](#section-key-all) | section | 1 keys |
-| [`CRATES`](#section-crates) | section | 5 keys |
-| [`SPAWNERS`](#section-spawners) | section | 10 keys |
 
 ---
 
@@ -165,84 +153,6 @@ PRIVATE_MESSAGE:
 
 ---
 
-## Section: `AMETHYST`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `AMETHYST.EXPIRED` | `string` | Any text | `minecraft:entity.item.break\|1.0\|1.0` | Expired. |
-| `AMETHYST.BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|1.0` | Break. |
-
-<details>
-<summary>Default <code>AMETHYST</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Amethyst.
-AMETHYST:
-  # The text or value for Expired. Available options: Any valid string text
-  EXPIRED: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Break. Available options: Any valid string text
-  BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `BOOSTER`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `BOOSTER.ERROR` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Error. |
-| `BOOSTER.SUCCESS` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.0` | Success. |
-
-<details>
-<summary>Default <code>BOOSTER</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Booster.
-BOOSTER:
-  # The text or value for Error. Available options: Any valid string text
-  ERROR: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `SHARDS`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SHARDS.REWARD` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|0.85\|1.35` | Reward. |
-| `SHARDS.REWARD-BOOSTED` | `string` | Any text | `minecraft:entity.player.levelup\|0.85\|1.45` | Reward boosted. |
-| `SHARDS.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|0.8\|1.1` | Cancelled. |
-
-<details>
-<summary>Default <code>SHARDS</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Shards.
-SHARDS:
-  # The text or value for Reward. Available options: Any valid string text
-  REWARD: minecraft:entity.experience_orb.pickup|0.85|1.35
-  # The text or value for Reward Boosted. Available options: Any valid string text
-  REWARD-BOOSTED: minecraft:entity.player.levelup|0.85|1.45
-  # The text or value for Cancelled. Available options: Any valid string text
-  CANCELLED: minecraft:entity.villager.no|0.8|1.1
-```
-
-</details>
-
----
-
 ## Section: `COMMANDS`
 
 ### Options
@@ -255,7 +165,6 @@ SHARDS:
 <summary>Default <code>COMMANDS</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Commands.
 COMMANDS:
   # The text or value for Error. Available options: Any valid string text
   ERROR: minecraft:entity.villager.no|1.0|1.0
@@ -374,31 +283,6 @@ TELEPORT:
 
 ---
 
-## Section: `RTP-ZONE`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `RTP-ZONE.COUNTDOWN` | `string` | Any text | `minecraft:block.note_block.hat\|0.9\|1.5` | Countdown. |
-| `RTP-ZONE.CANCELLED` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Cancelled. |
-
-<details>
-<summary>Default <code>RTP-ZONE</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Rtp Zone.
-RTP-ZONE:
-  # The text or value for Countdown. Available options: Any valid string text
-  COUNTDOWN: minecraft:block.note_block.hat|0.9|1.5
-  # The text or value for Cancelled. Available options: Any valid string text
-  CANCELLED: minecraft:entity.villager.no|1.0|1.0
-```
-
-</details>
-
----
-
 ## Section: `RTP`
 
 ### Options
@@ -414,7 +298,6 @@ RTP-ZONE:
 <summary>Default <code>RTP</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Rtp.
 RTP:
   # The text or value for Search Start. Available options: Any valid string text
   SEARCH-START: minecraft:block.note_block.pling|0.9|1.1
@@ -562,62 +445,6 @@ GENERAL:
 
 ---
 
-## Section: `DRILL`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `DRILL.ITEM-BREAK` | `string` | Any text | `minecraft:entity.item.break\|1.0\|1.0` | Item break. |
-| `DRILL.AMETHYST-BREAK` | `string` | Any text | `minecraft:block.amethyst_block.break\|1.0\|1.0` | Amethyst break. |
-
-<details>
-<summary>Default <code>DRILL</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Drill.
-DRILL:
-  # The text or value for Item Break. Available options: Any valid string text
-  ITEM-BREAK: minecraft:entity.item.break|1.0|1.0
-  # The text or value for Amethyst Break. Available options: Any valid string text
-  AMETHYST-BREAK: minecraft:block.amethyst_block.break|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `BILLFORD`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `BILLFORD.OPEN` | `string` | Any text | `minecraft:entity.villager.trade\|1.0\|1.1` | Open. |
-| `BILLFORD.ROTATE` | `string` | Any text | `minecraft:block.beacon.activate\|0.8\|1.2` | Rotate. |
-| `BILLFORD.SUCCESS` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.5` | Success. |
-| `BILLFORD.FAIL` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | Fail. |
-
-<details>
-<summary>Default <code>BILLFORD</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Billford.
-BILLFORD:
-  # The text or value for Open. Available options: Any valid string text
-  OPEN: minecraft:entity.villager.trade|1.0|1.1
-  # The text or value for Rotate. Available options: Any valid string text
-  ROTATE: minecraft:block.beacon.activate|0.8|1.2
-  # The text or value for Success. Available options: Any valid string text
-  SUCCESS: minecraft:entity.player.levelup|1.0|1.5
-  # The text or value for Fail. Available options: Any valid string text
-  FAIL: minecraft:entity.villager.no|1.0|1.0
-```
-
-</details>
-
----
-
 ## Section: `AUCTION_HOUSE`
 
 ### Options
@@ -643,7 +470,6 @@ BILLFORD:
 <summary>Default <code>AUCTION_HOUSE</code> block as shipped</summary>
 
 ```yaml
-# Configuration section for Auction House.
 AUCTION_HOUSE:
   # Played when the auction house is opened
   OPEN: minecraft:block.chest.open|0.8|1.15
@@ -816,101 +642,6 @@ DUELS:
   DEFEAT: minecraft:entity.villager.no|1.0|1.0
   # The text or value for Claim. Available options: Any valid string text
   CLAIM: minecraft:entity.item.pickup|1.0|1.0
-```
-
-</details>
-
----
-
-## Section: `KEY-ALL`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `KEY-ALL.REWARD` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.1` | Reward. |
-
-<details>
-<summary>Default <code>KEY-ALL</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Key All.
-KEY-ALL:
-  # The text or value for Reward. Available options: Any valid string text
-  REWARD: minecraft:entity.player.levelup|1.0|1.1
-```
-
-</details>
-
----
-
-## Section: `CRATES`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `CRATES.OPEN` | `string` | Any text | `minecraft:block.ender_chest.open\|1.0\|1.05` | Open. |
-| `CRATES.CLAIM` | `string` | Any text | `minecraft:entity.player.levelup\|1.0\|1.25` | Claim. |
-| `CRATES.NO-KEY` | `string` | Any text | `minecraft:entity.villager.no\|1.0\|1.0` | No key. |
-| `CRATES.SPIN-TICK` | `string` | Any text | `minecraft:block.note_block.hat\|0.55\|1.55` | Spin tick. |
-| `CRATES.SPIN-END` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.35` | Spin end. |
-
-<details>
-<summary>Default <code>CRATES</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Crates.
-CRATES:
-  # The text or value for Open. Available options: Any valid string text
-  OPEN: minecraft:block.ender_chest.open|1.0|1.05
-  # The text or value for Claim. Available options: Any valid string text
-  CLAIM: minecraft:entity.player.levelup|1.0|1.25
-  # The text or value for No Key. Available options: Any valid string text
-  NO-KEY: minecraft:entity.villager.no|1.0|1.0
-  # The text or value for Spin Tick. Available options: Any valid string text
-  SPIN-TICK: minecraft:block.note_block.hat|0.55|1.55
-  # The text or value for Spin End. Available options: Any valid string text
-  SPIN-END: minecraft:entity.experience_orb.pickup|1.0|1.35
-```
-
-</details>
-
----
-
-## Section: `SPAWNERS`
-
-### Options
-
-| Option path | Type | Accepted values | Default | What it does |
-| :--- | :--- | :--- | :--- | :--- |
-| `SPAWNERS.OPEN-MENU` | `string` | Any text | `minecraft:block.chest.open\|1.0\|1.0` | Open menu. |
-| `SPAWNERS.COLLECT-LOOT` | `string` | Any text | `minecraft:entity.item.pickup\|1.0\|1.0` | Collect loot. |
-| `SPAWNERS.DROP-LOOT` | `string` | Any text | `minecraft:entity.item.pickup\|1.0\|1.2` | Drop loot. |
-| `SPAWNERS.COLLECT-XP` | `string` | Any text | `minecraft:entity.experience_orb.pickup\|1.0\|1.0` | Collect xp. |
-| `SPAWNERS.SELL-CONFIRM-OPEN` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Sell confirm open. |
-| `SPAWNERS.SELL-SUCCESS` | `string` | Any text | `minecraft:entity.villager.yes\|1.0\|1.0` | Sell success. |
-| `SPAWNERS.SELL-CANCEL` | `string` | Any text | `minecraft:ui.button.click\|1.0\|0.8` | Sell cancel. |
-| `SPAWNERS.FILTER-OPEN` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.2` | Filter open. |
-| `SPAWNERS.FILTER-TOGGLE` | `string` | Any text | `minecraft:ui.button.click\|1.0\|1.0` | Filter toggle. |
-| `SPAWNERS.STACK` | `string` | Any text | `minecraft:block.trial_spawner.place\|1.0\|1.0` | Stack. |
-
-<details>
-<summary>Default <code>SPAWNERS</code> block as shipped</summary>
-
-```yaml
-# Configuration section for Spawners.
-SPAWNERS:
-  OPEN-MENU: minecraft:block.chest.open|1.0|1.0
-  COLLECT-LOOT: minecraft:entity.item.pickup|1.0|1.0
-  DROP-LOOT: minecraft:entity.item.pickup|1.0|1.2
-  COLLECT-XP: minecraft:entity.experience_orb.pickup|1.0|1.0
-  SELL-CONFIRM-OPEN: minecraft:ui.button.click|1.0|1.0
-  SELL-SUCCESS: minecraft:entity.villager.yes|1.0|1.0
-  SELL-CANCEL: minecraft:ui.button.click|1.0|0.8
-  FILTER-OPEN: minecraft:ui.button.click|1.0|1.2
-  FILTER-TOGGLE: minecraft:ui.button.click|1.0|1.0
-  STACK: minecraft:block.trial_spawner.place|1.0|1.0
 ```
 
 </details>

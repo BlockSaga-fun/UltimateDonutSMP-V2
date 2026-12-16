@@ -23,7 +23,6 @@ libraries:
   - com.mysql:mysql-connector-j:${mysql-connector-j.version}
   - com.zaxxer:HikariCP:${hikaricp.version}
   - org.mongodb:mongodb-driver-sync:${mongodb-driver-sync.version}
-  - redis.clients:jedis:${jedis.version}
 commands:
   team:
     description: Team management
@@ -591,7 +590,7 @@ commands:
     permission-message: "&cYou do not have permission to use /clearlag."
   cuboid:
     description: Manage cuboid regions
-    usage: /cuboid <wand|create|delete|list|setspawn|delspawn|bind <cuboid> <spawn|shard|rtp-zone|rtp-queue> <true|false>|reload>
+    usage: /cuboid <wand|create|delete|list|setspawn|delspawn|bind <cuboid> <spawn|rtp-queue> <true|false>|reload>
     permission: ultimatedonutsmp2.command.cuboid
     permission-message: "&cYou do not have permission to use /cuboid."
   setwarp:
@@ -707,36 +706,27 @@ permissions:
       ultimatedonutsmp2.admin.shop: true
       ultimatedonutsmp2.admin.orders: true
       ultimatedonutsmp2.admin.duels: true
-      ultimatedonutsmp2.admin.ffa: true
-      ultimatedonutsmp2.admin.pvp: true
       ultimatedonutsmp2.admin.auctionhouse: true
       ultimatedonutsmp2.admin.clearlag: true
       ultimatedonutsmp2.admin.cuboid: true
       ultimatedonutsmp2.admin.warpmanager: true
-      ultimatedonutsmp2.admin.portalmanager: true
       ultimatedonutsmp2.admin.setwarp: true
       ultimatedonutsmp2.admin.delwarp: true
       ultimatedonutsmp2.admin.addmoney: true
       ultimatedonutsmp2.admin.removemoney: true
       ultimatedonutsmp2.admin.setmoney: true
-      ultimatedonutsmp2.admin.amethysttool: true
       ultimatedonutsmp2.admin.worth: true
       ultimatedonutsmp2.admin.enderchest: true
       ultimatedonutsmp2.admin.freeze: true
       ultimatedonutsmp2.admin.staffmode: true
       ultimatedonutsmp2.admin.invsee: true
       ultimatedonutsmp2.admin.chatlog: true
-      ultimatedonutsmp2.admin.spawner: true
-      ultimatedonutsmp2.admin.crate: true
-      ultimatedonutsmp2.admin.crate.reload: true
-      ultimatedonutsmp2.admin.crate.keyall: true
       ultimatedonutsmp2.admin.reload: true
       ultimatedonutsmp2.admin.statswipe: true
       ultimatedonutsmp2.admin.playerwipe: true
       ultimatedonutsmp2.admin.playerunwipe: true
       ultimatedonutsmp2.admin.optimize: true
       ultimatedonutsmp2.admin.sellstats: true
-      ultimatedonutsmp2.admin.shards: true
       ultimatedonutsmp2.ignore: true
       ultimatedonutsmp2.ignore.bypass: true
       ultimatedonutsmp2.message: true
@@ -779,37 +769,22 @@ permissions:
       ultimatedonutsmp2.staff.punishments.create: true
       ultimatedonutsmp2.staff.punishments.remove: true
       ultimatedonutsmp2.staff.punishments.delete: true
-      ultimatedonutsmp2.servers: true
-      ultimatedonutsmp2.shards.everywhere: true
       ultimatedonutsmp2.admin.ecsee: true
       ultimatedonutsmp2.admin.logs: true
-      ultimatedonutsmp2.admin.maintenance: true
       ultimatedonutsmp2.admin.serverwipe: true
       ultimatedonutsmp2.admin.setup: true
       ultimatedonutsmp2.admin.features: true
-  ultimatedonutsmp2.servers:
-    description: Access the network servers status menu
-    default: false
   ultimatedonutsmp2.admin.clearlag:
     description: Manually clear lag
     default: op
   ultimatedonutsmp2.admin.duels:
     description: Manage duel system and arenas
     default: op
-  ultimatedonutsmp2.admin.ffa:
-    description: Manage FFA system and arenas
-    default: op
-  ultimatedonutsmp2.admin.pvp:
-    description: Manage the ranked PvP arena and its kits
-    default: op
   ultimatedonutsmp2.admin.cuboid:
     description: Manage cuboid regions
     default: op
   ultimatedonutsmp2.admin.warpmanager:
     description: Manage public warp points
-    default: op
-  ultimatedonutsmp2.admin.portalmanager:
-    description: Manage RTP portal triggers
     default: op
   ultimatedonutsmp2.admin.setwarp:
     description: Set warp points
@@ -835,9 +810,6 @@ permissions:
   ultimatedonutsmp2.admin.auctionhouse:
     description: Reload Auction House settings
     default: op
-  ultimatedonutsmp2.admin.amethysttool:
-    description: Manage and give amethyst tools
-    default: op
   ultimatedonutsmp2.admin.worth:
     description: Reload worth settings
     default: op
@@ -852,21 +824,6 @@ permissions:
     default: op
   ultimatedonutsmp2.admin.invsee:
     description: Reload and administer Invsee settings
-    default: op
-  ultimatedonutsmp2.admin.spawner:
-    description: Manage internal spawner systems
-    default: op
-  ultimatedonutsmp2.spawner.bypass:
-    description: Break spawners without a Silk Touch pickaxe while REQUIRE_SILK_TOUCH is enabled
-    default: false
-  ultimatedonutsmp2.admin.crate:
-    description: Manage crate balances, settings, and chest bindings
-    default: op
-  ultimatedonutsmp2.admin.crate.reload:
-    description: Reload crate settings
-    default: op
-  ultimatedonutsmp2.admin.crate.keyall:
-    description: Trigger crate key-all rewards manually
     default: op
   ultimatedonutsmp2.admin.reload:
     description: Reload all UltimateDonutSmp2 configuration files
@@ -888,9 +845,6 @@ permissions:
     default: op
   ultimatedonutsmp2.admin.features:
     description: Manage feature toggles
-    default: op
-  ultimatedonutsmp2.admin.shards:
-    description: Inspect Shards Everywhere eligibility and status
     default: op
   ultimatedonutsmp2.staff.freeze:
     description: Freeze and unfreeze players for moderation purposes
@@ -1070,9 +1024,6 @@ permissions:
   ultimatedonutsmp2.admin.punishments.exempt.bypass:
     description: Punish players who are exempt from being punished
     default: op
-  ultimatedonutsmp2.shards.everywhere:
-    description: Receive passive Shards Everywhere rewards
-    default: false
   ultimatedonutsmp2.friends:
     description: Access to friends feature
     default: true
@@ -1115,15 +1066,6 @@ permissions:
     default: false
   ultimatedonutsmp2.admin.ecsee:
     default: op
-  rank.media:
-    description: Display configurable Media tablist badge
-    default: false
-  rank.media.plus:
-    description: Display configurable Media+ tablist badge
-    default: false
-  rank.media.include:
-    description: Include player in media badge handling
-    default: false
   ultimatedonutsmp2.auctionhouse.use:
     description: Open the Auction House menu
     default: true
@@ -1196,10 +1138,6 @@ permissions:
       ultimatedonutsmp2.command.leave: true
       ultimatedonutsmp2.command.draw: true
       ultimatedonutsmp2.command.arena: true
-      ultimatedonutsmp2.command.ffa: true
-      ultimatedonutsmp2.command.ffastats: true
-      ultimatedonutsmp2.command.ffaarena: true
-      ultimatedonutsmp2.command.pvp: true
       ultimatedonutsmp2.command.auctionhouse: true
       ultimatedonutsmp2.command.enderchest: true
       ultimatedonutsmp2.command.sell: true
@@ -1216,10 +1154,6 @@ permissions:
       ultimatedonutsmp2.command.addmoney: true
       ultimatedonutsmp2.command.removemoney: true
       ultimatedonutsmp2.command.setmoney: true
-      ultimatedonutsmp2.command.shards: true
-      ultimatedonutsmp2.command.shardpay: true
-      ultimatedonutsmp2.command.crate: true
-      ultimatedonutsmp2.command.crates: true
       ultimatedonutsmp2.command.keys: true
       ultimatedonutsmp2.command.stats: true
       ultimatedonutsmp2.command.ping: true
@@ -1264,7 +1198,6 @@ permissions:
       ultimatedonutsmp2.command.leaderboard: true
       ultimatedonutsmp2.command.warp: true
       ultimatedonutsmp2.command.warpmanager: true
-      ultimatedonutsmp2.command.portalmanager: true
       ultimatedonutsmp2.command.nightvision: true
       ultimatedonutsmp2.command.phantom: true
       ultimatedonutsmp2.command.findplayer: true
@@ -1277,22 +1210,15 @@ permissions:
       ultimatedonutsmp2.command.ranks: true
       ultimatedonutsmp2.command.rules: true
       ultimatedonutsmp2.command.help: true
-      ultimatedonutsmp2.command.servers: true
-      ultimatedonutsmp2.command.spawner: true
       ultimatedonutsmp2.command.clearlag: true
       ultimatedonutsmp2.command.cuboid: true
       ultimatedonutsmp2.command.setwarp: true
       ultimatedonutsmp2.command.delwarp: true
-      ultimatedonutsmp2.command.amethysttool: true
       ultimatedonutsmp2.command.ultimatedonutsmp2: true
       ultimatedonutsmp2.command.uds2a: true
       ultimatedonutsmp2.command.ecsee: true
       ultimatedonutsmp2.command.logs: true
       ultimatedonutsmp2.command.chatlog: true
-      ultimatedonutsmp2.command.addshards: true
-      ultimatedonutsmp2.command.removeshards: true
-      ultimatedonutsmp2.command.setshards: true
-      ultimatedonutsmp2.command.shardshop: true
       ultimatedonutsmp2.command.create: true
       ultimatedonutsmp2.command.kill: true
       ultimatedonutsmp2.command.safety: true
@@ -1300,10 +1226,8 @@ permissions:
       ultimatedonutsmp2.command.friends: true
       ultimatedonutsmp2.command.friend: true
       ultimatedonutsmp2.command.spawnstash: true
-      ultimatedonutsmp2.command.fakeplayer: true
       ultimatedonutsmp2.command.hide: true
       ultimatedonutsmp2.command.disguise: true
-      ultimatedonutsmp2.command.maintenance: true
       ultimatedonutsmp2.command.serverwipe: true
       ultimatedonutsmp2.command.playerwipe: true
       ultimatedonutsmp2.command.playerunwipe: true
@@ -1377,18 +1301,6 @@ permissions:
   ultimatedonutsmp2.command.arena:
     description: Access to /arena command
     default: op
-  ultimatedonutsmp2.command.ffa:
-    description: Access to /ffa command
-    default: true
-  ultimatedonutsmp2.command.ffastats:
-    description: Access to /ffastats command
-    default: true
-  ultimatedonutsmp2.command.pvp:
-    description: Access to /pvp command
-    default: true
-  ultimatedonutsmp2.command.ffaarena:
-    description: Access to /ffaarena command
-    default: op
   ultimatedonutsmp2.command.auctionhouse:
     description: Access to /auctionhouse command
     default: true
@@ -1437,18 +1349,6 @@ permissions:
   ultimatedonutsmp2.command.setmoney:
     description: Access to /setmoney command
     default: op
-  ultimatedonutsmp2.command.shards:
-    description: Access to /shards command
-    default: true
-  ultimatedonutsmp2.command.shardpay:
-    description: Access to /shardpay command
-    default: true
-  ultimatedonutsmp2.command.crate:
-    description: Access to /crate command
-    default: op
-  ultimatedonutsmp2.command.crates:
-    description: Access to /crates command
-    default: true
   ultimatedonutsmp2.command.keys:
     description: Access to /keys command
     default: true
@@ -1622,9 +1522,6 @@ permissions:
   ultimatedonutsmp2.command.warpmanager:
     description: Access to /warpmanager command
     default: op
-  ultimatedonutsmp2.command.portalmanager:
-    description: Access to /portalmanager command
-    default: op
   ultimatedonutsmp2.command.nightvision:
     description: Access to /nightvision command
     default: true
@@ -1661,12 +1558,6 @@ permissions:
   ultimatedonutsmp2.command.help:
     description: Access to /help command
     default: true
-  ultimatedonutsmp2.command.servers:
-    description: Access to /servers command
-    default: op
-  ultimatedonutsmp2.command.spawner:
-    description: Access to /spawner command
-    default: true
   ultimatedonutsmp2.command.clearlag:
     description: Access to /clearlag command
     default: op
@@ -1678,9 +1569,6 @@ permissions:
     default: op
   ultimatedonutsmp2.command.delwarp:
     description: Access to /delwarp command
-    default: op
-  ultimatedonutsmp2.command.amethysttool:
-    description: Access to /amethysttool command
     default: op
   ultimatedonutsmp2.command.ultimatedonutsmp2:
     description: Access to /ultimatedonutsmp2 command
@@ -1703,18 +1591,6 @@ permissions:
   ultimatedonutsmp2.admin.chatlog:
     description: Browse logged public chat messages
     default: op
-  ultimatedonutsmp2.command.addshards:
-    description: Access to /addshards command
-    default: op
-  ultimatedonutsmp2.command.removeshards:
-    description: Access to /removeshards command
-    default: op
-  ultimatedonutsmp2.command.setshards:
-    description: Access to /setshards command
-    default: op
-  ultimatedonutsmp2.command.shardshop:
-    description: Access to /shardshop command
-    default: true
   ultimatedonutsmp2.command.create:
     description: Access to /create command
     default: op
@@ -1736,20 +1612,11 @@ permissions:
   ultimatedonutsmp2.command.spawnstash:
     description: Access to /spawnstash command
     default: op
-  ultimatedonutsmp2.command.fakeplayer:
-    description: Access to /fakeplayer command
-    default: op
   ultimatedonutsmp2.command.hide:
     description: Access to /hide command
     default: op
   ultimatedonutsmp2.command.disguise:
     description: Access to /disguise command
-    default: op
-  ultimatedonutsmp2.command.maintenance:
-    description: Access to /maintenance command
-    default: op
-  ultimatedonutsmp2.admin.maintenance:
-    description: Toggle maintenance mode and manage the allowed player list
     default: op
   ultimatedonutsmp2.command.serverwipe:
     description: Access to /serverwipe command

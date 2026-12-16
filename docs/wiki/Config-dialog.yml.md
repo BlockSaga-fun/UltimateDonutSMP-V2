@@ -57,7 +57,7 @@ COLUMNS controls how many buttons sit side by side.
 | :--- | :--- | :--- |
 | [`ENABLED`](#section-enabled) | boolean | `true` |
 | [`PAUSE-SCREEN`](#section-pause-screen) | section | 3 keys |
-| [`SCREENS`](#section-screens) | section | 10 keys |
+| [`SCREENS`](#section-screens) | section | 9 keys |
 | [`DONUT_SMP_DIALOG`](#section-donut-smp-dialog) | section | 8 keys |
 | [`SETTINGS_DIALOG`](#section-settings-dialog) | section | 15 keys |
 | [`PAY_DIALOG`](#section-pay-dialog) | section | 10 keys |
@@ -161,7 +161,6 @@ Per-screen overrides. Set one to false to force that command back to its chest m
 | `SCREENS.FRIENDS` | `boolean` | `true`, `false` | `true` | On/off for friends. |
 | `SCREENS.TELEPORT` | `boolean` | `true`, `false` | `true` | On/off for teleport. |
 | `SCREENS.RTP-QUEUE` | `boolean` | `true`, `false` | `true` | On/off for rtp queue. |
-| `SCREENS.AMETHYST` | `boolean` | `true`, `false` | `true` | On/off for the `/amethysttool` Dialog API give flow. |
 
 <details>
 <summary>Default <code>SCREENS</code> block as shipped</summary>
@@ -179,7 +178,6 @@ SCREENS:
   FRIENDS: true
   TELEPORT: true
   RTP-QUEUE: true
-  AMETHYST: true
 ```
 
 </details>
@@ -199,10 +197,10 @@ SCREENS:
 | `DONUT_SMP_DIALOG.PAUSE` | `boolean` | `true`, `false` | `false` | On/off for pause. |
 | `DONUT_SMP_DIALOG.COLUMNS` | `integer` | Any integer | `2` | Columns. |
 | `DONUT_SMP_DIALOG.BUTTON-WIDTH` | `integer` | Any integer | `150` | Button width. |
-| `DONUT_SMP_DIALOG.BUTTONS` | `list` | A list of values | _list of 14 items_ | The buttons list. |
+| `DONUT_SMP_DIALOG.BUTTONS` | `list` | A list of values | _list of 13 items_ | The buttons list. |
 
 <details>
-<summary>Default contents of <code>DONUT_SMP_DIALOG.BUTTONS</code> (14 items)</summary>
+<summary>Default contents of <code>DONUT_SMP_DIALOG.BUTTONS</code> (13 items)</summary>
 
 ```yaml
 BUTTONS:
@@ -213,7 +211,6 @@ BUTTONS:
   - {COMMAND: shop, LABEL: Quick Buy}
   - {ACTION: 'ultimatedonutsmp2:friends', LABEL: Friends}
   - {ACTION: 'ultimatedonutsmp2:orders', LABEL: Orders}
-  - {COMMAND: shardshop, LABEL: Shard Shop}
   - {COMMAND: sell, LABEL: Sell}
   - {ACTION: 'ultimatedonutsmp2:pay_menu', LABEL: Pay}
   - {ACTION: 'ultimatedonutsmp2:tpa', LABEL: Teleport}
@@ -255,8 +252,6 @@ DONUT_SMP_DIALOG:
       ACTION: "ultimatedonutsmp2:friends"
     - LABEL: "Orders"
       ACTION: "ultimatedonutsmp2:orders"
-    - LABEL: "Shard Shop"
-      COMMAND: "shardshop"
     - LABEL: "Sell"
       COMMAND: "sell"
     - LABEL: "Pay"
@@ -295,10 +290,10 @@ DONUT_SMP_DIALOG:
 | `SETTINGS_DIALOG.BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:main_menu` | Back action. |
 | `SETTINGS_DIALOG.CATEGORY-BACK-LABEL` | `string` | Any text | `Back` | Category back label. |
 | `SETTINGS_DIALOG.CATEGORY-BACK-ACTION` | `string` | Any text | `ultimatedonutsmp2:settings` | Category back action. |
-| `SETTINGS_DIALOG.CATEGORIES` | `list` | A list of values | _list of 7 items_ | The categories list. |
+| `SETTINGS_DIALOG.CATEGORIES` | `list` | A list of values | _list of 6 items_ | The categories list. |
 
 <details>
-<summary>Default contents of <code>SETTINGS_DIALOG.CATEGORIES</code> (7 items)</summary>
+<summary>Default contents of <code>SETTINGS_DIALOG.CATEGORIES</code> (6 items)</summary>
 
 ```yaml
 CATEGORIES:
@@ -326,13 +321,11 @@ CATEGORIES:
       LABEL: 'Totem Particles: %ultimatedonutsmp2_setting_totemparticles%'}, {ACTION: 'ultimatedonutsmp2:toggle_explosionparticles',
       LABEL: 'Explosion Particles: %ultimatedonutsmp2_setting_explosionparticles%'},
     {ACTION: 'ultimatedonutsmp2:toggle_explosionsounds', LABEL: 'Explosion Sounds:
-        %ultimatedonutsmp2_setting_explosionsounds%'}, {ACTION: 'ultimatedonutsmp2:toggle_combattimer',
-      LABEL: 'Combat Timer: %ultimatedonutsmp2_setting_combattimer%'}], ID: pvp, LABEL: '<item:diamond_sword>
+        %ultimatedonutsmp2_setting_explosionsounds%'}], ID: pvp, LABEL: '<item:diamond_sword>
     PvP', NAME: PvP}
   - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_displaydonutplus', LABEL: 'Display Donut+:
         %ultimatedonutsmp2_setting_displaydonutplus%'}, {ACTION: 'ultimatedonutsmp2:toggle_moneynametags',
-      LABEL: 'Money Nametags: %ultimatedonutsmp2_setting_moneynametags%'}, {ACTION: 'ultimatedonutsmp2:toggle_worthdisplay',
-      LABEL: 'Item Worth Lore: %ultimatedonutsmp2_setting_worthdisplay%'}, {ACTION: 'ultimatedonutsmp2:toggle_tpaconfirm',
+      LABEL: 'Money Nametags: %ultimatedonutsmp2_setting_moneynametags%'}, {ACTION: 'ultimatedonutsmp2:toggle_tpaconfirm',
       LABEL: 'Teleport Confirm Menus: %ultimatedonutsmp2_setting_tpaconfirm%'}], ID: visuals,
   LABEL: '<item:spyglass> Visuals', NAME: Visuals}
   - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_tparequests', LABEL: 'Teleport Requests:
@@ -343,13 +336,6 @@ CATEGORIES:
       ACTION: 'ultimatedonutsmp2:toggle_privatetransactions', LABEL: 'Private Transactions:
         %ultimatedonutsmp2_setting_privatetransactions%'}], ID: privacy, LABEL: '<item:barrier>
     Privacy', NAME: Privacy}
-  - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_scoreboard', LABEL: 'Scoreboard: %ultimatedonutsmp2_setting_scoreboard%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showmoney', LABEL: 'Show Money: %ultimatedonutsmp2_setting_showmoney%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showshards', LABEL: 'Show Shards: %ultimatedonutsmp2_setting_showshards%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showkills', LABEL: 'Show Kills: %ultimatedonutsmp2_setting_showkills%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showdeaths', LABEL: 'Show Deaths: %ultimatedonutsmp2_setting_showdeaths%'},
-    {ACTION: 'ultimatedonutsmp2:toggle_showplaytime', LABEL: 'Show Playtime: %ultimatedonutsmp2_setting_showplaytime%'}],
-  ID: scoreboard, LABEL: '<item:paper> Scoreboard', NAME: Scoreboard}
   - {BUTTONS: [{ACTION: 'ultimatedonutsmp2:toggle_auctionquickbuy', LABEL: 'Auction Quick
         Buy: %ultimatedonutsmp2_setting_auctionquickbuy%'}, {ACTION: 'ultimatedonutsmp2:toggle_auctionquicksell',
       LABEL: 'Auction Quick Sell: %ultimatedonutsmp2_setting_auctionquicksell%'},
@@ -1928,37 +1914,6 @@ RTP_QUEUE_DIALOG:
 ```
 
 </details>
-
----
-
----
-
-## Amethyst give flow
-
-`/amethysttool` and `/shardtool` with no arguments open this stack when `SCREENS.AMETHYST` is on.
-
-| Screen | What it is |
-| :--- | :--- |
-| `AMETHYST_TYPE_DIALOG` | One button per tool. Label is `%icon% %name%`; tooltip is that tool's lore. |
-| `AMETHYST_PLAYER_DIALOG` | Every known player, online first. Button label is the 2D skin head plus nick. Lore is `PLAYER-ONLINE` or `PLAYER-OFFLINE` with `{time}` as `d`/`h`/`m`. |
-| `AMETHYST_PLAYER_SEARCH_DIALOG` | Name filter for the player list. |
-| `AMETHYST_DURATION_DIALOG` | Preset buttons labelled `1h`, `5h`, `10h`, `1d`, `5d` (not `3600`) plus Custom. |
-| `AMETHYST_DURATION_CUSTOM_DIALOG` | Text input. Accepts `1h`, `5d`, `1d 5h`, or seconds. |
-
-Offline grants are written to `plugins/UltimateDonutSmp2/amethyst-pending.yml` and given on join, with the same `RECEIVED` chat as an online grant.
-
-```yaml
-AMETHYST_DURATION_DIALOG:
-  TITLE: "Duration for %target%"
-  COLUMNS: 2
-  DURATIONS:
-    - {LABEL: 1h, SECONDS: 3600}
-    - {LABEL: 5h, SECONDS: 18000}
-    - {LABEL: 10h, SECONDS: 36000}
-    - {LABEL: 1d, SECONDS: 86400}
-    - {LABEL: 5d, SECONDS: 432000}
-    - {LABEL: Custom, ACTION: custom}
-```
 
 ---
 

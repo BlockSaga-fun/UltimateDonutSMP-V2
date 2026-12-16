@@ -5,7 +5,7 @@
 3. Stand at spawn and run `/setspawn`. Then pick storage (below) if you need MySQL or Redis.
 
 Reload later with `/uds reload`. [config.yml](Config-config.yml) ·
-[database.yml](Config-database.yml) · [network.yml](Config-network.yml)
+[database.yml](Config-database.yml) · network.yml
 
 ---
 
@@ -81,7 +81,7 @@ Then:
 - Pick a language with `LANGUAGE.ACTIVE` in [config.yml](Config-config.yml).
 - Turn features on or off with `/ultimatedonutsmp2 features` or `FEATURES.<KEY>.ENABLED`.
 - If this server is part of a network, fill in [database.yml](Config-database.yml) and
-  [network.yml](Config-network.yml) before you open the doors.
+  network.yml before you open the doors.
 
 `/ultimatedonutsmp2` is also `/uds` and `/udsmp`.
 
@@ -143,7 +143,7 @@ REDIS:
 
 Leave `ENABLED` false on a single server. Nothing else depends on it.
 
-[network.yml](Config-network.yml) then identifies **this** server and lists its siblings:
+network.yml then identifies **this** server and lists its siblings:
 
 ```yaml
 NETWORK:

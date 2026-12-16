@@ -77,14 +77,11 @@ public class ServerWipeCommand implements CommandExecutor, TabCompleter {
         send(sender, "&7Players: &f" + database.count("players")
                 + " &8| &7Homes: &f" + database.count("homes")
                 + " &8| &7Teams: &f" + database.count("teams"));
-        send(sender, "&7Keys: &f" + database.count("crate_keys")
-                + " &8| &7Ender chests: &f" + database.count("ender_chests")
+        send(sender, "&7Ender chests: &f" + database.count("ender_chests")
                 + " &8| &7Bounties: &f" + database.count("bounties"));
         send(sender, "&7Auctions: &f" + database.count("auctions")
                 + " &8| &7Orders: &f" + database.count("orders")
-                + " &8| &7PvP records: &f" + (database.count("duels") + database.count("ffa")));
-        send(sender, "&7Reset-world spawners: &f" + database.count("spawners")
-                + " &8| &7Crate blocks: &f" + database.count("crate_blocks"));
+                + " &8| &7Duels: &f" + database.count("duels"));
 
         if (preview.valid()) {
             send(sender, "&aValidation passed. Console can run /serverwipe prepare.");
